@@ -182,8 +182,9 @@ export function checkScam(where, messageId) {
 
 /**
  * The scam check's answer: { verdict ('safe' | 'suspicious' | 'scam' | null), summary, reasons,
- * advice }. Models wrap JSON in code fences or add words around it; an answer that is no JSON
- * at all comes back as its text, without a verdict.
+ * advice }. Models wrap JSON in code fences or add words around it, and a provider's output limit
+ * can cut the JSON off (see closeJson); an answer that is no JSON at all comes back as its text,
+ * without a verdict.
  *
  * @param {string} output the task's output
  */
@@ -192,7 +193,10 @@ export function scamVerdict(output) {
 	const start = text.indexOf('{')
 	const end = text.lastIndexOf('}')
 	try {
-		const parsed = JSON.parse(text.slice(start, end + 1))
+		const parsed = parseObject(text.slice(start, end + 1)) ?? (start >= 0 ? closeJson(text.slice(start)) : null)
+		if (!parsed) {
+			throw new Error('no JSON')
+		}
 		const verdict = ['safe', 'suspicious', 'scam'].includes(parsed.verdict) ? parsed.verdict : null
 		const reasons = Array.isArray(parsed.reasons) ? parsed.reasons.filter((r) => typeof r === 'string' && r.trim()).slice(0, 8) : []
 		return {
@@ -204,6 +208,67 @@ export function scamVerdict(output) {
 	} catch {
 		return { verdict: null, summary: text, reasons: [], advice: '' }
 	}
+}
+
+/** The JSON object in text, or null. */
+function parseObject(text) {
+	try {
+		const parsed = JSON.parse(text)
+		return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * A JSON object that was cut off, closed again: the open string, arrays and objects are closed,
+ * and a value cut off in the middle (or a key without its value) is left out rather than shown
+ * half-written. Null when nothing can be saved.
+ *
+ * @param {string} text the JSON from its opening brace on
+ */
+function closeJson(text) {
+	const closers = { '{': '}', '[': ']' }
+	const stack = []
+	// Where each value ends (before a comma, outside strings) and what was open there.
+	const cuts = []
+	let inString = false
+	let escaped = false
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i]
+		if (inString) {
+			if (escaped) {
+				escaped = false
+			} else if (c === '\\') {
+				escaped = true
+			} else if (c === '"') {
+				inString = false
+			}
+		} else if (c === '"') {
+			inString = true
+		} else if (c === '{' || c === '[') {
+			stack.push(c)
+		} else if (c === '}' || c === ']') {
+			stack.pop()
+		} else if (c === ',') {
+			cuts.push({ at: i, open: [...stack] })
+		}
+	}
+
+	const close = (open) => open.slice().reverse().map((c) => closers[c]).join('')
+	if (!inString) {
+		const whole = parseObject(text.replace(/[\s,]*$/, '') + close(stack))
+		if (whole) {
+			return whole
+		}
+	}
+	for (const cut of cuts.reverse()) {
+		const parsed = parseObject(text.slice(0, cut.at) + close(cut.open))
+		if (parsed) {
+			return parsed
+		}
+	}
+	return null
 }
 
 /** Removes what the Assistant did for a message (cancelling it while it runs). */
