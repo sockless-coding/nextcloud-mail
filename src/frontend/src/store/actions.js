@@ -31,6 +31,8 @@ export const dialogs = reactive({
 	shortcuts: false,
 	/** The domains exempt from suspicious-sender warnings. */
 	trustedSenders: false,
+	/** The senders whose remote images load without asking. */
+	imageSenders: false,
 	/** The rules dialog: { account, draft } (draft: a new rule to open in the editor, or null). */
 	rules: null,
 	/** A folder waiting for confirmation to be deleted: { accountId, folder }. */

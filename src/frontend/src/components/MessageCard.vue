@@ -221,9 +221,35 @@
 
 		<div v-if="message.hasRemoteContent && !message.remoteContentAllowed" class="message-view__notice" role="status">
 			<NcIconSvgWrapper :path="mdiImageOffOutline" :size="18" inline />
-			<span>{{ t('sockless_mail', 'Remote images are blocked to protect your privacy.') }}</span>
+			<span v-if="imageSender?.withheld" class="message-view__notice-text">{{ t('sockless_mail', 'Remote images are blocked: the sender could not be verified, so your list of image senders does not apply.') }}</span>
+			<span v-else class="message-view__notice-text">{{ t('sockless_mail', 'Remote images are blocked to protect your privacy.') }}</span>
 			<button class="message-view__text-button" @click="emit('show-images')">
 				{{ t('sockless_mail', 'Show images') }}
+			</button>
+			<NcActions v-if="imageSender && !imageSender.withheld"
+				class="message-view__image-menu"
+				:aria-label="t('sockless_mail', 'Always show images')"
+				:title="t('sockless_mail', 'Always show images')"
+				:disabled="imageListBusy">
+				<NcActionButton close-after-click @click="alwaysShowImages(imageSender.address)">
+					<template #icon>
+						<NcIconSvgWrapper :path="mdiImageCheckOutline" />
+					</template>
+					{{ t('sockless_mail', 'Always from {sender}', { sender: imageSender.address }) }}
+				</NcActionButton>
+				<NcActionButton v-if="imageSender.domain" close-after-click @click="alwaysShowImages(imageSender.domain)">
+					<template #icon>
+						<NcIconSvgWrapper :path="mdiImageCheckOutline" />
+					</template>
+					{{ t('sockless_mail', 'Always from anyone at {domain}', { domain: imageSender.domain }) }}
+				</NcActionButton>
+			</NcActions>
+		</div>
+		<div v-else-if="message.hasRemoteContent && imagesAllowedBy" class="message-view__notice" role="status">
+			<NcIconSvgWrapper :path="mdiImageCheckOutline" :size="18" inline />
+			<span class="message-view__notice-text">{{ t('sockless_mail', 'Images from {sender} are shown automatically.', { sender: imagesAllowedBy }) }}</span>
+			<button class="message-view__text-button" :disabled="imageListBusy" @click="stopShowingImages(imagesAllowedBy)">
+				{{ t('sockless_mail', 'Stop') }}
 			</button>
 		</div>
 
@@ -310,7 +336,7 @@
 </template>
 
 <script setup>
-import { mdiAccountPlusOutline, mdiChevronDown, mdiChevronUp, mdiClipboardCheckOutline, mdiCodeTags, mdiDeleteOutline, mdiDownload, mdiEmailOpenOutline, mdiEmailOutline, mdiFileCodeOutline, mdiFilterPlusOutline, mdiFlag, mdiFlagOutline, mdiFlagRemoveOutline, mdiFolderDownloadOutline, mdiFolderMoveOutline, mdiImageOffOutline, mdiKeyPlus, mdiOpenInNew, mdiPencilOutline, mdiReply, mdiReplyAll, mdiShare, mdiShieldAlertOutline, mdiShieldSearch, mdiTagOutline, mdiTextBoxOutline, mdiTranslate, mdiWeatherNight, mdiWhiteBalanceSunny } from '@mdi/js'
+import { mdiAccountPlusOutline, mdiChevronDown, mdiChevronUp, mdiClipboardCheckOutline, mdiCodeTags, mdiDeleteOutline, mdiDownload, mdiEmailOpenOutline, mdiEmailOutline, mdiFileCodeOutline, mdiFilterPlusOutline, mdiFlag, mdiFlagOutline, mdiFlagRemoveOutline, mdiFolderDownloadOutline, mdiFolderMoveOutline, mdiImageCheckOutline, mdiImageOffOutline, mdiKeyPlus, mdiOpenInNew, mdiPencilOutline, mdiReply, mdiReplyAll, mdiShare, mdiShieldAlertOutline, mdiShieldSearch, mdiTagOutline, mdiTextBoxOutline, mdiTranslate, mdiWeatherNight, mdiWhiteBalanceSunny } from '@mdi/js'
 import { showError, showSuccess } from '@nextcloud/dialogs/toast'
 import { n, t } from '@nextcloud/l10n'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
@@ -334,7 +360,7 @@ import { saveAttachmentsToFiles } from '../store/files.js'
 import { tagsOf } from '../store/tags.js'
 import { tasksState } from '../store/tasks.js'
 import { formatFileSize } from '../fileSize.js'
-import { messageWarning, reasonText, trustDomain, warningTitle } from '../store/senders.js'
+import { addImageSender, messageWarning, reasonText, removeImageSender, trustDomain, warningTitle } from '../store/senders.js'
 import { pageColors } from '../mailColors.js'
 import { emlUrl, mailboxState, partUrl } from '../store/mailbox.js'
 import { openMessageWindow, windowMode } from '../store/windows.js'
@@ -364,7 +390,7 @@ const props = defineProps({
 	foldQuotes: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['collapse', 'show-images', 'reload'])
+const emit = defineEmits(['collapse', 'show-images', 'hide-images', 'reload'])
 
 const REPLIES = [
 	{ id: 'reply', icon: mdiReply, label: t('sockless_mail', 'Reply') },
@@ -382,6 +408,40 @@ let deceptiveLinks = 0
 /** A fresh dialog per click: a dialog still closing (NcDialog reports it 300 ms later) is not reused. */
 function askDeceptiveLink(link) {
 	deceptiveLink.value = { ...link, id: ++deceptiveLinks }
+}
+
+const imageSender = computed(() => props.message.imageSender ?? null)
+/** Added from this card: the images are shown at once, without loading the message again. */
+const addedImageSender = ref(null)
+watch(() => props.message.id, () => {
+	addedImageSender.value = null
+})
+const imagesAllowedBy = computed(() => imageSender.value?.allowedBy ?? addedImageSender.value)
+const imageListBusy = ref(false)
+
+async function alwaysShowImages(sender) {
+	imageListBusy.value = true
+	try {
+		addedImageSender.value = await addImageSender(sender)
+		emit('show-images')
+	} catch (e) {
+		showError(t('sockless_mail', 'Could not add {sender}: {error}', { sender, error: e.message }))
+	} finally {
+		imageListBusy.value = false
+	}
+}
+
+async function stopShowingImages(sender) {
+	imageListBusy.value = true
+	try {
+		await removeImageSender(sender)
+		addedImageSender.value = null
+		emit('hide-images')
+	} catch (e) {
+		showError(t('sockless_mail', 'Could not remove {sender}: {error}', { sender, error: e.message }))
+	} finally {
+		imageListBusy.value = false
+	}
 }
 
 async function trust(domain) {
@@ -704,7 +764,7 @@ function fileType(attachment) {
 	font-size: 13px;
 }
 
-.message-view__notice > span {
+.message-view__notice-text {
 	flex: 1;
 	min-width: 0;
 }

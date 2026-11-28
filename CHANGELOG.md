@@ -7,6 +7,14 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-11-28
+
+### Added
+- Images from chosen senders load by default. The remote images notice offers "Always from
+  <address>" and "Always from anyone at <domain>"; a message shown this way says so and has a
+  Stop link. The list (Image senders, in the menu) follows the user to every device. It is not
+  used for mail that fails DMARC or carries a suspicious-sender warning.
+
 ## [0.51.0] - 2026-11-28
 
 ### Added
@@ -77,7 +85,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...HEAD
+[0.52.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...v0.52.0
 [0.51.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.40.0...v0.50.0
 [0.40.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.32.2...v0.40.0

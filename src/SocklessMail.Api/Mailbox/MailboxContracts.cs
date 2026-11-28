@@ -73,7 +73,8 @@ public sealed record MessageDto(
     CalendarPartDto[] CalendarParts,
     SenderWarning? SenderWarning,
     string[] Keywords,
-    MessageSecurityDto? Security = null);
+    MessageSecurityDto? Security = null,
+    ImageSenderDto? ImageSender = null);
 
 /// <summary>The message's header block exactly as the server has it, folded lines and encoded words included.</summary>
 public sealed record MessageHeadersDto(string Headers);

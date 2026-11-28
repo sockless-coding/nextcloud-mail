@@ -97,7 +97,7 @@ const emlText = await eml.text()
 check(eml.status() === 200 && /\.eml/.test(eml.headers()['content-disposition']) && /^Subject: Weekly newsletter/m.test(emlText),
 	`eml: ${eml.status()} | ${eml.headers()['content-type']} | ${eml.headers()['content-disposition']} | ${emlText.length} chars`)
 
-await page.getByRole('button', { name: 'Show images' }).click()
+await page.getByRole('button', { name: 'Show images', exact: true }).click()
 await page.waitForFunction(() => document.querySelector('iframe.message-body')?.contentDocument?.querySelector('img[alt="remote image"]')?.getAttribute('src'), null, { timeout: 20000 })
 await page.waitForTimeout(3000)
 step(`remote image after "Show images": ${await page.locator('iframe.message-body').evaluate((f) => {

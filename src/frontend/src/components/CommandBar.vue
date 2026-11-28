@@ -140,6 +140,12 @@
 				</template>
 				{{ t('sockless_mail', 'Trusted domains') }}
 			</NcActionButton>
+			<NcActionButton close-after-click @click="dialogs.imageSenders = true">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiImageCheckOutline" />
+				</template>
+				{{ t('sockless_mail', 'Image senders') }}
+			</NcActionButton>
 			<NcActionButton close-after-click @click="dialogs.sendLaterPresets = true">
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiSendClockOutline" />
@@ -157,7 +163,7 @@
 </template>
 
 <script setup>
-import { mdiArchiveArrowDownOutline, mdiClose, mdiDeleteOutline, mdiEmailOpenOutline, mdiEmailOutline, mdiFlag, mdiFlagOutline, mdiFolderMoveOutline, mdiKeyboardOutline, mdiMagnify, mdiMenu, mdiPencilOutline, mdiReply, mdiReplyAll, mdiSendClockOutline, mdiShare, mdiShieldCheckOutline, mdiTagMultipleOutline, mdiTagOutline, mdiViewSplitVertical } from '@mdi/js'
+import { mdiArchiveArrowDownOutline, mdiClose, mdiDeleteOutline, mdiEmailOpenOutline, mdiEmailOutline, mdiFlag, mdiFlagOutline, mdiFolderMoveOutline, mdiImageCheckOutline, mdiKeyboardOutline, mdiMagnify, mdiMenu, mdiPencilOutline, mdiReply, mdiReplyAll, mdiSendClockOutline, mdiShare, mdiShieldCheckOutline, mdiTagMultipleOutline, mdiTagOutline, mdiViewSplitVertical } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'

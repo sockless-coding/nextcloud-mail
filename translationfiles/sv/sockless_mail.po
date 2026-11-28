@@ -106,32 +106,32 @@ msgstr "Använd kommandona högst upp för alla."
 msgid "Clear selection"
 msgstr "Rensa markeringen"
 
-#: src/frontend/src/App.vue:143
+#: src/frontend/src/App.vue:144
 msgid "Delete permanently?"
 msgstr "Ta bort permanent?"
 
-#: src/frontend/src/App.vue:144
+#: src/frontend/src/App.vue:145
 msgid "This account has no Trash folder. The messages will be deleted permanently and cannot be restored."
 msgstr "Det här kontot har ingen papperskorg. Meddelandena tas bort permanent och kan inte återställas."
 
-#: src/frontend/src/App.vue:150
-#: src/frontend/src/App.vue:329
+#: src/frontend/src/App.vue:151
+#: src/frontend/src/App.vue:331
 #: src/frontend/src/components/FolderItem.vue:37
 msgid "Delete folder"
 msgstr "Ta bort mapp"
 
-#: src/frontend/src/App.vue:157
+#: src/frontend/src/App.vue:158
 #: src/frontend/src/components/FolderPane.vue:98
 msgid "Delete account"
 msgstr "Ta bort konto"
 
-#: src/frontend/src/App.vue:158
+#: src/frontend/src/App.vue:159
 msgid "Remove {name} from Sockless Mail? Mail on the server is not affected."
 msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte."
 
-#: src/frontend/src/App.vue:306
-#: src/frontend/src/App.vue:327
-#: src/frontend/src/App.vue:338
+#: src/frontend/src/App.vue:308
+#: src/frontend/src/App.vue:329
+#: src/frontend/src/App.vue:340
 #: src/frontend/src/components/AccountAppearanceDialog.vue:164
 #: src/frontend/src/components/AccountDialog.vue:186
 #: src/frontend/src/components/AddContactDialog.vue:133
@@ -147,7 +147,7 @@ msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte.
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: src/frontend/src/App.vue:308
+#: src/frontend/src/App.vue:310
 #: src/frontend/src/components/CommandBar.vue:29
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
@@ -161,21 +161,21 @@ msgstr "Avbryt"
 msgid "Delete"
 msgstr "Ta bort"
 
-#: src/frontend/src/App.vue:317
+#: src/frontend/src/App.vue:319
 msgid "{name} has subfolders. Delete or move them first."
 msgstr "{name} har undermappar. Ta bort eller flytta dem först."
 
-#: src/frontend/src/App.vue:320
+#: src/frontend/src/App.vue:322
 msgid "Delete {name} and the message in it? This cannot be undone."
 msgid_plural "Delete {name} and the {count} messages in it? This cannot be undone."
 msgstr[0] "Ta bort {name} och meddelandet i den? Det går inte att ångra."
 msgstr[1] "Ta bort {name} och de {count} meddelandena i den? Det går inte att ångra."
 
-#: src/frontend/src/App.vue:321
+#: src/frontend/src/App.vue:323
 msgid "Delete {name}? This cannot be undone."
 msgstr "Ta bort {name}? Det går inte att ångra."
 
-#: src/frontend/src/App.vue:325
+#: src/frontend/src/App.vue:327
 #: src/frontend/src/components/AssistantComposeDialog.vue:225
 #: src/frontend/src/components/Composer.vue:47
 #: src/frontend/src/components/Composer.vue:558
@@ -184,11 +184,11 @@ msgstr "Ta bort {name}? Det går inte att ångra."
 msgid "Close"
 msgstr "Stäng"
 
-#: src/frontend/src/App.vue:340
+#: src/frontend/src/App.vue:342
 msgid "Delete permanently"
 msgstr "Ta bort permanent"
 
-#: src/frontend/src/App.vue:408
+#: src/frontend/src/App.vue:410
 msgid "Add a mail account first, then send the files from the Files app again."
 msgstr "Lägg till ett e-postkonto först och skicka sedan filerna från appen Filer igen."
 
@@ -398,6 +398,7 @@ msgid "No matching contact"
 msgstr "Ingen matchande kontakt"
 
 #: src/frontend/src/components/AddContactDialog.vue:135
+#: src/frontend/src/components/ImageSendersDialog.vue:15
 #: src/frontend/src/components/TagsDialog.vue:39
 msgid "Add"
 msgstr "Lägg till"
@@ -550,6 +551,7 @@ msgid "Generate"
 msgstr "Generera"
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:218
+#: src/frontend/src/components/MessageCard.vue:252
 msgid "Stop"
 msgstr "Stoppa"
 
@@ -691,7 +693,7 @@ msgid "New message"
 msgstr "Nytt meddelande"
 
 #: src/frontend/src/components/CommandBar.vue:33
-#: src/frontend/src/components/ConversationView.vue:204
+#: src/frontend/src/components/ConversationView.vue:205
 #: src/frontend/src/folderUses.js:22
 msgid "Archive"
 msgstr "Arkivera"
@@ -784,81 +786,86 @@ msgid "Trusted domains"
 msgstr "Betrodda domäner"
 
 #: src/frontend/src/components/CommandBar.vue:147
+#: src/frontend/src/components/ImageSendersDialog.vue:2
+msgid "Image senders"
+msgstr "Bildavsändare"
+
+#: src/frontend/src/components/CommandBar.vue:153
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:3
 msgid "Send later presets"
 msgstr "Förval för skicka senare"
 
-#: src/frontend/src/components/CommandBar.vue:153
+#: src/frontend/src/components/CommandBar.vue:159
 #: src/frontend/src/components/ShortcutsDialog.vue:2
 msgid "Keyboard shortcuts"
 msgstr "Kortkommandon"
 
-#: src/frontend/src/components/CommandBar.vue:183
+#: src/frontend/src/components/CommandBar.vue:189
 #: src/frontend/src/components/Composer.vue:368
-#: src/frontend/src/components/MessageCard.vue:370
+#: src/frontend/src/components/MessageCard.vue:396
 #: src/frontend/src/components/MessageMenu.vue:128
 #: src/frontend/src/components/ReplyGuardDialog.vue:65
 #: src/frontend/src/store/shortcuts.js:17
 msgid "Reply"
 msgstr "Svara"
 
-#: src/frontend/src/components/CommandBar.vue:184
-#: src/frontend/src/components/MessageCard.vue:371
+#: src/frontend/src/components/CommandBar.vue:190
+#: src/frontend/src/components/MessageCard.vue:397
 #: src/frontend/src/components/MessageMenu.vue:129
 #: src/frontend/src/store/shortcuts.js:18
 msgid "Reply all"
 msgstr "Svara alla"
 
-#: src/frontend/src/components/CommandBar.vue:185
+#: src/frontend/src/components/CommandBar.vue:191
 #: src/frontend/src/components/Composer.vue:370
-#: src/frontend/src/components/MessageCard.vue:372
+#: src/frontend/src/components/MessageCard.vue:398
 #: src/frontend/src/components/MessageMenu.vue:130
 #: src/frontend/src/store/shortcuts.js:19
 msgid "Forward"
 msgstr "Vidarebefordra"
 
-#: src/frontend/src/components/CommandBar.vue:189
+#: src/frontend/src/components/CommandBar.vue:195
 msgid "Right"
 msgstr "Höger"
 
-#: src/frontend/src/components/CommandBar.vue:190
+#: src/frontend/src/components/CommandBar.vue:196
 msgid "Bottom"
 msgstr "Nederkant"
 
-#: src/frontend/src/components/CommandBar.vue:191
+#: src/frontend/src/components/CommandBar.vue:197
 msgid "Off"
 msgstr "Av"
 
-#: src/frontend/src/components/CommandBar.vue:195
+#: src/frontend/src/components/CommandBar.vue:201
 msgid "Comfortable"
 msgstr "Luftig"
 
-#: src/frontend/src/components/CommandBar.vue:196
+#: src/frontend/src/components/CommandBar.vue:202
 msgid "Compact"
 msgstr "Kompakt"
 
-#: src/frontend/src/components/CommandBar.vue:200
+#: src/frontend/src/components/CommandBar.vue:206
 msgid "On all devices"
 msgstr "På alla enheter"
 
-#: src/frontend/src/components/CommandBar.vue:201
+#: src/frontend/src/components/CommandBar.vue:207
 msgid "In this browser only"
 msgstr "Bara i den här webbläsaren"
 
-#: src/frontend/src/components/CommandBar.vue:225
+#: src/frontend/src/components/CommandBar.vue:231
 msgid "Search all accounts"
 msgstr "Sök i alla konton"
 
-#: src/frontend/src/components/CommandBar.vue:229
+#: src/frontend/src/components/CommandBar.vue:235
 msgid "Search in {folder}"
 msgstr "Sök i {folder}"
 
-#: src/frontend/src/components/CommandBar.vue:229
+#: src/frontend/src/components/CommandBar.vue:235
 msgid "Search mail"
 msgstr "Sök e-post"
 
-#: src/frontend/src/components/CommandBar.vue:236
-#: src/frontend/src/components/MessageCard.vue:450
+#: src/frontend/src/components/CommandBar.vue:242
+#: src/frontend/src/components/MessageCard.vue:510
 #: src/frontend/src/components/MessageMenu.vue:149
 #: src/frontend/src/components/ReplyGuardDialog.vue:48
 #: src/frontend/src/store/shortcuts.js:47
@@ -895,14 +902,14 @@ msgid "Enlarge"
 msgstr "Förstora"
 
 #: src/frontend/src/components/Composer.vue:56
-#: src/frontend/src/components/MessageCard.vue:427
+#: src/frontend/src/components/MessageCard.vue:487
 #: src/frontend/src/components/ScheduledView.vue:36
 #: src/frontend/src/store/rules.js:107
 msgid "From"
 msgstr "Från"
 
 #: src/frontend/src/components/Composer.vue:64
-#: src/frontend/src/components/MessageCard.vue:428
+#: src/frontend/src/components/MessageCard.vue:488
 #: src/frontend/src/components/ScheduledView.vue:157
 #: src/frontend/src/store/rules.js:108
 msgid "To"
@@ -913,7 +920,7 @@ msgid "Cc/Bcc"
 msgstr "Kopia/Dold kopia"
 
 #: src/frontend/src/components/Composer.vue:73
-#: src/frontend/src/components/MessageCard.vue:429
+#: src/frontend/src/components/MessageCard.vue:489
 #: src/frontend/src/components/ScheduledView.vue:158
 #: src/frontend/src/store/rules.js:109
 msgid "Cc"
@@ -1184,7 +1191,7 @@ msgstr "Spara utkast"
 
 #: src/frontend/src/components/Composer.vue:701
 #: src/frontend/src/components/Composer.vue:716
-#: src/frontend/src/components/MessageCard.vue:469
+#: src/frontend/src/components/MessageCard.vue:529
 #: src/frontend/src/components/RichEditor.vue:648
 msgid "Could not open Files: {error}"
 msgstr "Det gick inte att öppna Filer: {error}"
@@ -1305,54 +1312,54 @@ msgstr "Signerat"
 msgid "Could not open the message: {error}"
 msgstr "Det gick inte att öppna meddelandet: {error}"
 
-#: src/frontend/src/components/ConversationView.vue:115
+#: src/frontend/src/components/ConversationView.vue:116
 msgid "{count} new"
 msgid_plural "{count} new"
 msgstr[0] "{count} nytt"
 msgstr[1] "{count} nya"
 
-#: src/frontend/src/components/ConversationView.vue:202
+#: src/frontend/src/components/ConversationView.vue:203
 #: src/frontend/src/components/MessageList.vue:383
 #: src/frontend/src/folderUses.js:17
 msgid "Inbox"
 msgstr "Inkorg"
 
-#: src/frontend/src/components/ConversationView.vue:203
+#: src/frontend/src/components/ConversationView.vue:204
 #: src/frontend/src/folderUses.js:19
 msgid "Sent"
 msgstr "Skickat"
 
-#: src/frontend/src/components/ConversationView.vue:205
+#: src/frontend/src/components/ConversationView.vue:206
 #: src/frontend/src/folderUses.js:18
 msgid "Drafts"
 msgstr "Utkast"
 
-#: src/frontend/src/components/ConversationView.vue:206
+#: src/frontend/src/components/ConversationView.vue:207
 #: src/frontend/src/folderUses.js:21
 msgid "Trash"
 msgstr "Papperskorg"
 
-#: src/frontend/src/components/ConversationView.vue:207
+#: src/frontend/src/components/ConversationView.vue:208
 #: src/frontend/src/folderUses.js:20
 msgid "Junk"
 msgstr "Skräppost"
 
-#: src/frontend/src/components/ConversationView.vue:217
+#: src/frontend/src/components/ConversationView.vue:218
 msgid "Me"
 msgstr "Jag"
 
-#: src/frontend/src/components/ConversationView.vue:220
-#: src/frontend/src/components/MessageCard.vue:404
+#: src/frontend/src/components/ConversationView.vue:221
+#: src/frontend/src/components/MessageCard.vue:464
 #: src/frontend/src/components/MessageList.vue:628
 #: src/frontend/src/store/notifications.js:78
 msgid "Unknown sender"
 msgstr "Okänd avsändare"
 
-#: src/frontend/src/components/ConversationView.vue:233
+#: src/frontend/src/components/ConversationView.vue:234
 msgid "Answers your message from {when}"
 msgstr "Svarar på ditt meddelande från {when}"
 
-#: src/frontend/src/components/ConversationView.vue:234
+#: src/frontend/src/components/ConversationView.vue:235
 msgid "Answers {name}’s message from {when}"
 msgstr "Svarar på meddelandet från {name} {when}"
 
@@ -1544,7 +1551,7 @@ msgstr "Ny undermapp"
 
 #: src/frontend/src/components/FolderItem.vue:31
 #: src/frontend/src/components/TagsDialog.vue:72
-#: src/frontend/src/store/actions.js:198
+#: src/frontend/src/store/actions.js:200
 msgid "Rename"
 msgstr "Byt namn"
 
@@ -1585,7 +1592,7 @@ msgid "Rules"
 msgstr "Regler"
 
 #: src/frontend/src/components/FolderPane.vue:74
-#: src/frontend/src/store/actions.js:184
+#: src/frontend/src/store/actions.js:186
 msgid "New folder"
 msgstr "Ny mapp"
 
@@ -1612,6 +1619,41 @@ msgstr "Flytta ned"
 #: src/frontend/src/components/FolderPane.vue:103
 msgid "Loading folders…"
 msgstr "Läser in mappar …"
+
+#: src/frontend/src/components/ImageSendersDialog.vue:7
+msgid "Remote images in mail from these senders load without asking, through the image proxy. A domain covers its subdomains. Mail that fails sender verification or looks suspicious is never shown with images automatically."
+msgstr "Externa bilder i e-post från de här avsändarna läses in utan att fråga, via bildproxyn. En domän omfattar även dess underdomäner. E-post som inte klarar avsändarverifieringen eller ser misstänkt ut visas aldrig med bilder automatiskt."
+
+#: src/frontend/src/components/ImageSendersDialog.vue:11
+msgid "Email address or domain"
+msgstr "E-postadress eller domän"
+
+#: src/frontend/src/components/ImageSendersDialog.vue:12
+msgid "news@example.com or example.com"
+msgstr "nyheter@example.com eller example.com"
+
+#: src/frontend/src/components/ImageSendersDialog.vue:25
+msgid "No image senders yet. Use \"Always show images\" on a message to add one."
+msgstr "Inga bildavsändare än. Använd \"Visa alltid bilder\" på ett meddelande för att lägga till en."
+
+#: src/frontend/src/components/ImageSendersDialog.vue:31
+#: src/frontend/src/components/ImageSendersDialog.vue:32
+msgid "Remove {sender}"
+msgstr "Ta bort {sender}"
+
+#: src/frontend/src/components/ImageSendersDialog.vue:67
+msgid "Could not load the image senders: {error}"
+msgstr "Det gick inte att läsa in bildavsändarna: {error}"
+
+#: src/frontend/src/components/ImageSendersDialog.vue:83
+#: src/frontend/src/components/MessageCard.vue:428
+msgid "Could not add {sender}: {error}"
+msgstr "Det gick inte att lägga till {sender}: {error}"
+
+#: src/frontend/src/components/ImageSendersDialog.vue:94
+#: src/frontend/src/components/MessageCard.vue:441
+msgid "Could not remove {sender}: {error}"
+msgstr "Det gick inte att ta bort {sender}: {error}"
 
 #: src/frontend/src/components/InvitationCard.vue:34
 msgid "Organized by {name}"
@@ -2077,63 +2119,84 @@ msgid "Trust {domain}"
 msgstr "Lita på {domain}"
 
 #: src/frontend/src/components/MessageCard.vue:224
+msgid "Remote images are blocked: the sender could not be verified, so your list of image senders does not apply."
+msgstr "Externa bilder är blockerade: avsändaren kunde inte verifieras, så din lista över bildavsändare gäller inte."
+
+#: src/frontend/src/components/MessageCard.vue:225
 msgid "Remote images are blocked to protect your privacy."
 msgstr "Fjärrbilder blockeras för att skydda din integritet."
 
-#: src/frontend/src/components/MessageCard.vue:226
+#: src/frontend/src/components/MessageCard.vue:227
 msgid "Show images"
 msgstr "Visa bilder"
 
-#: src/frontend/src/components/MessageCard.vue:246
+#: src/frontend/src/components/MessageCard.vue:231
+#: src/frontend/src/components/MessageCard.vue:232
+msgid "Always show images"
+msgstr "Visa alltid bilder"
+
+#: src/frontend/src/components/MessageCard.vue:238
+msgid "Always from {sender}"
+msgstr "Alltid från {sender}"
+
+#: src/frontend/src/components/MessageCard.vue:244
+msgid "Always from anyone at {domain}"
+msgstr "Alltid från alla på {domain}"
+
+#: src/frontend/src/components/MessageCard.vue:250
+msgid "Images from {sender} are shown automatically."
+msgstr "Bilder från {sender} visas automatiskt."
+
+#: src/frontend/src/components/MessageCard.vue:272
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} bilaga"
 msgstr[1] "{count} bilagor"
 
-#: src/frontend/src/components/MessageCard.vue:254
+#: src/frontend/src/components/MessageCard.vue:280
 msgid "Save all to Files"
 msgstr "Spara alla i Filer"
 
-#: src/frontend/src/components/MessageCard.vue:261
+#: src/frontend/src/components/MessageCard.vue:287
 msgid "Download {name}"
 msgstr "Ladda ned {name}"
 
-#: src/frontend/src/components/MessageCard.vue:274
+#: src/frontend/src/components/MessageCard.vue:300
 #: src/frontend/src/store/files.js:192
 msgid "Save {name} to Files"
 msgstr "Spara {name} i Filer"
 
-#: src/frontend/src/components/MessageCard.vue:275
+#: src/frontend/src/components/MessageCard.vue:301
 msgid "Save to Files"
 msgstr "Spara i Filer"
 
-#: src/frontend/src/components/MessageCard.vue:282
+#: src/frontend/src/components/MessageCard.vue:308
 msgid "Import {name} as a key"
 msgstr "Importera {name} som nyckel"
 
-#: src/frontend/src/components/MessageCard.vue:283
+#: src/frontend/src/components/MessageCard.vue:309
 msgid "Import key"
 msgstr "Importera nyckel"
 
-#: src/frontend/src/components/MessageCard.vue:392
+#: src/frontend/src/components/MessageCard.vue:452
 msgid "Could not trust {domain}: {error}"
 msgstr "Det gick inte att lita på {domain}: {error}"
 
-#: src/frontend/src/components/MessageCard.vue:430
+#: src/frontend/src/components/MessageCard.vue:490
 msgid "Reply to"
 msgstr "Svara till"
 
-#: src/frontend/src/components/MessageCard.vue:458
+#: src/frontend/src/components/MessageCard.vue:518
 msgid "Imported the key for {addresses}"
 msgid_plural "Imported {count} keys"
 msgstr[0] "Nyckeln för {addresses} importerades"
 msgstr[1] "{count} nycklar importerades"
 
-#: src/frontend/src/components/MessageCard.vue:461
+#: src/frontend/src/components/MessageCard.vue:521
 msgid "Could not import the key: {error}"
 msgstr "Det gick inte att importera nyckeln: {error}"
 
-#: src/frontend/src/components/MessageCard.vue:477
+#: src/frontend/src/components/MessageCard.vue:537
 msgid "Could not open the draft: {error}"
 msgstr "Det gick inte att öppna utkastet: {error}"
 
@@ -3678,68 +3741,68 @@ msgstr "Lås upp din nyckel"
 msgid "Could not change the order: {error}"
 msgstr "Det gick inte att ändra ordningen: {error}"
 
-#: src/frontend/src/store/actions.js:51
+#: src/frontend/src/store/actions.js:53
 msgid "{action} failed: {error}"
 msgstr "{action} misslyckades: {error}"
 
-#: src/frontend/src/store/actions.js:58
-#: src/frontend/src/store/actions.js:104
+#: src/frontend/src/store/actions.js:60
+#: src/frontend/src/store/actions.js:106
 msgid "Marking as unread"
 msgstr "Markering som oläst"
 
-#: src/frontend/src/store/actions.js:58
-#: src/frontend/src/store/actions.js:104
+#: src/frontend/src/store/actions.js:60
+#: src/frontend/src/store/actions.js:106
 msgid "Marking as read"
 msgstr "Markering som läst"
 
-#: src/frontend/src/store/actions.js:66
-#: src/frontend/src/store/actions.js:80
-#: src/frontend/src/store/actions.js:112
+#: src/frontend/src/store/actions.js:68
+#: src/frontend/src/store/actions.js:82
+#: src/frontend/src/store/actions.js:114
 msgid "Flagging"
 msgstr "Flaggning"
 
-#: src/frontend/src/store/actions.js:80
+#: src/frontend/src/store/actions.js:82
 msgid "Removing the flag"
 msgstr "Borttagning av flagga"
 
-#: src/frontend/src/store/actions.js:121
+#: src/frontend/src/store/actions.js:123
 msgid "Tagging"
 msgstr "Taggning"
 
-#: src/frontend/src/store/actions.js:121
+#: src/frontend/src/store/actions.js:123
 msgid "Removing the tag"
 msgstr "Borttagning av tagg"
 
-#: src/frontend/src/store/actions.js:157
+#: src/frontend/src/store/actions.js:159
 msgid "Moving"
 msgstr "Flytt"
 
-#: src/frontend/src/store/actions.js:168
-#: src/frontend/src/store/actions.js:177
+#: src/frontend/src/store/actions.js:170
+#: src/frontend/src/store/actions.js:179
 msgid "Deleting"
 msgstr "Borttagning"
 
-#: src/frontend/src/store/actions.js:184
+#: src/frontend/src/store/actions.js:186
 msgid "New subfolder of {name}"
 msgstr "Ny undermapp till {name}"
 
-#: src/frontend/src/store/actions.js:186
+#: src/frontend/src/store/actions.js:188
 msgid "Create"
 msgstr "Skapa"
 
-#: src/frontend/src/store/actions.js:189
+#: src/frontend/src/store/actions.js:191
 msgid "Folder {name} created"
 msgstr "Mappen {name} skapades"
 
-#: src/frontend/src/store/actions.js:196
+#: src/frontend/src/store/actions.js:198
 msgid "Rename {name}"
 msgstr "Byt namn på {name}"
 
-#: src/frontend/src/store/actions.js:225
+#: src/frontend/src/store/actions.js:227
 msgid "Folder {name} deleted"
 msgstr "Mappen {name} togs bort"
 
-#: src/frontend/src/store/actions.js:227
+#: src/frontend/src/store/actions.js:229
 msgid "Deleting the folder"
 msgstr "Borttagning av mappen"
 
@@ -4036,73 +4099,73 @@ msgstr[1] "Om {count} timmar"
 msgid "{when}, offered on {days}"
 msgstr "{when}, erbjuds på {days}"
 
-#: src/frontend/src/store/senders.js:167
+#: src/frontend/src/store/senders.js:188
 msgid "A link shows {known} but leads to {domain}, which imitates it."
 msgstr "En länk visar {known} men leder till {domain}, som imiterar den."
 
-#: src/frontend/src/store/senders.js:168
+#: src/frontend/src/store/senders.js:189
 msgid "A link shows {known} but leads to {domain}."
 msgstr "En länk visar {known} men leder till {domain}."
 
-#: src/frontend/src/store/senders.js:172
+#: src/frontend/src/store/senders.js:193
 msgid "Replies would go to {domain}, which imitates {known}."
 msgstr "Svar skulle gå till {domain}, som imiterar {known}."
 
-#: src/frontend/src/store/senders.js:180
+#: src/frontend/src/store/senders.js:201
 msgid "The sender's domain is not {known}: it imitates it with letters from another alphabet."
 msgstr "Avsändarens domän är inte {known}: den imiterar den med bokstäver från ett annat alfabet."
 
-#: src/frontend/src/store/senders.js:182
+#: src/frontend/src/store/senders.js:203
 msgid "{domain} imitates {known} with look-alike characters."
 msgstr "{domain} imiterar {known} med tecken som ser likadana ut."
 
-#: src/frontend/src/store/senders.js:184
+#: src/frontend/src/store/senders.js:205
 msgid "{domain} has the name of {known} with another ending."
 msgstr "{domain} har namnet {known} med en annan ändelse."
 
-#: src/frontend/src/store/senders.js:186
+#: src/frontend/src/store/senders.js:207
 msgid "{domain} is one letter away from {known}."
 msgstr "{domain} skiljer sig med en bokstav från {known}."
 
-#: src/frontend/src/store/senders.js:189
+#: src/frontend/src/store/senders.js:210
 msgid "{domain} contains the name of {known} but does not belong to it."
 msgstr "{domain} innehåller namnet {known} men hör inte till den."
 
-#: src/frontend/src/store/senders.js:191
+#: src/frontend/src/store/senders.js:212
 msgid "{domain} mixes letters from different alphabets."
 msgstr "{domain} blandar bokstäver från olika alfabet."
 
-#: src/frontend/src/store/senders.js:193
+#: src/frontend/src/store/senders.js:214
 msgid "The sender's name shows {known}, but the message comes from {domain}."
 msgstr "Avsändarens namn visar {known}, men meddelandet kommer från {domain}."
 
-#: src/frontend/src/store/senders.js:195
+#: src/frontend/src/store/senders.js:216
 msgid "Your mail server could not verify that this message really comes from {domain}."
 msgstr "Din e-postserver kunde inte bekräfta att meddelandet verkligen kommer från {domain}."
 
-#: src/frontend/src/store/senders.js:197
+#: src/frontend/src/store/senders.js:218
 msgid "Replies would go to {domain}."
 msgstr "Svar skulle gå till {domain}."
 
-#: src/frontend/src/store/senders.js:201
+#: src/frontend/src/store/senders.js:222
 msgid "{domain} was registered today."
 msgstr "{domain} registrerades idag."
 
-#: src/frontend/src/store/senders.js:202
+#: src/frontend/src/store/senders.js:223
 msgid "{domain} was registered only {days} day ago."
 msgid_plural "{domain} was registered only {days} days ago."
 msgstr[0] "{domain} registrerades för bara {days} dag sedan."
 msgstr[1] "{domain} registrerades för bara {days} dagar sedan."
 
-#: src/frontend/src/store/senders.js:205
+#: src/frontend/src/store/senders.js:226
 msgid "Something about {domain} looks suspicious."
 msgstr "Något med {domain} ser misstänkt ut."
 
-#: src/frontend/src/store/senders.js:215
+#: src/frontend/src/store/senders.js:236
 msgid "This message may be a phishing attempt"
 msgstr "Det här meddelandet kan vara ett nätfiskeförsök"
 
-#: src/frontend/src/store/senders.js:216
+#: src/frontend/src/store/senders.js:237
 msgid "Be careful with this sender"
 msgstr "Var försiktig med den här avsändaren"
 
@@ -4342,13 +4405,18 @@ msgstr "Inloggningskoden godtogs inte. Försök igen."
 msgid "The sign-in has expired or was not completed. Sign in again."
 msgstr "Inloggningen har gått ut eller slutfördes inte. Logga in igen."
 
-#: src/SocklessMail.Api/Api/SenderEndpoints.cs:22
+#: src/SocklessMail.Api/Api/SenderEndpoints.cs:24
+#: src/SocklessMail.Api/Api/SenderEndpoints.cs:49
 msgid "At most {max} senders."
 msgstr "Högst {max} avsändare."
 
-#: src/SocklessMail.Api/Api/SenderEndpoints.cs:35
+#: src/SocklessMail.Api/Api/SenderEndpoints.cs:37
 msgid "Enter a domain name."
 msgstr "Ange ett domännamn."
+
+#: src/SocklessMail.Api/Api/SenderEndpoints.cs:50
+msgid "Enter an email address or a domain name."
+msgstr "Ange en e-postadress eller ett domännamn."
 
 #: src/SocklessMail.Api/Api/TagEndpoints.cs:135
 msgid "Outlook could not rename the category for {account}: {error}"
@@ -4774,84 +4842,84 @@ msgstr "Namnet får inte innehålla ”{separator}”, ”*” eller ”%”."
 msgid "This name is reserved."
 msgstr "Det här namnet är reserverat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:109
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:110
 msgid "Unlock your key to read the message you are answering."
 msgstr "Lås upp din nyckel för att läsa meddelandet du svarar på."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:110
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:111
 msgid "The encrypted message cannot be decrypted with your keys."
 msgstr "Det krypterade meddelandet kan inte dekrypteras med dina nycklar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:293
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:294
 msgid "A Drafts folder could not be created."
 msgstr "En utkastmapp kunde inte skapas."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:322
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:323
 msgid "Add at least one recipient."
 msgstr "Lägg till minst en mottagare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:327
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
 msgid "At most {max} recipients per message."
 msgstr "Högst {max} mottagare per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:333
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:334
 msgid "The subject is too long."
 msgstr "Ämnet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:340
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:341
 msgid "The message is too long."
 msgstr "Meddelandet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:349
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:350
 msgid "At most {max} attachments per message."
 msgstr "Högst {max} bilagor per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:355
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:356
 msgid "At most {max} images per message."
 msgstr "Högst {max} bilder per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:362
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:363
 msgid "An attachment has expired or was removed. Attach it again."
 msgstr "En bilaga har gått ut eller tagits bort. Bifoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:384
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:385
 msgid "An image in the message has expired or was removed. Insert it again."
 msgstr "En bild i meddelandet har gått ut eller tagits bort. Infoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:472
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:473
 msgid "Attachments and images may total at most {megabytes} MB."
 msgstr "Bilagor och bilder får tillsammans vara högst {megabytes} MB."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:480
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:481
 msgid "Attachments and images of an encrypted message can only be sent or saved encrypted. Turn on Encrypt, or remove them."
 msgstr "Bilagor och bilder i ett krypterat meddelande kan bara skickas eller sparas krypterade. Slå på Kryptera, eller ta bort dem."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:533
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:534
 msgid "The server refused the recipient {address}."
 msgstr "Servern avvisade mottagaren {address}."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:537
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:538
 msgid "The server does not accept {address} as the sender."
 msgstr "Servern godtar inte {address} som avsändare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:541
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:542
 msgid "The server refused the message (it may be too large)."
 msgstr "Servern avvisade meddelandet (det kan vara för stort)."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:546
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
 msgid "The connection broke while sending. Check Sent before trying again."
 msgstr "Anslutningen bröts under sändningen. Kontrollera Skickat innan du försöker igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:574
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:575
 msgid "The message was sent, but this account has no Sent folder to keep a copy in."
 msgstr "Meddelandet skickades, men det här kontot har ingen mapp för skickat att spara en kopia i."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:589
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:590
 msgid "The message was sent, but the copy could not be saved to Sent."
 msgstr "Meddelandet skickades, men kopian kunde inte sparas i Skickat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:635
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:687
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:636
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:688
 msgid "An attachment of the forwarded message no longer exists."
 msgstr "En bilaga i det vidarebefordrade meddelandet finns inte längre."
 
@@ -4871,8 +4939,8 @@ msgstr "En tagg kan inte läggas till och tas bort samtidigt."
 msgid "This folder cannot keep tags."
 msgstr "Den här mappen kan inte spara taggar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:453
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:471
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:474
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:492
 msgid "The calendar data is too large."
 msgstr "Kalenderdatan är för stor."
 

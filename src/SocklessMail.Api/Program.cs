@@ -93,6 +93,7 @@ builder.Services.AddScoped<NextcloudContacts>();
 builder.Services.AddSingleton<ContactDirectory>();
 builder.Services.AddSingleton<SenderIndexCache>();
 builder.Services.AddScoped<SenderChecks>();
+builder.Services.AddScoped<ImageSenders>();
 builder.Services.AddSingleton<AppSettings>();
 builder.Services.AddScoped<ViewStates>();
 DomainAges.ConfigureServices(builder.Services);

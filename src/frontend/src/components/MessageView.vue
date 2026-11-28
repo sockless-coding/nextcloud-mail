@@ -28,6 +28,7 @@
 				:where="where"
 				:message="message"
 				@show-images="openMessage(where, message.id, true)"
+				@hide-images="openMessage(where, message.id, false)"
 				@reload="openMessage(where, message.id, message.remoteContentAllowed)" />
 		</article>
 	</div>

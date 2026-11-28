@@ -341,8 +341,8 @@ In short (details in [docs/security.md](docs/security.md)):
 - Mail passwords, OAuth2 tokens and scheduled messages are encrypted with a key ring that is
   itself encrypted with `SOCKLESS_MAIL_ENCRYPTION_KEY`, which is not stored on the volume.
 - Message HTML is sanitized on the server, shown in a sandboxed iframe without scripts, and
-  covered by Nextcloud's Content Security Policy. Remote images load only on request, through
-  the app's image proxy.
+  covered by Nextcloud's Content Security Policy. Remote images load only on request, or for
+  senders the user listed, through the app's image proxy.
 - Users cannot use the app to reach hosts on internal networks, unless
   `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` is set.
 

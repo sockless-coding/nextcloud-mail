@@ -102,6 +102,7 @@
 						fold-quotes
 						@collapse="collapseEntry(entry)"
 						@show-images="showImages(entry)"
+						@hide-images="hideImages(entry)"
 						@reload="reload(entry)" />
 				</template>
 			</li>
@@ -258,6 +259,15 @@ function showImages(entry) {
 		openMessage(entry.where, entry.message.id, true)
 	} else {
 		expandEntry(entry, true)
+	}
+}
+
+/** Again, without the images (the sender was taken off the list). */
+function hideImages(entry) {
+	if (isOpenEntry(entry)) {
+		openMessage(entry.where, entry.message.id, false)
+	} else {
+		reloadEntry(entry, false)
 	}
 }
 

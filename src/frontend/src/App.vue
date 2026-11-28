@@ -109,6 +109,7 @@
 		<ShortcutsDialog v-if="dialogs.shortcuts" @close="dialogs.shortcuts = false" />
 
 		<TrustedSendersDialog v-if="dialogs.trustedSenders" @close="dialogs.trustedSenders = false" />
+		<ImageSendersDialog v-if="dialogs.imageSenders" @close="dialogs.imageSenders = false" />
 
 		<TagPickerDialog v-if="dialogs.tagPicker"
 			:request="dialogs.tagPicker"
@@ -181,6 +182,7 @@ import CommandBar from './components/CommandBar.vue'
 import Composer from './components/Composer.vue'
 import UnlockKeyDialog from './components/UnlockKeyDialog.vue'
 import FolderNameDialog from './components/FolderNameDialog.vue'
+import ImageSendersDialog from './components/ImageSendersDialog.vue'
 import FolderPane from './components/FolderPane.vue'
 import MessageList from './components/MessageList.vue'
 import MessageView from './components/MessageView.vue'

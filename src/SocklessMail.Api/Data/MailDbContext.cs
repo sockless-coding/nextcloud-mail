@@ -44,6 +44,8 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
 
     public DbSet<TrustedSender> TrustedSenders => Set<TrustedSender>();
 
+    public DbSet<ImageSender> ImageSenders => Set<ImageSender>();
+
     /// <summary>When sender domains were registered (RDAP): public registry data shared by all users, so not filtered.</summary>
     public DbSet<DomainAge> DomainAges => Set<DomainAge>();
 
@@ -210,6 +212,16 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
             trusted.Property(t => t.Domain).HasMaxLength(253);
             trusted.Property(t => t.CreatedAt).HasConversion(UtcTicks);
             trusted.HasQueryFilter(t => t.OwnerUserId == _userId);
+        });
+
+        model.Entity<ImageSender>(sender =>
+        {
+            sender.ToTable("image_senders");
+            sender.HasKey(s => new { s.OwnerUserId, s.Value });
+            sender.Property(s => s.OwnerUserId).HasMaxLength(64);
+            sender.Property(s => s.Value).HasMaxLength(320);
+            sender.Property(s => s.CreatedAt).HasConversion(UtcTicks);
+            sender.HasQueryFilter(s => s.OwnerUserId == _userId);
         });
 
         model.Entity<DomainAge>(age =>

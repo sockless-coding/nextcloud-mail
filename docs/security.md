@@ -157,6 +157,19 @@ three layers of defence:
   it can carry script.
 - Remote CSS `url()` stays blocked even then.
 
+**Image senders** are addresses or domains (subdomains included) whose remote images the user
+chose to load without asking. The list is kept per user on the server. It only decides what
+**Show images** would otherwise do; the images still go through the proxy. Because anyone can put
+any address in `From`, the list is not used for a message that:
+- failed DMARC for its From domain, judged by the topmost `Authentication-Results` header (or the
+  one from a server in `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS`), or
+- carries a [suspicious-sender warning](#suspicious-senders) (look-alike domain, new domain,
+  misleading links).
+
+Such a message stays blocked and says why. A message without any `Authentication-Results` is
+treated as not failed, so small self-hosted servers that write none still work; there, a forged
+sender on the list can learn when the message was opened.
+
 **Attachments and inline parts** are served with:
 - `Content-Disposition: attachment`, except raster images referenced inline (`cid:`)
 - `Content-Security-Policy: default-src 'none'; sandbox`

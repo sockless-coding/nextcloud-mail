@@ -31,7 +31,7 @@ public sealed partial class MailboxService(
     ImapConnections imap, MailLogins logins, ImageProxyTokens proxyTokens,
     MailServerConnector connector, AttachmentUploads uploads, FolderCache cache, SyncLocks syncLocks,
     MailboxWatchers watchers, RuleEngine rules, BimiSenders bimi, FolderRoles roles, SenderChecks senderChecks, TagIndex tagIndex, TagStore tagStore, OutlookCategories outlook,
-    MessageSecurity security, DecryptedMessages decrypted, OutgoingSecurity outgoing, KeySharing keySharing, TimeProvider clock, ILogger<MailboxService> logger)
+    MessageSecurity security, DecryptedMessages decrypted, OutgoingSecurity outgoing, KeySharing keySharing, ImageSenders imageSenders, TimeProvider clock, ILogger<MailboxService> logger)
 {
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 100;
@@ -309,9 +309,12 @@ public sealed partial class MailboxService(
     private static string FullNameOf(string folderId) =>
         MailboxIds.FolderFullName(folderId) is { } name ? FolderCache.Key(name) : throw new MailboxNotFoundException("The folder");
 
+    /// <param name="allowRemote">The user asked for the images. Otherwise they load only for a sender on
+    /// the user's <see cref="ImageSenders"/> list, and only when nothing says the sender is forged.</param>
     public async Task<MessageDto> GetMessageAsync(MailAccount account, string folderId, string messageId, bool allowRemote, CancellationToken ct)
     {
-        var (message, dmarcFailed, links, autocrypt) = await Run(account, async (client, token) =>
+        HashSet<string> listed = allowRemote ? [] : [.. await imageSenders.ListAsync(ct)];
+        var (message, dmarcFailed, links, autocrypt, listedHtml) = await Run(account, async (client, token) =>
         {
             var (folder, uid) = await OpenMessageAsync(client, folderId, messageId, token);
             // The view shows the text itself, not a preview of it.
@@ -373,12 +376,20 @@ public sealed partial class MailboxService(
                     .ToArray();
             }
 
-            var sanitized = MessageHtmlSanitizer.Sanitize(
-                html,
-                cid => inline.TryGetValue(cid, out var partId) ? PartPath(partId) : null,
-                allowRemote ? url => $"image-proxy?token={proxyTokens.Create(account.OwnerUserId, url)}" : null);
+            string? ResolveContentId(string cid) => inline.TryGetValue(cid, out var partId) ? PartPath(partId) : null;
+            string ProxyRemote(string url) => $"image-proxy?token={proxyTokens.Create(account.OwnerUserId, url)}";
+            var sanitized = MessageHtmlSanitizer.Sanitize(html, ResolveContentId, allowRemote ? ProxyRemote : null);
 
             var envelope = summary.Envelope ?? new Envelope();
+            var dmarc = bimi.FailedDmarc(envelope.From, summary.Headers);
+            var sender = sanitized.HasRemoteContent ? ImageSenders.Describe(envelope.From.Mailboxes.FirstOrDefault()?.Address) : null;
+            (string Entry, string? Html)? fromList = null;
+            if (sender is not null && ImageSenders.Match(listed, sender.Address) is { } entry)
+            {
+                // Sanitized again with the proxy; used only if the sender checks below find nothing.
+                fromList = (entry, dmarc ? null : MessageHtmlSanitizer.Sanitize(html, ResolveContentId, ProxyRemote).Html);
+            }
+
             return (new MessageDto(
                 messageId,
                 innerSubject ?? envelope.Subject ?? "",
@@ -397,7 +408,8 @@ public sealed partial class MailboxService(
                 calendarParts,
                 null,
                 Tags.Keywords.ForClient(summary.Keywords),
-                securityResult), bimi.FailedDmarc(envelope.From, summary.Headers), sanitized.LinkMismatches, summary.Headers?[KeySharing.AutocryptHeader]);
+                securityResult,
+                sender), dmarc, sanitized.LinkMismatches, summary.Headers?[KeySharing.AutocryptHeader], fromList);
         }, ct);
 
         if ((await tagIndex.StorageAsync(account.Id, ct)).IsAppKept()
@@ -417,7 +429,16 @@ public sealed partial class MailboxService(
             logger.LogWarning("Keeping the Autocrypt key of a message failed ({ExceptionType})", e.GetType().Name);
         }
 
-        return message with { SenderWarning = await senderChecks.CheckMessageAsync(account.OwnerUserId, message.From, message.ReplyTo, dmarcFailed, links, ct) };
+        var warning = await senderChecks.CheckMessageAsync(account.OwnerUserId, message.From, message.ReplyTo, dmarcFailed, links, ct);
+        message = message with { SenderWarning = warning };
+        if (listedHtml is { } fromList && message.ImageSender is { } imageSender)
+        {
+            message = fromList.Html is { } html && warning is null
+                ? message with { Html = html, RemoteContentAllowed = true, ImageSender = imageSender with { AllowedBy = fromList.Entry } }
+                : message with { ImageSender = imageSender with { Withheld = true } };
+        }
+
+        return message;
     }
 
     /// <summary>Calendar data travels as text/calendar (iMIP), sometimes as application/ics or just an .ics file.</summary>

@@ -143,6 +143,27 @@ export async function trustDomain(domain) {
 	trustedNow.add(trusted)
 }
 
+/**
+ * Senders whose remote images load without asking: addresses and domains (subdomains included).
+ *
+ * @return {Promise<string[]>} the entries, sorted
+ */
+export function listImageSenders() {
+	return apiGet('/image-senders')
+}
+
+/**
+ * @param {string} sender an address or a domain
+ * @return {Promise<string>} the entry as stored
+ */
+export async function addImageSender(sender) {
+	return (await apiSend('POST', '/image-senders', { sender })).sender
+}
+
+export async function removeImageSender(sender) {
+	await apiSend('DELETE', `/image-senders/${encodeURIComponent(sender)}`)
+}
+
 export function listTrusted() {
 	return apiGet('/trusted-senders')
 }

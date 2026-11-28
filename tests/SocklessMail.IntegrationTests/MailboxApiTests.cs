@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using AngleSharp.Html.Parser;
@@ -48,6 +49,10 @@ public sealed class ReaderMailbox(GreenMailFixture mail) : IAsyncLifetime
         await big.AppendAsync(Large());
         var suspicious = await root.CreateAsync("Suspicious", true) ?? throw new InvalidOperationException("Suspicious not created");
         await suspicious.AppendAsync(Phish());
+        var forged = await root.CreateAsync("Forged", true) ?? throw new InvalidOperationException("Forged not created");
+        var fake = Newsletter();
+        fake.Headers.Insert(0, new Header("Authentication-Results", "mx.local.test; dmarc=fail header.from=example.test"));
+        await forged.AppendAsync(fake);
         await client.DisconnectAsync(true);
     }
 
@@ -260,6 +265,43 @@ public sealed class MailboxApiTests : IClassFixture<ReaderMailbox>, IAsyncLifeti
         // The token is bound to its user.
         var other = _app.ClientAs("someone-else");
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/{path}", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Images_from_a_listed_sender_load_unless_it_failed_DMARC()
+    {
+        var id = await MessageIdAsync("Newsletter");
+        var inbox = await FolderIdAsync("INBOX");
+        var before = await Json(await _client.GetAsync($"{Base}/folders/{inbox}/messages/{id}", Ct));
+        var sender = before.GetProperty("imageSender");
+        Assert.Equal("news@example.test", sender.GetProperty("address").GetString());
+        Assert.Equal("example.test", sender.GetProperty("domain").GetString());
+        Assert.Equal(JsonValueKind.Null, sender.GetProperty("allowedBy").ValueKind);
+
+        var add = await _client.PostAsJsonAsync("/api/image-senders", new { sender = "@Example.TEST" }, Ct);
+        Assert.Equal(HttpStatusCode.OK, add.StatusCode);
+        Assert.Equal(["example.test"], (await _client.GetFromJsonAsync<string[]>("/api/image-senders", Ct))!);
+
+        var after = await Json(await _client.GetAsync($"{Base}/folders/{inbox}/messages/{id}", Ct));
+        Assert.True(after.GetProperty("remoteContentAllowed").GetBoolean());
+        Assert.Equal("example.test", after.GetProperty("imageSender").GetProperty("allowedBy").GetString());
+        var pixel = new HtmlParser().ParseDocument(after.GetProperty("html").GetString()!).QuerySelector("img[alt=pixel]")!;
+        Assert.StartsWith("image-proxy?token=", pixel.GetAttribute(MessageHtmlSanitizer.SourceAttribute));
+
+        // The same sender, forged: the list does not count.
+        var forged = await FolderIdAsync("Forged");
+        var fakeId = (await PageAsync(forged)).GetProperty("messages")[0].GetProperty("id").GetString();
+        var fake = await Json(await _client.GetAsync($"{Base}/folders/{forged}/messages/{fakeId}", Ct));
+        Assert.False(fake.GetProperty("remoteContentAllowed").GetBoolean());
+        Assert.True(fake.GetProperty("imageSender").GetProperty("withheld").GetBoolean());
+        Assert.DoesNotContain("image-proxy", fake.GetProperty("html").GetString());
+
+        // The list is the user's own.
+        Assert.Empty((await _app.ClientAs("someone-else").GetFromJsonAsync<string[]>("/api/image-senders", Ct))!);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync("/api/image-senders/example.test", Ct)).StatusCode);
+        var removed = await Json(await _client.GetAsync($"{Base}/folders/{inbox}/messages/{id}", Ct));
+        Assert.False(removed.GetProperty("remoteContentAllowed").GetBoolean());
     }
 
     [Fact]
