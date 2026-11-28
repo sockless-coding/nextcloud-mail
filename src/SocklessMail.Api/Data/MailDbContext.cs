@@ -399,6 +399,7 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
             task.Property(t => t.AppLink).HasMaxLength(1000);
             task.Property(t => t.RemindAt).HasConversion(UtcTicks);
             task.Property(t => t.RemindedKey).HasMaxLength(64);
+            task.Property(t => t.OutlookFlag).HasMaxLength(64);
             task.Property(t => t.Subject).HasMaxLength(1001);
             task.Property(t => t.From).HasConversion(Addresses, AddressComparer);
             task.Property(t => t.MessageDate).HasConversion(UtcTicks);

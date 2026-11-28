@@ -7,6 +7,14 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-11-28
+
+### Added
+- Microsoft accounts: a task made from a message also flags the message in Outlook ("Flag for
+  follow up") with the task's due date. Marking the task done completes the flag, deleting the
+  task clears it, and completing the flag in Outlook completes the task. Uses the Graph
+  permission tags already need (`Mail.ReadWrite`).
+
 ## [0.55.0] - 2026-11-28
 
 ### Added
@@ -118,7 +126,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.55.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.0...HEAD
+[0.56.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...v0.53.0

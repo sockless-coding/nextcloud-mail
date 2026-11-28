@@ -64,6 +64,12 @@ public sealed class LinkedTask
 
     public AddressDto[] From { get; set; } = [];
 
+    /// <summary>
+    /// Microsoft accounts: the Outlook follow-up flag last written or seen (<see cref="OutlookFlags"/>):
+    /// "flagged", "flagged|{due}", "complete" or "notFlagged"; null before any.
+    /// </summary>
+    public string? OutlookFlag { get; set; }
+
     public DateTimeOffset MessageDate { get; set; }
 
     public DateTimeOffset CreatedAt { get; init; }

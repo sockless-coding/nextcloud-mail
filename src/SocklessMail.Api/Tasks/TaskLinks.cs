@@ -16,7 +16,7 @@ namespace SocklessMail.Api.Tasks;
 /// </summary>
 public sealed class TaskLinks(
     MailDbContext db, NextcloudCalendars calendars, TaskLinkRefreshes refreshes, MailPush push, TaskReminders reminders,
-    TaskReminderNotices notices, TimeProvider clock, ILogger<TaskLinks> logger)
+    TaskReminderNotices notices, OutlookFlags outlook, TimeProvider clock, ILogger<TaskLinks> logger)
 {
     public static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(10);
 
@@ -29,6 +29,11 @@ public sealed class TaskLinks(
         TaskReminders.Schedule(link, clock.GetUtcNow());
         db.LinkedTasks.Add(link);
         await db.SaveChangesAsync(ct);
+        if (await outlook.MirrorAsync(link, deleted: false, ct))
+        {
+            await db.SaveChangesAsync(ct);
+        }
+
         await push.TasksChangedAsync(link.OwnerUserId);
         if (link.RemindAt is not null)
         {
@@ -61,6 +66,9 @@ public sealed class TaskLinks(
         var links = await db.LinkedTasks.OrderByDescending(t => t.CreatedAt).Take(MaxRefreshed).ToListAsync(ct);
         var changed = false;
         var now = clock.GetUtcNow();
+        // Changed or deleted in Tasks: Outlook's flag follows.
+        var touched = new List<(LinkedTask Link, bool Deleted)>();
+        var failed = false;
         foreach (var list in links.GroupBy(l => l.CalendarId))
         {
             foreach (var chunk in list.Chunk(100))
@@ -74,6 +82,7 @@ public sealed class TaskLinks(
                 catch (CalendarException e) when (e.Code == "not_found")
                 {
                     db.LinkedTasks.RemoveRange(list);
+                    touched.AddRange(list.Select(l => (l, true)));
                     changed = true;
                     break;
                 }
@@ -81,6 +90,7 @@ public sealed class TaskLinks(
                 {
                     logger.LogInformation("Could not read linked tasks back: {Error}", e.Code);
                     turn.Failed();
+                    failed = true;
                     goto save;
                 }
 
@@ -89,6 +99,7 @@ public sealed class TaskLinks(
                     if (gone.Contains(link.ObjectName))
                     {
                         db.LinkedTasks.Remove(link);
+                        touched.Add((link, true));
                         changed = true;
                     }
                     else if (found.TryGetValue(link.ObjectName, out var stored))
@@ -97,6 +108,7 @@ public sealed class TaskLinks(
                         if ((stored.ETag is null || stored.ETag != link.ETag) && Apply(link, stored.Text))
                         {
                             TaskReminders.Schedule(link, now);
+                            touched.Add((link, false));
                             changed = true;
                         }
 
@@ -113,6 +125,50 @@ public sealed class TaskLinks(
             await push.TasksChangedAsync(userId);
             reminders.Wake();
         }
+
+        var mirrored = false;
+        foreach (var (link, deleted) in touched)
+        {
+            mirrored |= await outlook.MirrorAsync(link, deleted, ct);
+        }
+
+        if (mirrored)
+        {
+            await db.SaveChangesAsync(ct);
+        }
+
+        if (!failed)
+        {
+            await PullOutlookAsync(userId, links.Where(l => !touched.Any(t => t.Link == l && t.Deleted)).ToList(), ct);
+        }
+    }
+
+    /// <summary>
+    /// Takes flags completed in Outlook into the tasks, every <see cref="OutlookFlags.ReadEvery"/>
+    /// per account.
+    /// </summary>
+    private async Task PullOutlookAsync(string userId, IReadOnlyList<LinkedTask> links, CancellationToken ct)
+    {
+        foreach (var account in links.Where(l => !l.Completed && l.MessageIdHeader is not null).GroupBy(l => l.AccountId))
+        {
+            using var turn = await refreshes.EnterAsync($"outlook:{account.Key}", OutlookFlags.ReadEvery, ct);
+            if (turn is null)
+            {
+                continue;
+            }
+
+            foreach (var link in await outlook.CompletedAsync(account.Key, account, ct))
+            {
+                try
+                {
+                    await UpdateAsync(userId, link.Id, new UpdateLinkedTaskInput(null, null, true), ct);
+                }
+                catch (CalendarException e)
+                {
+                    logger.LogInformation("Could not take an Outlook flag into a task: {Error}", e.Code);
+                }
+            }
+        }
     }
 
     /// <summary>Changes the task in Nextcloud (due date, done) and the link with it.</summary>
@@ -125,6 +181,7 @@ public sealed class TaskLinks(
         {
             throw new MailboxValidationException("remind", L.T("Choose when to be reminded."));
         }
+
         for (var attempt = 0; ; attempt++)
         {
             var stored = await calendars.GetObjectAsync(userId, link.CalendarId, link.ObjectName, ct);
@@ -184,6 +241,11 @@ public sealed class TaskLinks(
             Remember(link, input.TimeZone, input.AppLink);
             TaskReminders.Schedule(link, now);
             await db.SaveChangesAsync(ct);
+            if (await outlook.MirrorAsync(link, deleted: false, ct))
+            {
+                await db.SaveChangesAsync(ct);
+            }
+
             await push.TasksChangedAsync(userId);
             reminders.Wake();
             return LinkedTaskDto.From(link);
@@ -195,6 +257,7 @@ public sealed class TaskLinks(
     {
         var link = await FindAsync(id, ct);
         await calendars.DeleteAsync(userId, link.CalendarId, link.ObjectName, null, ct);
+        await outlook.MirrorAsync(link, deleted: true, ct);
         await ForgetAsync(userId, link, ct);
     }
 

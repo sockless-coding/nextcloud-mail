@@ -659,6 +659,16 @@ Internals for people working on the app. Installing and configuring it is in the
     date). The browser shows it as a view like a tag folder ("due", "due@{accountId}"), reloads
     it when the links change, and heads it Overdue / Today / Tomorrow / Later / No due date. The
     count is the open tasks overdue or due today, from the links the browser already has.
+  - *Outlook follow-up flags* (`OutlookFlags`, Microsoft accounts with the Graph consent): after
+    a link is made or changed (here, or read back from Tasks) every copy of the message (Graph
+    `internetMessageId` filter) gets `flag`: flagged with `startDateTime`/`dueDateTime` (UTC; a
+    due day at 09:00 in the user's zone), complete with `completedDateTime`, or notFlagged when
+    the task is deleted. `OutlookFlag` keeps the state last written, so only changes are sent.
+    Back the other way, a refresh reads the open tasks' flags at most every 5 minutes per
+    account (50 tasks): a message completed in Outlook (no copy still flagged) completes the
+    task. Due dates are not read back: Outlook keeps a flag's due date as a day, so a time
+    written would come back moved. Graph failures are logged and never fail the change in mail.
+    Tested against a faked Graph only.
 - **Nextcloud Assistant** (`Assistant/`): summaries, writing and rewriting run as TaskProcessing
   tasks through OCS, as the user, with our app id as the task's `appId`.
   - `GET /api/assistant` says what is offered. That needs the admin switch on, and the task types

@@ -104,6 +104,7 @@ builder.Services.AddSingleton<TaskApps>();
 builder.Services.AddScoped<TaskLinks>();
 builder.Services.AddSingleton<TaskLinkRefreshes>();
 builder.Services.AddScoped<TaskReminderNotices>();
+builder.Services.AddScoped<OutlookFlags>();
 builder.Services.AddSingleton<TaskReminders>();
 builder.Services.AddHostedService(services => services.GetRequiredService<TaskReminders>());
 builder.Services.AddScoped<AssistantService>();

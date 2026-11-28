@@ -5292,19 +5292,19 @@ msgstr ""
 msgid "Days of the week are 0 (Sunday) to 6 (Saturday)."
 msgstr ""
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:106
+#: src/SocklessMail.Api/Tags/GraphClient.cs:145
 msgid "Microsoft Graph could not be reached."
 msgstr ""
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:121
+#: src/SocklessMail.Api/Tags/GraphClient.cs:160
 msgid "Microsoft Graph asks to slow down. Try again in a minute."
 msgstr ""
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:122
+#: src/SocklessMail.Api/Tags/GraphClient.cs:161
 msgid "Microsoft Graph refused the change (HTTP {status})."
 msgstr ""
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:132
+#: src/SocklessMail.Api/Tags/GraphClient.cs:171
 msgid "Microsoft Graph answered something unexpected."
 msgstr ""
 
@@ -5336,20 +5336,20 @@ msgstr ""
 msgid "A tag with this name exists already."
 msgstr ""
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:126
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:182
 #: src/SocklessMail.Api/Tasks/TaskService.cs:232
 msgid "Choose when to be reminded."
 msgstr ""
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:146
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:203
 msgid "The task in Nextcloud could not be read."
 msgstr ""
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:358
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:421
 msgid "The task no longer exists."
 msgstr ""
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:368
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:431
 msgid "The task was deleted in Tasks."
 msgstr ""
 

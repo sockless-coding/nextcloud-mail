@@ -67,7 +67,11 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
 - Calendar: invitations show as a card with Accept, Maybe and Decline. The event goes into a
   Nextcloud calendar and the answer goes to the organizer from the mail account. Cancellations,
   attendees' replies and `.ics` files update the calendar the same way.
-- Tasks: "Create task…" turns a message into a task in the Tasks app.
+- Tasks: "Create task…" turns a message into a task in the Tasks app, with a due date and an
+  optional reminder (a Nextcloud notification). The task stays linked to the message both ways:
+  the list shows when it is due, the reader can mark it done or change the date, and changes made
+  in Tasks show in mail. A Due folder lists the messages with open tasks by due date. On
+  Microsoft accounts the message also gets Outlook's follow-up flag with the due date.
 - Assistant, with the AI provider set up for the Nextcloud Assistant: summarize a message or its
   whole conversation (from the inbox and Sent), translate it, or have it checked for phishing and
   scams (also offered in the suspicious-sender warning); in the composer, write a reply or a new message
@@ -318,7 +322,8 @@ the provider, e.g. `https://cloud.example.com/exapps/sockless_mail/oauth/callbac
   Online), plus `offline_access`, `openid`, `email` and `profile`.
 - **Also add the delegated Microsoft Graph permissions `Mail.ReadWrite` and
   `MailboxSettings.ReadWrite`.** Exchange keeps no IMAP keywords, so tags on Microsoft accounts
-  are Outlook categories, read and set through Graph.
+  are Outlook categories, read and set through Graph. Tasks made from messages set Outlook's
+  follow-up flag through Graph too.
   - Users consent to them together with the mail permissions. Where the tenant does not let
     users consent, grant admin consent for the organization in the app registration.
   - If consent is refused, the whole sign-in fails, mail included.
@@ -425,6 +430,12 @@ In short (details in [docs/security.md](docs/security.md)):
 - Tagged messages deleted elsewhere drop out of tag folders with the next scan (a week later for
   tags the app keeps).
 - Outlook categories are matched by name, so a category renamed in Outlook is a different tag.
+
+**Tasks**
+- Tasks made before version 0.54.0 are not linked to their messages.
+- Outlook follow-up flags (Microsoft accounts): marking a flag complete in Outlook completes the
+  task; a due date changed or a flag cleared in Outlook is not taken back into the task, since
+  Outlook keeps a flag's due date as a day. Not tested against a real Microsoft 365 mailbox yet.
 
 **Interface**
 - Layout settings (reading pane position, density, folder pane, pane sizes) are kept in the
