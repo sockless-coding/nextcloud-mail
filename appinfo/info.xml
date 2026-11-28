@@ -14,7 +14,7 @@ It runs as an External App (AppAPI), so it needs a deploy daemon, preferably HaR
 
 For the address `/apps/socklessmail/` and installing the page as a browser app, also install the companion app (id `socklessmail`).]]></description>
 	<!-- Keep <version> and <image-tag> equal: AppAPI deploys <image-tag>, app:update compares <version>. -->
-	<version>0.50.0</version>
+	<version>0.51.0</version>
 	<licence>MIT</licence>
 	<author>Jimmy Everling</author>
 	<namespace>SocklessMail</namespace>
@@ -40,7 +40,7 @@ For the address `/apps/socklessmail/` and installing the page as a browser app, 
 			     maps this registry to "local", so it deploys images built by dev/dev.sh instead. -->
 			<registry>ghcr.io</registry>
 			<image>sockless-coding/sockless_mail</image>
-			<image-tag>0.50.0</image-tag>
+			<image-tag>0.51.0</image-tag>
 		</docker-install>
 		<routes>
 			<!-- Bundles and icons; no secrets. The top-menu icon is fetched without user context. -->

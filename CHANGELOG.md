@@ -7,7 +7,10 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-11-28
+
 ### Added
+- Sockless Mail is published in the Nextcloud App Store.
 - Packaging for the Nextcloud App Store: release archives for both apps, signed and uploaded by
   the release workflow, and store metadata in `info.xml`.
 - Translations: the interface and the server's messages follow the user's Nextcloud language.
@@ -74,7 +77,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.50.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...HEAD
+[0.51.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.40.0...v0.50.0
 [0.40.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.32.2...v0.40.0
 [0.32.2]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.32.1...v0.32.2

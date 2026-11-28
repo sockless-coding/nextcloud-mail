@@ -131,9 +131,6 @@ Without it, the app falls back to a key derived from its app secret and logs a w
 
 ### From the App Store
 
-> Sockless Mail is not listed in the Nextcloud App Store yet. Until it is, use
-> [From a GitHub release](#from-a-github-release).
-
 1. In **Apps**, find **Sockless Mail** (Office or Social).
 2. Open **Advanced deploy options** and set `SOCKLESS_MAIL_ENCRYPTION_KEY` to your key. Set
    the other [environment variables](#environment-variables) there too, if you need them.
@@ -189,7 +186,7 @@ curl -fsSL "https://github.com/sockless-coding/nextcloud-mail/releases/download/
 occ app:enable socklessmail
 ```
 
-Once the app is in the App Store, leave out `--info-xml` and install the companion with
+To install from the App Store instead, leave out `--info-xml` and install the companion with
 `occ app:install socklessmail`.
 
 AIO's backup covers AIO's own volumes. Check whether it also includes the app's volume
@@ -217,9 +214,8 @@ the External App are still required.
       --wait-finish
   ```
   For the companion, unpack the new `socklessmail.tar.gz` over the old copy. Nextcloud
-  updates it on the next page load, or with `occ upgrade`. Once the app is in the App Store,
-  an install registered from a GitHub release can update from the store by leaving out
-  `--info-xml`.
+  updates it on the next page load, or with `occ upgrade`. An install registered from a
+  GitHub release can switch to App Store updates by leaving out `--info-xml`.
 
 The app secret, port, settings and data volume are kept. An update to the version already
 installed does nothing. The [changelog](CHANGELOG.md) lists what each release changes.
@@ -655,7 +651,7 @@ commits translations to `main` every night, in the same files.
    ```
 4. Tag and push:
    ```bash
-   git tag v0.50.0 && git push origin v0.50.0
+   git tag v<version> && git push origin v<version>
    ```
 5. [.github/workflows/release.yml](.github/workflows/release.yml) then:
    - checks that the tag, both versions, the image tag and the CHANGELOG agree, and validates
@@ -680,7 +676,8 @@ commits translations to `main` every night, in the same files.
      [nextcloud/app-certificate-requests](https://github.com/nextcloud/app-certificate-requests),
      with your email address visible on your GitHub profile. You get back a signed `.crt`.
   3. Register the app at [apps.nextcloud.com](https://apps.nextcloud.com/developer/apps/new)
-     with the certificate and this signature:
+     with the certificate and this signature (in Git Bash or another POSIX shell: PowerShell's
+     pipes corrupt the binary signature):
      ```bash
      echo -n sockless_mail | openssl dgst -sha512 -sign sockless_mail.key | openssl base64
      ```
@@ -688,8 +685,7 @@ commits translations to `main` every night, in the same files.
      `APPSTORE_KEY_SOCKLESSMAIL`.
 - Add your App Store API token (account settings on apps.nextcloud.com) as the secret
   `APPSTORE_TOKEN`.
-- The first release with store archives is the one after 0.50.0. If its secrets were not
-  set yet, upload by hand: sign with `tools/appstore.sh sign <archive> <key>`, then paste the
+- If a release ran before the secrets were set, upload it by hand: sign with `tools/appstore.sh sign <archive> <key>`, then paste the
   signature and the GitHub release's download link into the App Store's upload form.
 
 ## License
