@@ -19,6 +19,22 @@ public static class TaskEndpoints
             .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>()
             .AddEndpointFilter<MailboxEndpoints.MailErrorFilter>();
 
+        api.MapGet("/tasks/linked", async (ClaimsPrincipal user, TaskLinks links, CancellationToken ct) =>
+                Results.Ok(await links.ListAsync(user.GetNextcloudUserId(), ct)))
+            .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>();
+
+        api.MapPatch("/tasks/linked/{id:guid}", async (Guid id, UpdateLinkedTaskInput input, ClaimsPrincipal user, TaskLinks links, CancellationToken ct) =>
+                Results.Ok(await links.UpdateAsync(user.GetNextcloudUserId(), id, input, ct)))
+            .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>()
+            .AddEndpointFilter<MailboxEndpoints.MailErrorFilter>();
+
+        api.MapDelete("/tasks/linked/{id:guid}", async (Guid id, ClaimsPrincipal user, TaskLinks links, CancellationToken ct) =>
+            {
+                await links.DeleteAsync(user.GetNextcloudUserId(), id, ct);
+                return Results.NoContent();
+            })
+            .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>();
+
         api.MapPost("/accounts/{accountId:guid}/folders/{folderId}/messages/{messageId}/task", async (
                 Guid accountId, string folderId, string messageId, CreateTaskInput input,
                 ClaimsPrincipal user, AccountService accounts, TaskService tasks, CancellationToken ct) =>

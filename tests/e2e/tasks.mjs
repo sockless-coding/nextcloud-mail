@@ -1,7 +1,8 @@
 // Create task from a message: from the row menu (due tomorrow, all day, with the message text)
 // and from the reader (due at a time, without the text); checks what Nextcloud stored over
-// CalDAV and that "open in Tasks" shows the task; makes a task list through the API. Removes the
-// tasks and lists it made.
+// CalDAV and that "open in Tasks" shows the task; the link both ways (chip, banner, done, due
+// date, changes and deletion in Tasks); makes a task list through the API. Removes the tasks and
+// lists it made.
 // Needs: dev/dev.sh up with the Tasks app enabled, the app deployed, and an account for
 // alice@example.test (node mail.mjs creates one).
 import { execSync } from 'node:child_process'
@@ -96,6 +97,83 @@ const utc = `${at.getUTCFullYear()}${pad(at.getUTCMonth() + 1)}${pad(at.getUTCDa
 check(line(ics, 'SUMMARY') === `SUMMARY:Call back ${suffix}`, line(ics, 'SUMMARY'))
 check(line(ics, 'DUE') === `DUE:${utc}`, `${line(ics, 'DUE')} (today 14:30 local)`)
 check(!(line(ics, 'DESCRIPTION') ?? '').includes('Please pay'), 'notes without the text')
+
+step('the task on the message')
+const chip = (subject) => item(subject).locator('.due-chip')
+const banner = page.locator('.message-view .task-banner')
+check(await chip(first).waitFor({ timeout: 10000 }).then(() => true, () => false), 'the row has a due chip')
+check((await chip(first).textContent()).includes('Tomorrow'), `the chip says ${await chip(first).textContent()}`)
+await item(first).click()
+await page.locator('.message-view h2', { hasText: first }).waitFor()
+await banner.waitFor()
+check((await banner.textContent()).includes(first), 'the reader shows the task')
+
+step('done in mail')
+await banner.getByRole('button', { name: 'Mark done' }).click()
+await banner.getByRole('button', { name: 'Reopen' }).waitFor()
+ics = await stored(task1)
+check(line(ics, 'STATUS') === 'STATUS:COMPLETED' && !!line(ics, 'COMPLETED'), `${line(ics, 'STATUS')} in Tasks`)
+check(await chip(first).count() === 0, 'a done task has no chip')
+await banner.getByRole('button', { name: 'Reopen' }).click()
+await banner.getByRole('button', { name: 'Mark done' }).waitFor()
+ics = await stored(task1)
+check(line(ics, 'STATUS') === 'STATUS:NEEDS-ACTION' && !line(ics, 'COMPLETED'), `${line(ics, 'STATUS')} in Tasks after reopening`)
+
+step('change the due date in mail')
+await banner.getByRole('button', { name: 'Task actions' }).click()
+await page.getByRole('menuitem', { name: 'Change due date…' }).click()
+dialog = page.getByRole('dialog', { name: 'Change due date' })
+await dialog.waitFor()
+check(await dialog.getByLabel('Date').inputValue() === `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`, 'the dialog starts at the current due date')
+await dialog.getByRole('button', { name: /^Next week/ }).click()
+await dialog.getByLabel('Time', { exact: true }).fill('10:00')
+await dialog.getByRole('button', { name: 'Save' }).click()
+await dialog.waitFor({ state: 'detached' })
+ics = await stored(task1)
+const due = line(ics, 'DUE')
+check(/^DUE:\d{8}T\d{6}Z$/.test(due ?? ''), `${due} (next week 10:00 local, in UTC)`)
+check(!!line(ics, 'LAST-MODIFIED') && line(ics, 'SUMMARY') === `SUMMARY:${first}`, 'the rest of the task is kept')
+
+step('changes made in Tasks come back')
+// The server reads tasks back at most every 10 s; a visible tab asks when it becomes visible.
+const refresh = async () => {
+	await page.waitForTimeout(11000)
+	const read = page.waitForResponse((r) => r.url().includes('/tasks/linked') && r.request().method() === 'GET')
+	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+	await read
+	await page.waitForTimeout(300)
+}
+const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
+const overdueIcs = (await stored(task1)).replace(/\r\nDUE[^\r]*/, `\r\nDUE;VALUE=DATE:${yesterday.getFullYear()}${pad(yesterday.getMonth() + 1)}${pad(yesterday.getDate())}`)
+	.replace(/\r\nSUMMARY:[^\r]*/, `\r\nSUMMARY:Renamed ${suffix}`)
+const put = await fetch(`${base}/remote.php/dav/calendars/${user}/${encodeURIComponent(task1.calendarId)}/${encodeURIComponent(task1.name)}`,
+	{ method: 'PUT', headers: { Authorization: auth, 'Content-Type': 'text/calendar' }, body: overdueIcs })
+check(put.ok, `changed in Tasks (HTTP ${put.status})`)
+await refresh()
+check(await chip(first).getAttribute('class').then((c) => c.includes('due-chip--overdue')), 'the chip says overdue')
+check((await banner.textContent()).includes(`Renamed ${suffix}`), 'the banner has the new title')
+check((await banner.textContent()).includes('Overdue'), 'the banner says overdue')
+
+await fetch(`${base}/remote.php/dav/calendars/${user}/${encodeURIComponent(task1.calendarId)}/${encodeURIComponent(task1.name)}`,
+	{ method: 'PUT', headers: { Authorization: auth, 'Content-Type': 'text/calendar' }, body: overdueIcs.replace('STATUS:NEEDS-ACTION', 'STATUS:COMPLETED') })
+await refresh()
+check(await chip(first).count() === 0, 'done in Tasks: no chip')
+check(await banner.getByRole('button', { name: 'Reopen' }).count() === 1, 'done in Tasks: the banner says done')
+
+await fetch(`${base}/remote.php/dav/calendars/${user}/${encodeURIComponent(task1.calendarId)}/${encodeURIComponent(task1.name)}`, { method: 'DELETE', headers: { Authorization: auth } })
+await refresh()
+check(await banner.count() === 0, 'deleted in Tasks: the message has no task')
+
+step('delete from mail')
+await item(second).click()
+await page.locator('.message-view h2', { hasText: second }).waitFor()
+await banner.waitFor()
+check(await chip(second).count() === 1, 'the second message has a chip')
+await banner.getByRole('button', { name: 'Task actions' }).click()
+await page.getByRole('menuitem', { name: 'Delete task' }).click()
+await banner.waitFor({ state: 'detached' })
+check(await stored(task2) === null, 'the task is gone from Tasks')
+check(await chip(second).count() === 0, 'and its chip')
 
 step('validation')
 await rowMenuAction(item(first), 'Create task…')

@@ -136,6 +136,10 @@
 			:request="dialogs.createTask"
 			@close="dialogs.createTask = null" />
 
+		<DueDialog v-if="dialogs.changeDue"
+			:task="dialogs.changeDue"
+			@close="dialogs.changeDue = null" />
+
 		<FolderNameDialog v-if="dialogs.folderName"
 			:prompt="dialogs.folderName"
 			@close="dialogs.folderName = null" />
@@ -197,6 +201,7 @@ import ShortcutsDialog from './components/ShortcutsDialog.vue'
 import TagPickerDialog from './components/TagPickerDialog.vue'
 import TagsDialog from './components/TagsDialog.vue'
 import TaskDialog from './components/TaskDialog.vue'
+import DueDialog from './components/DueDialog.vue'
 import TrustedSendersDialog from './components/TrustedSendersDialog.vue'
 import { accountsState, loadAccounts } from './store/accounts.js'
 import { dialogs, removeFolder, removePermanently } from './store/actions.js'
@@ -217,7 +222,7 @@ import { push, startPush } from './store/push.js'
 import { installShortcuts } from './store/shortcuts.js'
 import { INBOX_ID, inUnifiedView, refreshUnified, viewOf } from './store/unified.js'
 import { loadTagCounts, loadTags } from './store/tags.js'
-import { loadTasks } from './store/tasks.js'
+import { loadLinkedTasks, loadTasks } from './store/tasks.js'
 import { loadViewState } from './store/viewState.js'
 import { startWindow, windowMode, windowState } from './store/windows.js'
 
@@ -369,6 +374,8 @@ async function poll(event) {
 		...(withList ? [refreshList()] : []),
 		...(withFolders ? Object.keys(mailboxState.folders).map((id) => loadFolders(id, true)) : []),
 		...(withFolders ? [loadTagCounts()] : []),
+		// Tasks made from messages, as changed in the Tasks app (no push from there).
+		...(withFolders ? [loadLinkedTasks()] : []),
 		// The counts in the folder pane; the Scheduled view itself reloads as the list.
 		...(withFolders && !selected.scheduled ? [loadScheduled()] : []),
 	])
@@ -424,6 +431,7 @@ onMounted(async () => {
 	loadOAuthState()
 	// Whether to offer "Create task"; nothing waits for it.
 	loadTasks()
+	loadLinkedTasks()
 	// Whether to offer the Assistant's summaries; nothing waits for it either.
 	loadAssistant()
 	// Lists show tags once these arrive; nothing waits for them.
@@ -440,7 +448,7 @@ onMounted(async () => {
 	pollTimer = window.setInterval(poll, POLL_INTERVAL_MS)
 	document.addEventListener('visibilitychange', poll)
 	stopBadge = startBadge()
-	stopPush = startPush({ folderChanged, newMail: notifyNewMail, inboxesSeen, scheduledChanged: loadScheduled, assistantTaskChanged, reconnected: () => poll({ type: 'visibilitychange' }) })
+	stopPush = startPush({ folderChanged, newMail: notifyNewMail, inboxesSeen, scheduledChanged: loadScheduled, assistantTaskChanged, tasksChanged: loadLinkedTasks, reconnected: () => poll({ type: 'visibilitychange' }) })
 	removeShortcuts = installShortcuts()
 })
 

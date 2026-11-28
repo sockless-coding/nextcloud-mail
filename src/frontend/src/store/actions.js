@@ -27,6 +27,8 @@ export const dialogs = reactive({
 	addContact: null,
 	/** A message to make a task from: { where, message }. */
 	createTask: null,
+	/** A task made from a message whose due date to change (see store/tasks.js linkedState). */
+	changeDue: null,
 	/** The keyboard shortcut help. */
 	shortcuts: false,
 	/** The domains exempt from suspicious-sender warnings. */

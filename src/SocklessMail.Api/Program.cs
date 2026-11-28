@@ -101,6 +101,8 @@ builder.Services.AddScoped<NextcloudCalendars>();
 builder.Services.AddScoped<InvitationService>();
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddSingleton<TaskApps>();
+builder.Services.AddScoped<TaskLinks>();
+builder.Services.AddSingleton<TaskLinkRefreshes>();
 builder.Services.AddScoped<AssistantService>();
 builder.Services.AddSingleton<AssistantTypes>();
 builder.Services.AddScoped<RuleStore>();

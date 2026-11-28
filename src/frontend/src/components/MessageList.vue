@@ -149,6 +149,7 @@
 								class="message-row__security"
 								:name="row.message.security === 'encrypted' ? t('sockless_mail', 'Encrypted') : t('sockless_mail', 'Signed')" />
 							<span class="message-row__subject-text">{{ subjectOf(row.message) }}</span>
+							<DueChip :task="rowTask(row)" />
 							<TagChips :tags="tagsOf(row.message)" :max="3" small />
 						</span>
 						<span v-if="row.location || row.message.preview" class="message-row__preview">
@@ -227,8 +228,10 @@ import { filterTag, searchMore, searchState as search, setFilter } from '../stor
 import { checkSenders, listWarning, reasonText, warningTitle } from '../store/senders.js'
 import { clearSelection, endSelectionMode, extendSelection, isSelected, pruneSelection, selectRange, selection, toggleRow } from '../store/selection.js'
 import { tagsOf, tagsState } from '../store/tags.js'
+import { dueTime, linkedState, taskOf } from '../store/tasks.js'
 import { loadMoreUnified, unifiedState as unified, viewOf } from '../store/unified.js'
 import MessageMenu from './MessageMenu.vue'
+import DueChip from './DueChip.vue'
 import TagChips from './TagChips.vue'
 
 const FILTERS = [
@@ -387,6 +390,20 @@ function location(hit) {
 function isOpen(row) {
 	const open = mailboxState.open
 	return rowIds(row).includes(open.id) && row.accountId === open.accountId && row.folderId === open.folderId
+}
+
+/**
+ * The open task of a row's message; for a conversation the one due first among its messages
+ * (members are found by place only: they carry no Message-ID).
+ */
+function rowTask(row) {
+	const own = taskOf(row.accountId, row.folderId, row.message)
+	if (!row.conversation || !linkedState.list.length) {
+		return own
+	}
+	const tasks = [own, ...rowIds(row).map((id) => taskOf(row.accountId, row.folderId, { id }))]
+		.filter((task) => task && !task.completed)
+	return tasks.sort((a, b) => dueTime(a.due) - dueTime(b.due))[0] ?? own
 }
 
 /** Opens the message where it is listed; the selected folder stays as it is. */

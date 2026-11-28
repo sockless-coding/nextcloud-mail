@@ -1,4 +1,5 @@
-import { reactive } from 'vue'
+import { getCanonicalLocale, t } from '@nextcloud/l10n'
+import { computed, reactive } from 'vue'
 import { apiGet, apiSend } from '../api.js'
 
 /**
@@ -75,4 +76,149 @@ export async function createTask(where, messageId, input) {
 /** The task in the Tasks app. */
 export function taskUrl({ calendarId, name }) {
 	return `${window.location.origin}${tasksState.appUrl ?? '/apps/tasks/'}#/calendars/${encodeURIComponent(calendarId)}/tasks/${encodeURIComponent(name)}`
+}
+
+/**
+ * Tasks made from messages (server: TaskLinks), so the list and the reader can show them. A
+ * message's task is found by its Message-ID in the same account (it follows moves), else by the
+ * place the message had when the task was made.
+ */
+export const linkedState = reactive({
+	/** { id, accountId, folderId, messageId, messageIdHeader, calendarId, name, title, due, completed } */
+	list: [],
+	loaded: false,
+})
+
+const byHeader = computed(() => {
+	const map = new Map()
+	for (const task of linkedState.list) {
+		if (task.messageIdHeader) {
+			const key = `${task.accountId}|${task.messageIdHeader}`
+			map.set(key, [...(map.get(key) ?? []), task])
+		}
+	}
+	return map
+})
+
+const byPlace = computed(() => {
+	const map = new Map()
+	for (const task of linkedState.list) {
+		const key = `${task.accountId}|${task.folderId}|${task.messageId}`
+		map.set(key, [...(map.get(key) ?? []), task])
+	}
+	return map
+})
+
+let linkedLoad = null
+
+/** Reads the links again (the server first reads changes made in Tasks). Failures keep what is shown. */
+export function loadLinkedTasks() {
+	linkedLoad ??= apiGet('/tasks/linked')
+		.then((list) => {
+			linkedState.list = list
+			linkedState.loaded = true
+		})
+		.catch(() => {})
+		.finally(() => {
+			linkedLoad = null
+		})
+	return linkedLoad
+}
+
+/** Moments sort by time; a due day counts from its start, no due date last. */
+export function dueTime(due) {
+	if (!due) {
+		return Infinity
+	}
+	return /^\d{4}-\d{2}-\d{2}$/.test(due) ? new Date(`${due}T00:00:00`).getTime() : new Date(due).getTime()
+}
+
+/**
+ * The task of a message to show: the open one due first, else the last one done; null for none.
+ * @param {string} accountId the message's account
+ * @param {string} folderId its folder
+ * @param {{id: string, messageIdHeader?: string}} message the message
+ * @return {object|null} the task (see linkedState.list)
+ */
+export function taskOf(accountId, folderId, message) {
+	if (!message || !linkedState.list.length) {
+		return null
+	}
+	const tasks = [
+		...(message.messageIdHeader ? byHeader.value.get(`${accountId}|${message.messageIdHeader}`) ?? [] : []),
+		...(byPlace.value.get(`${accountId}|${folderId}|${message.id}`) ?? []),
+	]
+	if (!tasks.length) {
+		return null
+	}
+	const open = tasks.filter((task) => !task.completed).sort((a, b) => dueTime(a.due) - dueTime(b.due))
+	return open[0] ?? tasks.at(-1)
+}
+
+/** Takes a task the server sent back (made or changed) into the list at once. */
+export function rememberLinked(task) {
+	linkedState.list = [...linkedState.list.filter((t) => t.id !== task.id), task]
+}
+
+/**
+ * @param {string} id the link
+ * @param {{due?: string|null, clearDue?: boolean, completed?: boolean}} change what to change
+ * @return {Promise<object>} the task as it is now
+ */
+export async function updateLinkedTask(id, change) {
+	try {
+		const task = await apiSend('PATCH', `/tasks/linked/${id}`, change)
+		rememberLinked(task)
+		return task
+	} catch (e) {
+		// Deleted in Tasks: the server dropped the link.
+		if (e?.response?.data?.error === 'task_gone') {
+			linkedState.list = linkedState.list.filter((t) => t.id !== id)
+		}
+		throw e
+	}
+}
+
+/** Deletes the task in Nextcloud Tasks too. */
+export async function deleteLinkedTask(id) {
+	await apiSend('DELETE', `/tasks/linked/${id}`)
+	linkedState.list = linkedState.list.filter((t) => t.id !== id)
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * How a due date reads and how urgent it is.
+ * @param {string|null} due "yyyy-MM-dd", or a moment ("…Z", or a local time without offset)
+ * @param {Date} now the time to compare with
+ * @return {{short: string, long: string, level: 'overdue'|'soon'|'later', allDay: boolean}|null} null for no due date
+ */
+export function dueInfo(due, now = new Date()) {
+	if (!due) {
+		return null
+	}
+	const locale = getCanonicalLocale()
+	const allDay = /^\d{4}-\d{2}-\d{2}$/.test(due)
+	const at = allDay ? new Date(`${due}T00:00:00`) : new Date(due)
+	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+	const days = Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()) - startOfToday) / DAY)
+	const time = allDay ? '' : new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(at)
+	let day
+	if (days === 0) {
+		day = t('sockless_mail', 'Today')
+	} else if (days === 1) {
+		day = t('sockless_mail', 'Tomorrow')
+	} else if (days === -1) {
+		day = t('sockless_mail', 'Yesterday')
+	} else if (days > 1 && days < 7) {
+		day = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(at)
+	} else {
+		day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', ...(at.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) }).format(at)
+	}
+	const short = days === 0 && time ? time : [day, time].filter(Boolean).join(' ')
+	const full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', ...(allDay ? {} : { hour: 'numeric', minute: '2-digit' }) }).format(at)
+	// A due day is over at its end.
+	const end = allDay ? at.getTime() + DAY : at.getTime()
+	const level = end <= now.getTime() ? 'overdue' : end - now.getTime() <= DAY ? 'soon' : 'later'
+	return { short, long: full, level, allDay }
 }

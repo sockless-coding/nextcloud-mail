@@ -22,7 +22,8 @@ public sealed record CreateTaskListInput(string? Name);
 /// <param name="TimeZone">The user's IANA time zone, for the date of the message in the notes.</param>
 public sealed record CreateTaskInput(string? CalendarId, string? Title, string? Due, bool? IncludeText, string? TimeZone);
 
-public sealed record CreatedTask(string CalendarId, string Name, string Uid);
+/// <param name="Link">The task's link to the message (<see cref="TaskLinks"/>).</param>
+public sealed record CreatedTask(string CalendarId, string Name, string Uid, LinkedTaskDto? Link = null);
 
 /// <summary>A task's due date: a day (<see cref="Date"/>) or a moment (<see cref="Instant"/>).</summary>
 public sealed record TaskDue(DateOnly? Date, DateTimeOffset? Instant)
@@ -158,7 +159,7 @@ public static class TaskBuilder
 
 /// <summary>Tasks made from messages, in the user's Nextcloud task lists (CalDAV calendars with VTODO).</summary>
 public sealed class TaskService(
-    NextcloudClient nextcloud, NextcloudCalendars calendars, MailboxService mailbox, TaskApps apps, TimeProvider clock)
+    NextcloudClient nextcloud, NextcloudCalendars calendars, MailboxService mailbox, TaskApps apps, TaskLinks links, TimeProvider clock)
 {
     public async Task<TasksDto> GetAsync(string userId, CancellationToken ct)
     {
@@ -223,6 +224,11 @@ public sealed class TaskService(
         }
 
         var due = TaskDue.Parse(input.Due);
+        if (MailboxIds.FolderFullName(folderId) is not { } folderName || !MailboxIds.TryParseMessageId(messageId, out var uidValidity, out var messageUid))
+        {
+            throw new MailboxNotFoundException("The message");
+        }
+
         var zone = input.TimeZone is { Length: > 0 } tz ? DateTimeZoneProviders.Tzdb.GetZoneOrNull(tz) ?? DateTimeZone.Utc : DateTimeZone.Utc;
         if (await apps.TasksUrlAsync(nextcloud, userId, ct) is null)
         {
@@ -240,8 +246,10 @@ public sealed class TaskService(
         var uid = Guid.NewGuid().ToString();
         var name = NextcloudCalendars.ObjectName(uid);
         var text = TaskBuilder.Build(uid, title, TaskBuilder.Notes(message, input.IncludeText != false, zone), due, message.MessageId, clock.GetUtcNow());
-        await calendars.PutAsync(userId, list.Id, name, text, null, create: true, ct);
-        return new CreatedTask(list.Id, name, uid);
+        var etag = await calendars.PutAsync(userId, list.Id, name, text, null, create: true, ct);
+        var created = new CreatedTask(list.Id, name, uid);
+        var link = await links.RecordAsync(userId, account.Id, folderName, uidValidity, messageUid, message.MessageId, created, etag, title, due, ct);
+        return created with { Link = LinkedTaskDto.From(link) };
     }
 }
 

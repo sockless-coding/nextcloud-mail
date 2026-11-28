@@ -622,6 +622,25 @@ Internals for people working on the app. Installing and configuring it is in the
     A due time is sent as a UTC instant, a due day as a date. The quick picks (Today 17:00,
     Tomorrow 09:00, the coming Friday 09:00, Next week 09:00) set a time, which can be dropped.
   - The toast links to the task in the Tasks app.
+  - *The link* (`linked_tasks`, `TaskLinks`): each task made from a message is kept with the
+    account, the message's Message-ID, the place the message had (folder and UIDs), and where
+    the task is (list, object name, UID, ETag), plus its title, due date and whether it is done.
+    List rows (`MessageSummaryDto`) and the reader (`MessageDto`) carry the Message-ID, so the
+    browser finds a message's task by Message-ID in the same account wherever the message has
+    moved, else by its place. A conversation row shows the open task due first among its
+    messages (members by place only).
+  - `GET /api/tasks/linked` first reads the tasks back from Nextcloud, at most every 10 s per
+    user (one `calendar-multiget` REPORT per task list): title, DUE (resolved with its zone),
+    and done (STATUS COMPLETED, or a COMPLETED date without an open STATUS). A task deleted in
+    Tasks, or in a list that is gone, loses its link. Tabs ask on start, with the folder poll
+    (every 1–2 minutes) and when they become visible; Tasks has no push of its own. Every
+    change is pushed to the user's tabs (`tasksChanged`).
+  - `PATCH /api/tasks/linked/{id}` changes DUE and done in the stored VTODO as text, leaving
+    other lines alone (`TaskText`): done is STATUS, COMPLETED and PERCENT-COMPLETE as the Tasks
+    app writes them; a new due date before DTSTART drops DTSTART; LAST-MODIFIED, DTSTAMP and
+    SEQUENCE are bumped. The PUT carries the ETag; when the task changed in the meantime the
+    change is applied once more to the new version. `DELETE /api/tasks/linked/{id}` deletes
+    the task in Nextcloud and the link.
 - **Nextcloud Assistant** (`Assistant/`): summaries, writing and rewriting run as TaskProcessing
   tasks through OCS, as the user, with our app id as the task's `appId`.
   - `GET /api/assistant` says what is offered. That needs the admin switch on, and the task types

@@ -7,6 +7,15 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-11-28
+
+### Added
+- A task made from a message stays linked to it, both ways. The message list shows its due date
+  on the row (amber within a day, red when overdue), and the reader shows the task with Mark done,
+  Change due date, Open in Tasks and Delete task. Marking it done, reopening it, changing its due
+  date or title, or deleting it in the Tasks app shows in mail too. The link follows the message
+  when it is moved.
+
 ## [0.53.0] - 2026-11-28
 
 ### Changed
@@ -98,7 +107,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...HEAD
+[0.54.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...v0.53.0
 [0.52.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...v0.52.0
 [0.51.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.50.0...v0.51.0

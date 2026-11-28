@@ -32,7 +32,7 @@ public sealed class CalendarException(string code, string message, int statusCod
 /// user through AppAPI. Subscriptions and the scheduling inbox/outbox and trash bin are left out,
 /// and so are calendars that cannot hold the component asked for (events, or tasks).
 /// </summary>
-public sealed class NextcloudCalendars(NextcloudClient nextcloud, ILogger<NextcloudCalendars> logger)
+public sealed class NextcloudCalendars(NextcloudClient nextcloud, AppApiOptions options, ILogger<NextcloudCalendars> logger)
 {
     private static readonly XNamespace Dav = "DAV:";
     private static readonly XNamespace CalDav = "urn:ietf:params:xml:ns:caldav";
@@ -143,6 +143,96 @@ public sealed class NextcloudCalendars(NextcloudClient nextcloud, ILogger<Nextcl
         using var response = await SendAsync(request, userId, ct);
         ThrowForWrite(response, "PUT");
         return response.Headers.ETag?.ToString();
+    }
+
+    /// <summary>One object with its ETag; null when it (or its calendar) is not there.</summary>
+    public async Task<(string Text, string? ETag)?> GetObjectAsync(string userId, string calendarId, string name, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, ObjectUrl(userId, calendarId, name));
+        using var response = await SendAsync(request, userId, ct);
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden)
+        {
+            return null;
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning("CalDAV GET returned HTTP {Status}", (int)response.StatusCode);
+            throw CalendarException.Unavailable();
+        }
+
+        return (await response.Content.ReadAsStringAsync(ct), response.Headers.ETag?.ToString());
+    }
+
+    /// <summary>
+    /// Several objects of one calendar in one request (calendar-multiget). <c>Found</c> has the
+    /// ones that are there, by name; <c>Gone</c> the ones that are not (a 404, or left out). Throws
+    /// <see cref="CalendarException"/> "not_found" when the calendar itself is gone.
+    /// </summary>
+    public async Task<(Dictionary<string, (string Text, string? ETag)> Found, HashSet<string> Gone)> MultigetAsync(
+        string userId, string calendarId, IReadOnlyCollection<string> names, CancellationToken ct)
+    {
+        var calendarUrl = CalendarUrl(userId, calendarId);
+        // Hrefs are paths on the server, below Nextcloud's own path (it may live in a sub-folder).
+        var hrefs = string.Concat(names.Select(n =>
+            $"<d:href>{SecurityElement.Escape(new Uri(options.NextcloudUrl, ObjectUrl(userId, calendarId, n)).AbsolutePath)}</d:href>"));
+        using var request = new HttpRequestMessage(new HttpMethod("REPORT"), calendarUrl)
+        {
+            Content = Xml($"""<c:calendar-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop>{hrefs}</c:calendar-multiget>"""),
+        };
+        request.Headers.Add("Depth", "1");
+        using var response = await SendAsync(request, userId, ct);
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden)
+        {
+            throw new CalendarException("not_found", L.T("The calendar no longer exists."), StatusCodes.Status404NotFound);
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning("CalDAV REPORT returned HTTP {Status}", (int)response.StatusCode);
+            throw CalendarException.Unavailable();
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        var document = await XDocument.LoadAsync(stream, LoadOptions.None, ct);
+        var found = new Dictionary<string, (string, string?)>(StringComparer.Ordinal);
+        var gone = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in document.Root?.Elements(Dav + "response") ?? [])
+        {
+            if (item.Element(Dav + "href")?.Value is not { } href || LastSegment(href) is not { } name)
+            {
+                continue;
+            }
+
+            // A missing object is a response with its own 404 status and no propstat.
+            if (item.Element(Dav + "status")?.Value.Contains(" 404 ") == true)
+            {
+                gone.Add(name);
+                continue;
+            }
+
+            var props = item.Elements(Dav + "propstat")
+                .Where(p => p.Element(Dav + "status")?.Value.Contains(" 200 ") == true)
+                .Select(p => p.Element(Dav + "prop"))
+                .FirstOrDefault();
+            if (props?.Element(CalDav + "calendar-data")?.Value is { } text)
+            {
+                found[name] = (text, props.Element(Dav + "getetag")?.Value);
+            }
+        }
+
+        // Nextcloud leaves objects that are not there out of the answer altogether. An answer
+        // without any of them could also mean hrefs it did not understand: then one is fetched
+        // on its own before all are taken as gone.
+        var missing = names.Where(n => !found.ContainsKey(n) && !gone.Contains(n)).ToList();
+        if (missing.Count > 0 && found.Count == 0 && await GetObjectAsync(userId, calendarId, missing[0], ct) is not null)
+        {
+            logger.LogWarning("CalDAV calendar-multiget returned none of {Count} objects that exist", names.Count);
+            throw CalendarException.Unavailable();
+        }
+
+        gone.UnionWith(missing);
+        return (found, gone);
     }
 
     /// <summary>

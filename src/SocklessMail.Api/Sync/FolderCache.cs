@@ -522,7 +522,8 @@ public sealed class FolderCache(
         string.IsNullOrEmpty(m.BimiDomain) ? null : new BimiDto(m.BimiDomain, m.BimiSelector),
         Keywords.ForClient(m.Keywords),
         m.ConversationId,
-        Crypto.SecurityParts.ForClient(m.Security));
+        Crypto.SecurityParts.ForClient(m.Security),
+        string.IsNullOrEmpty(m.MessageIdHeader) ? null : m.MessageIdHeader);
 
     /// <summary>At most this many messages of a conversation in one folder are summed up for its row.</summary>
     public const int MaxMembers = 200;

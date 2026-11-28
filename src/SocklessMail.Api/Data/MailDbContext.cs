@@ -13,6 +13,7 @@ using SocklessMail.Api.Scheduling;
 using SocklessMail.Api.Senders;
 using SocklessMail.Api.Sync;
 using SocklessMail.Api.Tags;
+using SocklessMail.Api.Tasks;
 
 namespace SocklessMail.Api.Data;
 
@@ -71,6 +72,8 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
     public DbSet<SendLaterPresetList> SendLaterPresets => Set<SendLaterPresetList>();
 
     public DbSet<CryptoKey> CryptoKeys => Set<CryptoKey>();
+
+    public DbSet<LinkedTask> LinkedTasks => Set<LinkedTask>();
 
     // SQLite cannot order or compare DateTimeOffset natively; store UTC ticks.
     private static readonly ValueConverter<DateTimeOffset, long> UtcTicks =
@@ -371,6 +374,28 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
             scheduled.Property(m => m.UpdatedAt).HasConversion(UtcTicks);
             scheduled.Ignore(m => m.Source);
             scheduled.HasQueryFilter(m => m.OwnerUserId == _userId);
+        });
+
+        model.Entity<LinkedTask>(task =>
+        {
+            task.ToTable("linked_tasks");
+            task.HasKey(t => t.Id);
+            task.HasIndex(t => new { t.OwnerUserId, t.CreatedAt });
+            task.HasIndex(t => new { t.AccountId, t.MessageIdHeader });
+            // Deleting an account forgets its links; the tasks stay in Nextcloud.
+            task.HasOne<MailAccount>().WithMany().HasForeignKey(t => t.AccountId).OnDelete(DeleteBehavior.Cascade);
+            task.Property(t => t.OwnerUserId).HasMaxLength(64);
+            task.Property(t => t.MessageIdHeader).HasMaxLength(ConversationIndex.MaxIdLength);
+            task.Property(t => t.FolderName).HasMaxLength(1000);
+            task.Property(t => t.CalendarId).HasMaxLength(255);
+            task.Property(t => t.ObjectName).HasMaxLength(255);
+            task.Property(t => t.TaskUid).HasMaxLength(255);
+            task.Property(t => t.ETag).HasMaxLength(200);
+            task.Property(t => t.Title).HasMaxLength(TaskBuilder.MaxTitleLength);
+            task.Property(t => t.Due).HasMaxLength(32);
+            task.Property(t => t.CreatedAt).HasConversion(UtcTicks);
+            task.Property(t => t.CheckedAt).HasConversion(UtcTicks);
+            task.HasQueryFilter(t => t.OwnerUserId == _userId);
         });
 
         model.Entity<SendLaterPresetList>(presets =>

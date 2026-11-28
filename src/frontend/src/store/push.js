@@ -22,10 +22,11 @@ const retryDelay = (attempt) => Math.min(MAX_RETRY_MS, 1000 * 2 ** attempt)
  * @param {() => void} handlers.inboxesSeen the user looked at the app elsewhere (see badge.js)
  * @param {() => void} handlers.scheduledChanged a scheduled message was sent, failed or changed
  * @param {(task: {id: number}) => void} handlers.assistantTaskChanged an Assistant task ended
+ * @param {() => void} handlers.tasksChanged a task made from a message was made, changed or deleted
  * @param {() => void} handlers.reconnected nudges may have been missed: refresh everything
  * @return {() => void} stops the connection
  */
-export function startPush({ folderChanged, newMail, inboxesSeen, scheduledChanged, assistantTaskChanged, reconnected }) {
+export function startPush({ folderChanged, newMail, inboxesSeen, scheduledChanged, assistantTaskChanged, tasksChanged, reconnected }) {
 	if (apiMode !== 'harp') {
 		return () => {}
 	}
@@ -40,6 +41,7 @@ export function startPush({ folderChanged, newMail, inboxesSeen, scheduledChange
 	connection.on('inboxesSeen', inboxesSeen)
 	connection.on('scheduledChanged', scheduledChanged)
 	connection.on('assistantTaskChanged', assistantTaskChanged)
+	connection.on('tasksChanged', tasksChanged)
 	connection.onreconnecting(() => {
 		push.connected = false
 	})
