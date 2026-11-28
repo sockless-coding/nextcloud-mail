@@ -22,11 +22,12 @@ public sealed record DraftSource(string FolderId, string MessageId, ReplyMode Mo
 /// same content for the rich-text editor (see <see cref="OutgoingHtml"/>); its images refer to
 /// parts of the source by Content-ID, which <see cref="InlineImages"/> lists to show them.
 /// <see cref="Security"/> is what the composer should start with: encrypted for an answer to
-/// encrypted mail, or what a continued draft was saved with.
+/// encrypted mail, or what a continued draft was saved with. <see cref="SourceIsHtml"/>: the source
+/// has an HTML body, so the composer starts in rich text to keep its formatting.
 /// </summary>
 public sealed record DraftDto(
     string To, string Cc, string Bcc, string Subject, string Text, string Html, AttachmentDto[] ForwardedAttachments, DraftSource Source,
-    InlineImageDto[] InlineImages, SecurityInput? Security = null);
+    InlineImageDto[] InlineImages, SecurityInput? Security = null, bool SourceIsHtml = false);
 
 /// <summary>An image in a draft's HTML (<c>src="cid:ContentId"</c>) and the part of the source holding it.</summary>
 public sealed record InlineImageDto(string ContentId, string PartId);

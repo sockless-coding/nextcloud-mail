@@ -141,6 +141,8 @@ function fromServer(accountId, draft, extra = {}) {
 		cc: draft.cc,
 		bcc: draft.bcc,
 		subject: draft.subject,
+		// HTML mail keeps its formatting; a plain-text draft is continued as it was written.
+		format: draft.sourceIsHtml ? 'html' : draft.source?.mode === 'edit' ? 'text' : layout.composeFormat,
 		html: draft.html,
 		initialHtml: draft.html,
 		text: draft.text,
