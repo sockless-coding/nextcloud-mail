@@ -9,22 +9,46 @@ import { apiGet, apiSend } from '../api.js'
 const LAST_LIST = 'sockless_mail.lastTaskList'
 
 export const tasksState = reactive({
-	/** The Tasks app is enabled for the user and they have a writable task list. */
+	/** The Tasks app is enabled for the user ("Create task" shows; the dialog can make a list). */
 	available: false,
 	/** The Tasks app's path on this Nextcloud ("/apps/tasks/"). */
 	appUrl: null,
-	/** Task lists ({ id, name, color, writable }). */
+	/** Task lists ({ id, name, color, writable }); Deck boards are read-only ones. */
 	lists: [],
 })
 
-/** Asks the server again; "Create task" shows only when this says so. Failures leave it hidden. */
+/** Waits before asking again after a failure: 30 s, doubling up to 10 minutes. */
+const RETRY_FIRST = 30 * 1000
+const RETRY_MAX = 10 * 60 * 1000
+let retryDelay = RETRY_FIRST
+let retryTimer = null
+
+/**
+ * Asks the server again; "Create task" shows only when this says so. When Nextcloud could not
+ * say (or the request failed) it stays as it was and asks again later on its own.
+ */
 export async function loadTasks() {
+	clearTimeout(retryTimer)
+	retryTimer = null
 	try {
 		Object.assign(tasksState, await apiGet('/tasks'))
+		retryDelay = RETRY_FIRST
 	} catch {
-		Object.assign(tasksState, { available: false, appUrl: null, lists: [] })
+		retryTimer = setTimeout(loadTasks, retryDelay)
+		retryDelay = Math.min(retryDelay * 2, RETRY_MAX)
 	}
 	return tasksState
+}
+
+/**
+ * Makes a task list for a user who has none to write to.
+ * @param {string} name its name
+ * @return {Promise<{id: string, name: string, color: string, writable: boolean}>} the new list
+ */
+export async function createTaskList(name) {
+	const list = await apiSend('POST', '/tasks/lists', { name })
+	tasksState.lists = [...tasksState.lists, list]
+	return list
 }
 
 /** The task list used last time, if it is still there and writable. */

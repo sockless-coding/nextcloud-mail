@@ -1,10 +1,11 @@
 // Create task from a message: from the row menu (due tomorrow, all day, with the message text)
 // and from the reader (due at a time, without the text); checks what Nextcloud stored over
-// CalDAV and that "open in Tasks" shows the task. Removes the tasks it made.
+// CalDAV and that "open in Tasks" shows the task; makes a task list through the API. Removes the
+// tasks and lists it made.
 // Needs: dev/dev.sh up with the Tasks app enabled, the app deployed, and an account for
 // alice@example.test (node mail.mjs creates one).
 import { execSync } from 'node:child_process'
-import { base, check, messageRows, openInbox, rowMenuAction, start } from './lib.mjs'
+import { base, check, messageRows, openInbox, rowMenuAction, start, toastSelector } from './lib.mjs'
 
 const user = process.env.NC_USER ?? 'admin'
 const auth = `Basic ${Buffer.from(`${user}:${process.env.NC_PASSWORD ?? 'admin'}`).toString('base64')}`
@@ -50,7 +51,10 @@ let dialog = page.getByRole('dialog', { name: 'Create task' })
 await dialog.waitFor()
 check(await dialog.getByLabel('Title').inputValue() === first, 'title is the subject')
 const task1 = await createIn(dialog, async (d) => {
-	await d.getByRole('button', { name: 'Tomorrow' }).click()
+	await d.getByRole('button', { name: /^Tomorrow / }).click()
+	check(await d.getByLabel('Time', { exact: true }).inputValue() === '09:00', 'Tomorrow picks 09:00')
+	// Dropping the time makes it due on the day.
+	await d.getByText('At a time').click()
 })
 const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
 let ics = await stored(task1)
@@ -59,8 +63,8 @@ check(line(ics, 'SUMMARY') === `SUMMARY:${first}`, line(ics, 'SUMMARY'))
 check(line(ics, 'DUE') === `DUE;VALUE=DATE:${tomorrow.getFullYear()}${pad(tomorrow.getMonth() + 1)}${pad(tomorrow.getDate())}`, `${line(ics, 'DUE')} (tomorrow, all day)`)
 check(/From: Task Sender <tasks@example\.test>.*Please pay by Friday/.test(line(ics, 'DESCRIPTION') ?? ''), 'notes have the sender and the text')
 check(line(ics, 'X-SOCKLESS-MAIL-MESSAGE-ID') === `X-SOCKLESS-MAIL-MESSAGE-ID:${messageId(first)}`, 'the Message-ID is kept')
-const toast = page.locator('.toast-success', { hasText: 'Task created' })
-check(await toast.count() > 0, 'a toast says it was created')
+const toast = page.locator(toastSelector('success'), { hasText: 'Task created' })
+check(await toast.first().waitFor().then(() => true, () => false), 'a toast says it was created')
 
 step('open in Tasks')
 const opened = page.waitForEvent('popup')
@@ -80,8 +84,8 @@ dialog = page.getByRole('dialog', { name: 'Create task' })
 await dialog.waitFor()
 const task2 = await createIn(dialog, async (d) => {
 	await d.getByLabel('Title').fill(`Call back ${suffix}`)
-	await d.getByRole('button', { name: 'Today' }).click()
-	await d.getByText('At a time').click()
+	await d.getByRole('button', { name: /^Today / }).click()
+	check(await d.getByLabel('Time', { exact: true }).inputValue() === '17:00', 'Today picks 17:00')
 	await d.getByLabel('Time', { exact: true }).fill('14:30')
 	await d.getByText('Include the message text in the notes').click()
 })
@@ -100,6 +104,27 @@ await dialog.getByLabel('Title').fill('')
 check(await dialog.getByRole('button', { name: 'Create task' }).isDisabled(), 'no title: Create task is disabled')
 await dialog.getByRole('button', { name: 'Cancel' }).click()
 await dialog.waitFor({ state: 'detached' })
+
+step('a new task list')
+const proxy = `${base}/index.php/apps/app_api/proxy/sockless_mail/api`
+const apiHeaders = { Authorization: auth, 'X-Sockless-Request': '1', 'Content-Type': 'application/json' }
+const before = await (await fetch(`${proxy}/tasks`, { headers: apiHeaders })).json()
+check(before.available, 'the Tasks app is offered')
+const made = await fetch(`${proxy}/tasks/lists`, { method: 'POST', headers: apiHeaders, body: JSON.stringify({ name: `E2E list ${suffix}` }) })
+check(made.ok, `list created (HTTP ${made.status})`)
+const newList = await made.json()
+check(newList.writable && newList.id.startsWith('tasks'), `new list ${newList.id}`)
+const after = await (await fetch(`${proxy}/tasks`, { headers: apiHeaders })).json()
+check(after.lists.some((l) => l.id === newList.id && l.name === `E2E list ${suffix}`), 'the new list is a task list')
+const events = await fetch(`${base}/remote.php/dav/calendars/${user}/${encodeURIComponent(newList.id)}/`, {
+	method: 'PROPFIND',
+	headers: { Authorization: auth, Depth: '0', 'Content-Type': 'text/xml' },
+	body: '<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:supported-calendar-component-set/></d:prop></d:propfind>',
+})
+const components = await events.text()
+check(components.includes('VTODO') && !components.includes('VEVENT'), 'it holds tasks only')
+// To the trash bin; the next run picks another id (MKCALENDAR refuses ids in the trash).
+await fetch(`${base}/remote.php/dav/calendars/${user}/${encodeURIComponent(newList.id)}/`, { method: 'DELETE', headers: { Authorization: auth } })
 
 
 for (const task of created) {

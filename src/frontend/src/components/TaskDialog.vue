@@ -7,9 +7,22 @@
 		@update:open="(open) => !open && emit('close')">
 		<NcLoadingIcon v-if="loading" :size="32" />
 		<template v-else>
-			<NcNoteCard v-if="!writableLists.length"
-				type="warning"
-				:text="t('sockless_mail', 'You have no task list you can add tasks to. Create one in the Tasks app.')" />
+			<div v-if="!writableLists.length" class="task-dialog">
+				<NcNoteCard type="info"
+					:text="lists.length
+						? t('sockless_mail', 'Your task lists are read-only here (Deck boards cannot take new tasks this way). Create a task list to add tasks to.')
+						: t('sockless_mail', 'You have no task list yet. Create one to add tasks to.')" />
+				<form class="task-dialog__new-list" @submit.prevent="makeList">
+					<NcTextField v-model="newListName"
+						:label="t('sockless_mail', 'Name of the task list')"
+						:error="!!fieldErrors.name"
+						:helper-text="fieldErrors.name"
+						autocomplete="off" />
+					<NcButton type="submit" :disabled="creatingList || !newListName.trim()">
+						{{ t('sockless_mail', 'Create task list') }}
+					</NcButton>
+				</form>
+			</div>
 			<div v-else class="task-dialog">
 				<NcTextField v-model="title"
 					:label="t('sockless_mail', 'Title')"
@@ -65,7 +78,8 @@
 
 <script setup>
 import { showError, showSuccess } from '@nextcloud/dialogs/toast'
-import { getFirstDay, t } from '@nextcloud/l10n'
+import { getCanonicalLocale, getFirstDay, t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
@@ -75,7 +89,7 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, onMounted, ref } from 'vue'
 import { ActionError } from '../store/mailbox.js'
-import { createTask, loadTasks, preferredList, taskUrl } from '../store/tasks.js'
+import { createTask, createTaskList, loadTasks, preferredList, taskUrl } from '../store/tasks.js'
 
 const props = defineProps({
 	/** { where, message } from dialogs.createTask */
@@ -97,11 +111,28 @@ function nextWeek() {
 	return new Date(start.getTime() + ahead * DAY)
 }
 
+/** The coming Friday: next week's when today is Friday. */
+function friday() {
+	const start = today()
+	const ahead = (5 - start.getDay() + 7) % 7 || 7
+	return new Date(start.getTime() + ahead * DAY)
+}
+
+const locale = getCanonicalLocale()
+const timeFormat = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' })
+const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+const clock = (hours) => timeFormat.format(new Date(2000, 0, 1, hours, 0))
+
+/** Quick picks; those with an hour set a time of day too (the user can still change or drop it). */
 const QUICK = [
 	{ id: 'none', label: t('sockless_mail', 'No due date'), date: () => null },
-	{ id: 'today', label: t('sockless_mail', 'Today'), date: today },
-	{ id: 'tomorrow', label: t('sockless_mail', 'Tomorrow'), date: () => new Date(today().getTime() + DAY) },
-	{ id: 'nextWeek', label: t('sockless_mail', 'Next week'), date: nextWeek },
+	{ id: 'today', label: t('sockless_mail', 'Today {time}', { time: clock(17) }), date: today, hour: 17 },
+	{ id: 'tomorrow', label: t('sockless_mail', 'Tomorrow {time}', { time: clock(9) }), date: () => new Date(today().getTime() + DAY), hour: 9 },
+	// Tomorrow already says it on Thursdays.
+	...(friday().getTime() - today().getTime() > DAY
+		? [{ id: 'friday', label: t('sockless_mail', '{weekday} {time}', { weekday: weekdayFormat.format(friday()), time: clock(9) }), date: friday, hour: 9 }]
+		: []),
+	{ id: 'nextWeek', label: t('sockless_mail', 'Next week'), date: nextWeek, hour: 9 },
 	{ id: 'date', label: t('sockless_mail', 'Pick a date'), date: () => new Date(today().getTime() + DAY) },
 ]
 
@@ -116,6 +147,8 @@ const dueTime = ref(new Date(2000, 0, 1, 9, 0))
 const includeText = ref(true)
 const saveError = ref('')
 const fieldErrors = ref({})
+const newListName = ref(t('sockless_mail', 'Tasks'))
+const creatingList = ref(false)
 
 const writableLists = computed(() => lists.value.filter((l) => l.writable))
 
@@ -129,9 +162,30 @@ onMounted(async () => {
 
 function pick(option) {
 	quick.value = option.id
-	// "Pick a date" keeps a date already chosen.
+	// "Pick a date" keeps a date (and time) already chosen.
 	if (option.id !== 'date' || !dueDate.value) {
 		dueDate.value = option.date()
+	}
+	if (option.hour !== undefined) {
+		withTime.value = true
+		dueTime.value = new Date(2000, 0, 1, option.hour, 0)
+	}
+}
+
+async function makeList() {
+	creatingList.value = true
+	saveError.value = ''
+	fieldErrors.value = {}
+	try {
+		const created = await createTaskList(newListName.value.trim())
+		lists.value = [...lists.value, created]
+		list.value = created
+	} catch (e) {
+		const error = new ActionError(e)
+		fieldErrors.value = error.fieldErrors
+		saveError.value = error.fieldErrors.name ? '' : error.message
+	} finally {
+		creatingList.value = false
 	}
 }
 
@@ -192,6 +246,17 @@ const buttons = computed(() => [
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
+}
+
+.task-dialog__new-list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.task-dialog__new-list > :first-child {
+	flex: 1 1 200px;
 }
 
 .task-dialog__due {

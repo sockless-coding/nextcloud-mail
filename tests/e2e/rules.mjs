@@ -4,7 +4,7 @@
 // the messages already there; delete. Sends its own messages and removes its rules.
 // Needs: dev/dev.sh up, the app deployed, and an account for alice@example.test (node mail.mjs creates one).
 import { execSync } from 'node:child_process'
-import { accountAction, check, folderRow, messageRows, openAccount, rowMenuAction, start } from './lib.mjs'
+import { accountAction, check, folderRow, messageRows, openAccount, rowMenuAction, start, toastSelector } from './lib.mjs'
 
 const suffix = Date.now().toString().slice(-6)
 const sender = `rules-${suffix}@example.test`
@@ -161,7 +161,7 @@ const previewText = (await preview.locator('p').first().innerText()).trim()
 check(/^1 of the newest \d+ messages match/.test(previewText), previewText)
 check(await preview.getByText(listed).isVisible(), 'the preview lists the message')
 await dialog.getByRole('button', { name: 'Apply to 1 message' }).click()
-check(await page.locator('.toast-success', { hasText: `"List ${suffix}" was applied to 1 message` }).first().waitFor().then(() => true, () => false), 'a toast confirms it')
+check(await page.locator(toastSelector('success'), { hasText: `"List ${suffix}" was applied to 1 message` }).first().waitFor().then(() => true, () => false), 'a toast confirms it')
 await listRow.waitFor()
 check((await listRow.innerText()).includes('Matched 1 message'), 'the run counts as a match')
 await dialog.getByRole('button', { name: 'Done' }).click()

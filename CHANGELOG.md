@@ -7,6 +7,19 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-11-28
+
+### Changed
+- "Create task…" shows whenever the Tasks app is enabled. If there is no task list to write to
+  (Deck boards are read-only, and the default calendar takes events only), the dialog offers to
+  create one.
+- The due date quick picks set a time: Today 17:00, Tomorrow 09:00, the coming Friday 09:00 and
+  Next week 09:00. "At a time" can still be turned off for a due day.
+
+### Fixed
+- "Create task…" no longer stays hidden until a reload when Nextcloud could not be asked at
+  start; the app asks again in the background.
+
 ## [0.52.0] - 2026-11-28
 
 ### Added
@@ -85,7 +98,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...HEAD
+[0.53.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...v0.53.0
 [0.52.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...v0.52.0
 [0.51.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.40.0...v0.50.0

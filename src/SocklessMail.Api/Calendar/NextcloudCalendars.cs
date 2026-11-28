@@ -38,8 +38,8 @@ public sealed class NextcloudCalendars(NextcloudClient nextcloud, ILogger<Nextcl
     private static readonly XNamespace CalDav = "urn:ietf:params:xml:ns:caldav";
     private static readonly XNamespace Apple = "http://apple.com/ns/ical/";
 
-    /// <param name="component">VEVENT for event calendars, VTODO for task lists.</param>
-    public async Task<IReadOnlyList<CalendarInfo>> ListAsync(string userId, CancellationToken ct, string component = "VEVENT")
+    /// <param name="component">VEVENT for event calendars, VTODO for task lists, null for all.</param>
+    public async Task<IReadOnlyList<CalendarInfo>> ListAsync(string userId, CancellationToken ct, string? component = "VEVENT")
     {
         using var request = new HttpRequestMessage(new HttpMethod("PROPFIND"), HomeUrl(userId))
         {
@@ -58,7 +58,7 @@ public sealed class NextcloudCalendars(NextcloudClient nextcloud, ILogger<Nextcl
 
             var components = props.Element(CalDav + "supported-calendar-component-set")?.Elements(CalDav + "comp")
                 .Select(c => c.Attribute("name")?.Value).ToList();
-            if (components is { Count: > 0 } && !components.Contains(component))
+            if (component is not null && components is { Count: > 0 } && !components.Contains(component))
             {
                 continue;
             }
@@ -143,6 +143,33 @@ public sealed class NextcloudCalendars(NextcloudClient nextcloud, ILogger<Nextcl
         using var response = await SendAsync(request, userId, ct);
         ThrowForWrite(response, "PUT");
         return response.Headers.ETag?.ToString();
+    }
+
+    /// <summary>
+    /// Makes a calendar (MKCALENDAR) holding only <paramref name="component"/>. False when that id
+    /// is taken (Nextcloud answers 405, also for a calendar in the trash bin).
+    /// </summary>
+    public async Task<bool> CreateAsync(string userId, string calendarId, string displayName, string color, string component, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod("MKCALENDAR"), CalendarUrl(userId, calendarId))
+        {
+            Content = Xml($"""<c:mkcalendar xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/"><d:set><d:prop><d:displayname>{SecurityElement.Escape(displayName)}</d:displayname><a:calendar-color>{SecurityElement.Escape(color)}</a:calendar-color><c:supported-calendar-component-set><c:comp name="{SecurityElement.Escape(component)}"/></c:supported-calendar-component-set></d:prop></d:set></c:mkcalendar>"""),
+        };
+        using var response = await SendAsync(request, userId, ct);
+        if (response.StatusCode == HttpStatusCode.MethodNotAllowed)
+        {
+            return false;
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning("CalDAV MKCALENDAR returned HTTP {Status}", (int)response.StatusCode);
+            throw response.StatusCode == HttpStatusCode.Forbidden
+                ? new CalendarException("read_only", L.T("Nextcloud did not let you create a task list."), StatusCodes.Status403Forbidden)
+                : CalendarException.Unavailable();
+        }
+
+        return true;
     }
 
     public async Task DeleteAsync(string userId, string calendarId, string name, string? etag, CancellationToken ct)

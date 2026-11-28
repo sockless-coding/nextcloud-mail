@@ -143,7 +143,7 @@ msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte.
 #: src/frontend/src/components/SendLaterDialog.vue:65
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:270
 #: src/frontend/src/components/TagsDialog.vue:272
-#: src/frontend/src/components/TaskDialog.vue:153
+#: src/frontend/src/components/TaskDialog.vue:207
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -422,7 +422,7 @@ msgstr "Avbrutet."
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/assistant.js:297
+#: src/frontend/src/store/assistant.js:362
 msgid "The Assistant could not do this."
 msgstr "Assistenten kunde inte göra detta."
 
@@ -2355,7 +2355,6 @@ msgstr "Inga meddelanden i den här mappen"
 
 #: src/frontend/src/components/MessageList.vue:593
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:19
-#: src/frontend/src/components/TaskDialog.vue:102
 msgid "Today"
 msgstr "Idag"
 
@@ -3290,7 +3289,6 @@ msgid "When"
 msgstr "När"
 
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:22
-#: src/frontend/src/components/TaskDialog.vue:103
 msgid "Tomorrow"
 msgstr "I morgon"
 
@@ -3660,55 +3658,84 @@ msgid "Could not delete {name}: {error}"
 msgstr "Det gick inte att ta bort {name}: {error}"
 
 #: src/frontend/src/components/TaskDialog.vue:3
-#: src/frontend/src/components/TaskDialog.vue:155
+#: src/frontend/src/components/TaskDialog.vue:209
 msgid "Create task"
 msgstr "Skapa uppgift"
 
-#: src/frontend/src/components/TaskDialog.vue:12
-msgid "You have no task list you can add tasks to. Create one in the Tasks app."
-msgstr "Du har ingen uppgiftslista som du kan lägga till uppgifter i. Skapa en i appen Uppgifter."
+#: src/frontend/src/components/TaskDialog.vue:13
+msgid "Your task lists are read-only here (Deck boards cannot take new tasks this way). Create a task list to add tasks to."
+msgstr "Dina uppgiftslistor är skrivskyddade här (Deck-tavlor kan inte ta emot nya uppgifter på det här sättet). Skapa en uppgiftslista att lägga till uppgifter i."
 
-#: src/frontend/src/components/TaskDialog.vue:15
+#: src/frontend/src/components/TaskDialog.vue:14
+msgid "You have no task list yet. Create one to add tasks to."
+msgstr "Du har ingen uppgiftslista än. Skapa en att lägga till uppgifter i."
+
+#: src/frontend/src/components/TaskDialog.vue:17
+msgid "Name of the task list"
+msgstr "Uppgiftslistans namn"
+
+#: src/frontend/src/components/TaskDialog.vue:22
+msgid "Create task list"
+msgstr "Skapa uppgiftslista"
+
+#: src/frontend/src/components/TaskDialog.vue:28
 msgid "Title"
 msgstr "Titel"
 
-#: src/frontend/src/components/TaskDialog.vue:24
+#: src/frontend/src/components/TaskDialog.vue:37
 msgid "Task list"
 msgstr "Uppgiftslista"
 
-#: src/frontend/src/components/TaskDialog.vue:27
+#: src/frontend/src/components/TaskDialog.vue:40
 msgid "Due"
 msgstr "Förfaller"
 
-#: src/frontend/src/components/TaskDialog.vue:42
+#: src/frontend/src/components/TaskDialog.vue:55
 msgid "Date"
 msgstr "Datum"
 
-#: src/frontend/src/components/TaskDialog.vue:45
+#: src/frontend/src/components/TaskDialog.vue:58
 msgid "At a time"
 msgstr "Vid en tid"
 
-#: src/frontend/src/components/TaskDialog.vue:50
+#: src/frontend/src/components/TaskDialog.vue:63
 msgid "Time"
 msgstr "Tid"
 
-#: src/frontend/src/components/TaskDialog.vue:58
+#: src/frontend/src/components/TaskDialog.vue:71
 msgid "Include the message text in the notes"
 msgstr "Ta med meddelandets text i anteckningarna"
 
-#: src/frontend/src/components/TaskDialog.vue:101
+#: src/frontend/src/components/TaskDialog.vue:128
 msgid "No due date"
 msgstr "Inget förfallodatum"
 
-#: src/frontend/src/components/TaskDialog.vue:104
+#: src/frontend/src/components/TaskDialog.vue:129
+msgid "Today {time}"
+msgstr "I dag {time}"
+
+#: src/frontend/src/components/TaskDialog.vue:130
+msgid "Tomorrow {time}"
+msgstr "I morgon {time}"
+
+#: src/frontend/src/components/TaskDialog.vue:133
+msgid "{weekday} {time}"
+msgstr "{weekday} {time}"
+
+#: src/frontend/src/components/TaskDialog.vue:135
 msgid "Next week"
 msgstr "Nästa vecka"
 
-#: src/frontend/src/components/TaskDialog.vue:105
+#: src/frontend/src/components/TaskDialog.vue:136
 msgid "Pick a date"
 msgstr "Välj ett datum"
 
-#: src/frontend/src/components/TaskDialog.vue:170
+#: src/frontend/src/components/TaskDialog.vue:150
+#: src/SocklessMail.Api/Tasks/TaskService.cs:178
+msgid "Tasks"
+msgstr "Uppgifter"
+
+#: src/frontend/src/components/TaskDialog.vue:224
 msgid "Task created in {list}. Click to open it in Tasks."
 msgstr "Uppgiften skapades i {list}. Klicka för att öppna den i Uppgifter."
 
@@ -3838,7 +3865,7 @@ msgstr "Självsäker"
 msgid "Enthusiastic"
 msgstr "Entusiastisk"
 
-#: src/frontend/src/store/assistant.js:313
+#: src/frontend/src/store/assistant.js:378
 #: src/SocklessMail.Api/Assistant/AssistantService.cs:469
 msgid "The Assistant task no longer exists."
 msgstr "Assistentens uppgift finns inte längre."
@@ -3847,37 +3874,37 @@ msgstr "Assistentens uppgift finns inte längre."
 msgid "Send or discard the message you are writing first."
 msgstr "Skicka eller kasta meddelandet du skriver först."
 
-#: src/frontend/src/store/compose.js:172
+#: src/frontend/src/store/compose.js:174
 msgid "The message you are answering is encrypted. Unlock your key to quote it."
 msgstr "Meddelandet du svarar på är krypterat. Lås upp din nyckel för att citera det."
 
-#: src/frontend/src/store/compose.js:226
+#: src/frontend/src/store/compose.js:228
 msgid "This draft is encrypted. Unlock your key to continue it."
 msgstr "Det här utkastet är krypterat. Lås upp din nyckel för att fortsätta med det."
 
-#: src/frontend/src/store/compose.js:535
+#: src/frontend/src/store/compose.js:537
 msgid "Draft saved in Drafts"
 msgstr "Utkastet sparades i Utkast"
 
-#: src/frontend/src/store/compose.js:567
+#: src/frontend/src/store/compose.js:569
 #: src/frontend/src/store/scheduled.js:143
 msgid "Message sent"
 msgstr "Meddelandet skickades"
 
-#: src/frontend/src/store/compose.js:585
+#: src/frontend/src/store/compose.js:587
 msgid "Wait until all attachments and images are uploaded."
 msgstr "Vänta tills alla bilagor och bilder har laddats upp."
 
-#: src/frontend/src/store/compose.js:593
+#: src/frontend/src/store/compose.js:595
 msgid "You have sent many messages in a short time. Wait a few minutes and try again."
 msgstr "Du har skickat många meddelanden på kort tid. Vänta några minuter och försök igen."
 
-#: src/frontend/src/store/compose.js:597
+#: src/frontend/src/store/compose.js:599
 #: src/SocklessMail.Api/Crypto/OutgoingSecurity.cs:172
 msgid "Unlock your key to sign this message."
 msgstr "Lås upp din nyckel för att signera det här meddelandet."
 
-#: src/frontend/src/store/compose.js:609
+#: src/frontend/src/store/compose.js:611
 #: src/frontend/src/store/scheduled.js:156
 msgid "Scheduled for {time}"
 msgstr "Schemalagt till {time}"
@@ -4501,7 +4528,7 @@ msgid "The event is not in your calendar."
 msgstr "Händelsen finns inte i din kalender."
 
 #: src/SocklessMail.Api/Calendar/InvitationService.cs:184
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:178
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:205
 msgid "This calendar is read-only."
 msgstr "Den här kalendern är skrivskyddad."
 
@@ -4533,21 +4560,25 @@ msgstr "Nextcloud Kalender svarade inte. Försök igen om en stund."
 msgid "The event was changed in the calendar in the meantime. Try again."
 msgstr "Händelsen ändrades i kalendern under tiden. Försök igen."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:182
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:204
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:260
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:168
+msgid "Nextcloud did not let you create a task list."
+msgstr "Nextcloud lät dig inte skapa en uppgiftslista."
+
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:209
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:231
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:287
 msgid "The calendar no longer exists."
 msgstr "Kalendern finns inte längre."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:184
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:211
 msgid "There is not enough space left in your Nextcloud."
 msgstr "Det finns inte tillräckligt med utrymme kvar i ditt Nextcloud."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:191
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:218
 msgid "Nextcloud did not accept this event."
 msgstr "Nextcloud godtog inte den här händelsen."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:265
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:292
 msgid "The event no longer exists."
 msgstr "Händelsen finns inte längre."
 
@@ -4842,84 +4873,84 @@ msgstr "Namnet får inte innehålla ”{separator}”, ”*” eller ”%”."
 msgid "This name is reserved."
 msgstr "Det här namnet är reserverat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:110
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:115
 msgid "Unlock your key to read the message you are answering."
 msgstr "Lås upp din nyckel för att läsa meddelandet du svarar på."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:111
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:116
 msgid "The encrypted message cannot be decrypted with your keys."
 msgstr "Det krypterade meddelandet kan inte dekrypteras med dina nycklar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:294
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:299
 msgid "A Drafts folder could not be created."
 msgstr "En utkastmapp kunde inte skapas."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:323
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
 msgid "Add at least one recipient."
 msgstr "Lägg till minst en mottagare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:333
 msgid "At most {max} recipients per message."
 msgstr "Högst {max} mottagare per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:334
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:339
 msgid "The subject is too long."
 msgstr "Ämnet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:341
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:346
 msgid "The message is too long."
 msgstr "Meddelandet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:350
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:355
 msgid "At most {max} attachments per message."
 msgstr "Högst {max} bilagor per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:356
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:361
 msgid "At most {max} images per message."
 msgstr "Högst {max} bilder per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:363
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:368
 msgid "An attachment has expired or was removed. Attach it again."
 msgstr "En bilaga har gått ut eller tagits bort. Bifoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:385
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:390
 msgid "An image in the message has expired or was removed. Insert it again."
 msgstr "En bild i meddelandet har gått ut eller tagits bort. Infoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:473
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:478
 msgid "Attachments and images may total at most {megabytes} MB."
 msgstr "Bilagor och bilder får tillsammans vara högst {megabytes} MB."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:481
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
 msgid "Attachments and images of an encrypted message can only be sent or saved encrypted. Turn on Encrypt, or remove them."
 msgstr "Bilagor och bilder i ett krypterat meddelande kan bara skickas eller sparas krypterade. Slå på Kryptera, eller ta bort dem."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:534
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:539
 msgid "The server refused the recipient {address}."
 msgstr "Servern avvisade mottagaren {address}."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:538
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:543
 msgid "The server does not accept {address} as the sender."
 msgstr "Servern godtar inte {address} som avsändare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:542
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
 msgid "The server refused the message (it may be too large)."
 msgstr "Servern avvisade meddelandet (det kan vara för stort)."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:552
 msgid "The connection broke while sending. Check Sent before trying again."
 msgstr "Anslutningen bröts under sändningen. Kontrollera Skickat innan du försöker igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:575
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:580
 msgid "The message was sent, but this account has no Sent folder to keep a copy in."
 msgstr "Meddelandet skickades, men det här kontot har ingen mapp för skickat att spara en kopia i."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:590
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:595
 msgid "The message was sent, but the copy could not be saved to Sent."
 msgstr "Meddelandet skickades, men kopian kunde inte sparas i Skickat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:636
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:688
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:641
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:693
 msgid "An attachment of the forwarded message no longer exists."
 msgstr "En bilaga i det vidarebefordrade meddelandet finns inte längre."
 
@@ -5184,26 +5215,30 @@ msgstr "Använd en färg som #1a2b3c."
 msgid "A tag with this name exists already."
 msgstr "Det finns redan en tagg med det här namnet."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:52
+#: src/SocklessMail.Api/Tasks/TaskService.cs:55
 msgid "The due date is not a valid date."
 msgstr "Förfallodatumet är inte ett giltigt datum."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:178
-msgid "The task needs a title."
-msgstr "Uppgiften behöver en titel."
+#: src/SocklessMail.Api/Tasks/TaskService.cs:181
+msgid "The name may be at most {max} characters."
+msgstr "Namnet får vara högst {max} tecken."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:183
-msgid "The title may be at most {max} characters."
-msgstr "Titeln får vara högst {max} tecken."
-
-#: src/SocklessMail.Api/Tasks/TaskService.cs:190
+#: src/SocklessMail.Api/Tasks/TaskService.cs:209
 msgid "The Tasks app is not enabled for you in Nextcloud."
 msgstr "Appen Uppgifter är inte aktiverad för dig i Nextcloud."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:194
+#: src/SocklessMail.Api/Tasks/TaskService.cs:217
+msgid "The task needs a title."
+msgstr "Uppgiften behöver en titel."
+
+#: src/SocklessMail.Api/Tasks/TaskService.cs:222
+msgid "The title may be at most {max} characters."
+msgstr "Titeln får vara högst {max} tecken."
+
+#: src/SocklessMail.Api/Tasks/TaskService.cs:233
 msgid "The task list no longer exists."
 msgstr "Uppgiftslistan finns inte längre."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:197
+#: src/SocklessMail.Api/Tasks/TaskService.cs:236
 msgid "This task list is read-only."
 msgstr "Den här uppgiftslistan är skrivskyddad."

@@ -10,7 +10,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { accountNames, mailHost, messageRows, openInbox, start } from './lib.mjs'
+import { accountNames, mailHost, messageRows, openInbox, start, toastSelector } from './lib.mjs'
 
 if (!process.env.NC_USER || process.env.NC_USER === 'admin') {
 	console.error('Set NC_USER and NC_PASSWORD to a user kept for screenshots (not admin).')
@@ -114,7 +114,7 @@ async function shot(name) {
 	await page.mouse.move(190, 600)
 	await page.evaluate(() => document.activeElement?.closest('.message-list') && document.activeElement.blur())
 	await page.waitForTimeout(1500)
-	await page.evaluate(() => document.querySelectorAll('.toastify').forEach((t) => t.remove()))
+	await page.evaluate((selector) => document.querySelectorAll(selector).forEach((t) => t.remove()), toastSelector())
 	await page.screenshot({ path: join(out, name) })
 	step(`saved docs/screenshots/${name}`)
 }

@@ -608,11 +608,19 @@ Internals for people working on the app. Installing and configuring it is in the
     that are already there (by UID).
 - **Nextcloud Tasks** (`Tasks/`): "Create task…" in the row menu and the reader turns a message
   into a VTODO in one of the user's task lists, over the same CalDAV home.
-  - Offered only when the Tasks app is enabled for the user (OCS navigation apps, cached for 5
-    minutes) and a writable task list exists (`GET /api/tasks`).
+  - Offered whenever the Tasks app is enabled for the user (OCS navigation apps, cached for 5
+    minutes; `GET /api/tasks`). The answer lists every calendar that takes VTODOs, read-only
+    ones too: Deck shows its boards there as read-only task lists. Nextcloud's default
+    "Personal" calendar takes events only. So a user may have Tasks and Deck but no list to
+    write to. The dialog then offers to make one (`POST /api/tasks/lists`: MKCALENDAR with
+    VTODO only, id `tasks`, else `tasks-2`, …; Nextcloud refuses ids in use or in the trash bin
+    with 405).
+  - When the navigation cannot be read, `GET /api/tasks` fails (502) rather than answering "not
+    enabled", and the browser asks again after 30 s, doubling up to 10 minutes.
   - `POST …/messages/{id}/task` reads the message itself. The task's notes are "From:" and
     "Date:" plus up to 2000 characters of the text, and an `X-` property keeps the Message-ID.
-    A due time is sent as a UTC instant, a due day as a date.
+    A due time is sent as a UTC instant, a due day as a date. The quick picks (Today 17:00,
+    Tomorrow 09:00, the coming Friday 09:00, Next week 09:00) set a time, which can be dropped.
   - The toast links to the task in the Tasks app.
 - **Nextcloud Assistant** (`Assistant/`): summaries, writing and rewriting run as TaskProcessing
   tasks through OCS, as the user, with our app id as the task's `appId`.

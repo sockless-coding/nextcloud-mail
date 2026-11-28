@@ -14,6 +14,11 @@ public static class TaskEndpoints
                 Results.Ok(await tasks.GetAsync(user.GetNextcloudUserId(), ct)))
             .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>();
 
+        api.MapPost("/tasks/lists", async (CreateTaskListInput input, ClaimsPrincipal user, TaskService tasks, CancellationToken ct) =>
+                Results.Ok(await tasks.CreateListAsync(user.GetNextcloudUserId(), input, ct)))
+            .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>()
+            .AddEndpointFilter<MailboxEndpoints.MailErrorFilter>();
+
         api.MapPost("/accounts/{accountId:guid}/folders/{folderId}/messages/{messageId}/task", async (
                 Guid accountId, string folderId, string messageId, CreateTaskInput input,
                 ClaimsPrincipal user, AccountService accounts, TaskService tasks, CancellationToken ct) =>
