@@ -409,7 +409,8 @@ public sealed partial class MailboxService(
                 null,
                 Tags.Keywords.ForClient(summary.Keywords),
                 securityResult,
-                sender), dmarc, sanitized.LinkMismatches, summary.Headers?[KeySharing.AutocryptHeader], fromList);
+                sender,
+                Sync.ConversationHeaders.Clean(envelope.MessageId)), dmarc, sanitized.LinkMismatches, summary.Headers?[KeySharing.AutocryptHeader], fromList);
         }, ct);
 
         if ((await tagIndex.StorageAsync(account.Id, ct)).IsAppKept()
@@ -679,7 +680,8 @@ public sealed partial class MailboxService(
         MessagePreview.Normalize(s.PreviewText),
         bimi.Find(s),
         Tags.Keywords.ForClient(s.Keywords),
-        Security: Crypto.SecurityParts.ForClient(Crypto.SecurityParts.Kind(s)));
+        Security: Crypto.SecurityParts.ForClient(Crypto.SecurityParts.Kind(s)),
+        MessageIdHeader: Sync.ConversationHeaders.Clean(s.Envelope?.MessageId));
 
     private static FolderDto ToDto(IMailFolder f)
     {

@@ -54,7 +54,7 @@ msgid "Could not load your accounts"
 msgstr "Det gick inte att läsa in dina konton"
 
 #: src/frontend/src/App.vue:28
-#: src/frontend/src/store/windows.js:184
+#: src/frontend/src/store/windows.js:185
 msgid "No mail accounts yet"
 msgstr "Inga e-postkonton än"
 
@@ -106,53 +106,54 @@ msgstr "Använd kommandona högst upp för alla."
 msgid "Clear selection"
 msgstr "Rensa markeringen"
 
-#: src/frontend/src/App.vue:144
+#: src/frontend/src/App.vue:148
 msgid "Delete permanently?"
 msgstr "Ta bort permanent?"
 
-#: src/frontend/src/App.vue:145
+#: src/frontend/src/App.vue:149
 msgid "This account has no Trash folder. The messages will be deleted permanently and cannot be restored."
 msgstr "Det här kontot har ingen papperskorg. Meddelandena tas bort permanent och kan inte återställas."
 
-#: src/frontend/src/App.vue:151
-#: src/frontend/src/App.vue:331
+#: src/frontend/src/App.vue:155
+#: src/frontend/src/App.vue:336
 #: src/frontend/src/components/FolderItem.vue:37
 msgid "Delete folder"
 msgstr "Ta bort mapp"
 
-#: src/frontend/src/App.vue:158
-#: src/frontend/src/components/FolderPane.vue:98
+#: src/frontend/src/App.vue:162
+#: src/frontend/src/components/FolderPane.vue:103
 msgid "Delete account"
 msgstr "Ta bort konto"
 
-#: src/frontend/src/App.vue:159
+#: src/frontend/src/App.vue:163
 msgid "Remove {name} from Sockless Mail? Mail on the server is not affected."
 msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte."
 
-#: src/frontend/src/App.vue:308
-#: src/frontend/src/App.vue:329
-#: src/frontend/src/App.vue:340
+#: src/frontend/src/App.vue:313
+#: src/frontend/src/App.vue:334
+#: src/frontend/src/App.vue:345
 #: src/frontend/src/components/AccountAppearanceDialog.vue:164
 #: src/frontend/src/components/AccountDialog.vue:186
 #: src/frontend/src/components/AddContactDialog.vue:133
 #: src/frontend/src/components/AssistantCard.vue:36
 #: src/frontend/src/components/AssistantComposeDialog.vue:213
 #: src/frontend/src/components/DeceptiveLinkDialog.vue:33
+#: src/frontend/src/components/DueDialog.vue:38
 #: src/frontend/src/components/FolderNameDialog.vue:32
 #: src/frontend/src/components/MoveDialog.vue:50
 #: src/frontend/src/components/SendLaterDialog.vue:65
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:270
 #: src/frontend/src/components/TagsDialog.vue:272
-#: src/frontend/src/components/TaskDialog.vue:153
+#: src/frontend/src/components/TaskDialog.vue:111
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: src/frontend/src/App.vue:310
+#: src/frontend/src/App.vue:315
 #: src/frontend/src/components/CommandBar.vue:29
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
-#: src/frontend/src/components/MessageList.vue:161
 #: src/frontend/src/components/MessageList.vue:162
+#: src/frontend/src/components/MessageList.vue:163
 #: src/frontend/src/components/MessageMenu.vue:62
 #: src/frontend/src/components/RulesDialog.vue:116
 #: src/frontend/src/components/TagsDialog.vue:90
@@ -161,21 +162,21 @@ msgstr "Avbryt"
 msgid "Delete"
 msgstr "Ta bort"
 
-#: src/frontend/src/App.vue:319
+#: src/frontend/src/App.vue:324
 msgid "{name} has subfolders. Delete or move them first."
 msgstr "{name} har undermappar. Ta bort eller flytta dem först."
 
-#: src/frontend/src/App.vue:322
+#: src/frontend/src/App.vue:327
 msgid "Delete {name} and the message in it? This cannot be undone."
 msgid_plural "Delete {name} and the {count} messages in it? This cannot be undone."
 msgstr[0] "Ta bort {name} och meddelandet i den? Det går inte att ångra."
 msgstr[1] "Ta bort {name} och de {count} meddelandena i den? Det går inte att ångra."
 
-#: src/frontend/src/App.vue:323
+#: src/frontend/src/App.vue:328
 msgid "Delete {name}? This cannot be undone."
 msgstr "Ta bort {name}? Det går inte att ångra."
 
-#: src/frontend/src/App.vue:327
+#: src/frontend/src/App.vue:332
 #: src/frontend/src/components/AssistantComposeDialog.vue:225
 #: src/frontend/src/components/Composer.vue:47
 #: src/frontend/src/components/Composer.vue:558
@@ -184,11 +185,11 @@ msgstr "Ta bort {name}? Det går inte att ångra."
 msgid "Close"
 msgstr "Stäng"
 
-#: src/frontend/src/App.vue:342
+#: src/frontend/src/App.vue:347
 msgid "Delete permanently"
 msgstr "Ta bort permanent"
 
-#: src/frontend/src/App.vue:410
+#: src/frontend/src/App.vue:438
 msgid "Add a mail account first, then send the files from the Files app again."
 msgstr "Lägg till ett e-postkonto först och skicka sedan filerna från appen Filer igen."
 
@@ -244,13 +245,14 @@ msgstr "Om kontot utesluts finns dess e-post inte i de samlade mapparna eller de
 
 #: src/frontend/src/components/AccountAppearanceDialog.vue:166
 #: src/frontend/src/components/AccountDialog.vue:188
+#: src/frontend/src/components/DueDialog.vue:40
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:271
 msgid "Save"
 msgstr "Spara"
 
 #: src/frontend/src/components/AccountDialog.vue:4
-#: src/frontend/src/components/FolderPane.vue:56
-#: src/frontend/src/components/FolderPane.vue:107
+#: src/frontend/src/components/FolderPane.vue:61
+#: src/frontend/src/components/FolderPane.vue:112
 msgid "Edit account"
 msgstr "Redigera konto"
 
@@ -422,7 +424,7 @@ msgstr "Avbrutet."
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/assistant.js:297
+#: src/frontend/src/store/assistant.js:362
 msgid "The Assistant could not do this."
 msgstr "Assistenten kunde inte göra detta."
 
@@ -551,7 +553,7 @@ msgid "Generate"
 msgstr "Generera"
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:218
-#: src/frontend/src/components/MessageCard.vue:252
+#: src/frontend/src/components/MessageCard.vue:254
 msgid "Stop"
 msgstr "Stoppa"
 
@@ -704,8 +706,8 @@ msgstr "Flytta till"
 
 #: src/frontend/src/components/CommandBar.vue:42
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:167
 #: src/frontend/src/components/MessageList.vue:168
+#: src/frontend/src/components/MessageList.vue:169
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/rules.js:140
 #: src/frontend/src/store/shortcuts.js:21
@@ -714,8 +716,8 @@ msgstr "Markera som läst"
 
 #: src/frontend/src/components/CommandBar.vue:42
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:167
 #: src/frontend/src/components/MessageList.vue:168
+#: src/frontend/src/components/MessageList.vue:169
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/shortcuts.js:22
 msgid "Mark as unread"
@@ -723,8 +725,8 @@ msgstr "Markera som oläst"
 
 #: src/frontend/src/components/CommandBar.vue:49
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:173
 #: src/frontend/src/components/MessageList.vue:174
+#: src/frontend/src/components/MessageList.vue:175
 #: src/frontend/src/components/MessageMenu.vue:44
 #: src/frontend/src/store/rules.js:141
 msgid "Flag"
@@ -771,8 +773,8 @@ msgid "Remember open folders"
 msgstr "Kom ihåg öppna mappar"
 
 #: src/frontend/src/components/CommandBar.vue:135
-#: src/frontend/src/components/FolderPane.vue:37
-#: src/frontend/src/components/FolderPane.vue:123
+#: src/frontend/src/components/FolderPane.vue:42
+#: src/frontend/src/components/FolderPane.vue:133
 #: src/frontend/src/components/MessageCard.vue:81
 #: src/frontend/src/components/MessageCard.vue:82
 #: src/frontend/src/components/TagPickerDialog.vue:5
@@ -802,7 +804,7 @@ msgstr "Kortkommandon"
 
 #: src/frontend/src/components/CommandBar.vue:189
 #: src/frontend/src/components/Composer.vue:368
-#: src/frontend/src/components/MessageCard.vue:396
+#: src/frontend/src/components/MessageCard.vue:399
 #: src/frontend/src/components/MessageMenu.vue:128
 #: src/frontend/src/components/ReplyGuardDialog.vue:65
 #: src/frontend/src/store/shortcuts.js:17
@@ -810,7 +812,7 @@ msgid "Reply"
 msgstr "Svara"
 
 #: src/frontend/src/components/CommandBar.vue:190
-#: src/frontend/src/components/MessageCard.vue:397
+#: src/frontend/src/components/MessageCard.vue:400
 #: src/frontend/src/components/MessageMenu.vue:129
 #: src/frontend/src/store/shortcuts.js:18
 msgid "Reply all"
@@ -818,7 +820,7 @@ msgstr "Svara alla"
 
 #: src/frontend/src/components/CommandBar.vue:191
 #: src/frontend/src/components/Composer.vue:370
-#: src/frontend/src/components/MessageCard.vue:398
+#: src/frontend/src/components/MessageCard.vue:401
 #: src/frontend/src/components/MessageMenu.vue:130
 #: src/frontend/src/store/shortcuts.js:19
 msgid "Forward"
@@ -865,7 +867,7 @@ msgid "Search mail"
 msgstr "Sök e-post"
 
 #: src/frontend/src/components/CommandBar.vue:242
-#: src/frontend/src/components/MessageCard.vue:510
+#: src/frontend/src/components/MessageCard.vue:513
 #: src/frontend/src/components/MessageMenu.vue:149
 #: src/frontend/src/components/ReplyGuardDialog.vue:48
 #: src/frontend/src/store/shortcuts.js:47
@@ -902,14 +904,14 @@ msgid "Enlarge"
 msgstr "Förstora"
 
 #: src/frontend/src/components/Composer.vue:56
-#: src/frontend/src/components/MessageCard.vue:487
+#: src/frontend/src/components/MessageCard.vue:490
 #: src/frontend/src/components/ScheduledView.vue:36
 #: src/frontend/src/store/rules.js:107
 msgid "From"
 msgstr "Från"
 
 #: src/frontend/src/components/Composer.vue:64
-#: src/frontend/src/components/MessageCard.vue:488
+#: src/frontend/src/components/MessageCard.vue:491
 #: src/frontend/src/components/ScheduledView.vue:157
 #: src/frontend/src/store/rules.js:108
 msgid "To"
@@ -920,7 +922,7 @@ msgid "Cc/Bcc"
 msgstr "Kopia/Dold kopia"
 
 #: src/frontend/src/components/Composer.vue:73
-#: src/frontend/src/components/MessageCard.vue:489
+#: src/frontend/src/components/MessageCard.vue:492
 #: src/frontend/src/components/ScheduledView.vue:158
 #: src/frontend/src/store/rules.js:109
 msgid "Cc"
@@ -947,7 +949,7 @@ msgid "Write your message"
 msgstr "Skriv ditt meddelande"
 
 #: src/frontend/src/components/Composer.vue:106
-#: src/frontend/src/components/MessageList.vue:238
+#: src/frontend/src/components/MessageList.vue:242
 #: src/frontend/src/components/ScheduledView.vue:94
 #: src/frontend/src/store/rules.js:114
 msgid "Attachments"
@@ -1191,7 +1193,7 @@ msgstr "Spara utkast"
 
 #: src/frontend/src/components/Composer.vue:701
 #: src/frontend/src/components/Composer.vue:716
-#: src/frontend/src/components/MessageCard.vue:529
+#: src/frontend/src/components/MessageCard.vue:532
 #: src/frontend/src/components/RichEditor.vue:648
 msgid "Could not open Files: {error}"
 msgstr "Det gick inte att öppna Filer: {error}"
@@ -1249,8 +1251,8 @@ msgid "Conversation"
 msgstr "Konversation"
 
 #: src/frontend/src/components/ConversationView.vue:5
-#: src/frontend/src/components/MessageList.vue:333
-#: src/frontend/src/components/MessageList.vue:340
+#: src/frontend/src/components/MessageList.vue:337
+#: src/frontend/src/components/MessageList.vue:344
 #: src/frontend/src/components/ScheduledList.vue:6
 #: src/frontend/src/components/TagsDialog.vue:112
 msgid "{count} message"
@@ -1319,7 +1321,7 @@ msgstr[0] "{count} nytt"
 msgstr[1] "{count} nya"
 
 #: src/frontend/src/components/ConversationView.vue:203
-#: src/frontend/src/components/MessageList.vue:383
+#: src/frontend/src/components/MessageList.vue:390
 #: src/frontend/src/folderUses.js:17
 msgid "Inbox"
 msgstr "Inkorg"
@@ -1349,8 +1351,8 @@ msgid "Me"
 msgstr "Jag"
 
 #: src/frontend/src/components/ConversationView.vue:221
-#: src/frontend/src/components/MessageCard.vue:464
-#: src/frontend/src/components/MessageList.vue:628
+#: src/frontend/src/components/MessageCard.vue:467
+#: src/frontend/src/components/MessageList.vue:654
 #: src/frontend/src/store/notifications.js:78
 msgid "Unknown sender"
 msgstr "Okänd avsändare"
@@ -1378,6 +1380,100 @@ msgstr "Öppna den bara om du väntade dig den här adressen. Nätfiskemeddeland
 #: src/frontend/src/components/DeceptiveLinkDialog.vue:35
 msgid "Open {host}"
 msgstr "Öppna {host}"
+
+#: src/frontend/src/components/DueChip.vue:34
+msgid "Task: {title}"
+msgstr "Uppgift: {title}"
+
+#: src/frontend/src/components/DueChip.vue:37
+msgid "Task: {title}, overdue: due {date}"
+msgstr "Uppgift: {title}, försenad: skulle vara klar {date}"
+
+#: src/frontend/src/components/DueChip.vue:38
+msgid "Task: {title}, due {date}"
+msgstr "Uppgift: {title}, ska vara klar {date}"
+
+#: src/frontend/src/components/DueDialog.vue:3
+msgid "Change due date"
+msgstr "Ändra slutdatum"
+
+#: src/frontend/src/components/DueFolderRow.vue:11
+#: src/frontend/src/components/DuePicker.vue:3
+#: src/frontend/src/store/unified.js:55
+msgid "Due"
+msgstr "Förfaller"
+
+#: src/frontend/src/components/DueFolderRow.vue:14
+msgid "{count} task overdue or due today"
+msgid_plural "{count} tasks overdue or due today"
+msgstr[0] "{count} uppgift försenad eller ska vara klar i dag"
+msgstr[1] "{count} uppgifter försenade eller ska vara klara i dag"
+
+#: src/frontend/src/components/DuePicker.vue:18
+msgid "Date"
+msgstr "Datum"
+
+#: src/frontend/src/components/DuePicker.vue:21
+msgid "At a time"
+msgstr "Vid en tid"
+
+#: src/frontend/src/components/DuePicker.vue:26
+msgid "Time"
+msgstr "Tid"
+
+#: src/frontend/src/components/DuePicker.vue:35
+msgid "Remind me"
+msgstr "Påminn mig"
+
+#: src/frontend/src/components/DuePicker.vue:89
+#: src/frontend/src/components/TaskBanner.vue:13
+#: src/frontend/src/store/tasks.js:179
+msgid "No due date"
+msgstr "Inget förfallodatum"
+
+#: src/frontend/src/components/DuePicker.vue:90
+msgid "Today {time}"
+msgstr "I dag {time}"
+
+#: src/frontend/src/components/DuePicker.vue:91
+msgid "Tomorrow {time}"
+msgstr "I morgon {time}"
+
+#: src/frontend/src/components/DuePicker.vue:94
+msgid "{weekday} {time}"
+msgstr "{weekday} {time}"
+
+#: src/frontend/src/components/DuePicker.vue:96
+msgid "Next week"
+msgstr "Nästa vecka"
+
+#: src/frontend/src/components/DuePicker.vue:97
+msgid "Pick a date"
+msgstr "Välj ett datum"
+
+#: src/frontend/src/components/DuePicker.vue:101
+msgid "No reminder"
+msgstr "Ingen påminnelse"
+
+#: src/frontend/src/components/DuePicker.vue:102
+msgid "At the due time"
+msgstr "När den ska vara klar"
+
+#: src/frontend/src/components/DuePicker.vue:102
+msgid "On the day, at {time}"
+msgstr "Samma dag, klockan {time}"
+
+#: src/frontend/src/components/DuePicker.vue:103
+msgid "15 minutes before"
+msgstr "15 minuter innan"
+
+#: src/frontend/src/components/DuePicker.vue:104
+msgid "1 hour before"
+msgstr "1 timme innan"
+
+#: src/frontend/src/components/DuePicker.vue:105
+msgid "1 day before"
+msgstr "1 dag innan"
 
 #: src/frontend/src/components/EncryptionSettings.vue:4
 msgid "Read OpenPGP and S/MIME encrypted mail and check signatures. Private keys are kept on this server, protected by their passphrase; while a key is unlocked, the server can use it to read your encrypted mail."
@@ -1551,7 +1647,7 @@ msgstr "Ny undermapp"
 
 #: src/frontend/src/components/FolderItem.vue:31
 #: src/frontend/src/components/TagsDialog.vue:72
-#: src/frontend/src/store/actions.js:200
+#: src/frontend/src/store/actions.js:202
 msgid "Rename"
 msgstr "Byt namn"
 
@@ -1577,30 +1673,30 @@ msgstr "Smarta mappar"
 msgid "Unified folders"
 msgstr "Samlade mappar"
 
-#: src/frontend/src/components/FolderPane.vue:51
+#: src/frontend/src/components/FolderPane.vue:56
 msgid "Account actions"
 msgstr "Kontoåtgärder"
 
-#: src/frontend/src/components/FolderPane.vue:62
+#: src/frontend/src/components/FolderPane.vue:67
 #: src/frontend/src/components/SettingsDialog.vue:142
 msgid "Customize…"
 msgstr "Anpassa …"
 
-#: src/frontend/src/components/FolderPane.vue:68
+#: src/frontend/src/components/FolderPane.vue:73
 #: src/frontend/src/components/RulesDialog.vue:58
 msgid "Rules"
 msgstr "Regler"
 
-#: src/frontend/src/components/FolderPane.vue:74
-#: src/frontend/src/store/actions.js:186
+#: src/frontend/src/components/FolderPane.vue:79
+#: src/frontend/src/store/actions.js:188
 msgid "New folder"
 msgstr "Ny mapp"
 
-#: src/frontend/src/components/FolderPane.vue:80
+#: src/frontend/src/components/FolderPane.vue:85
 msgid "Refresh folders"
 msgstr "Uppdatera mappar"
 
-#: src/frontend/src/components/FolderPane.vue:86
+#: src/frontend/src/components/FolderPane.vue:91
 #: src/frontend/src/components/RulesDialog.vue:104
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:94
 #: src/frontend/src/components/SettingsDialog.vue:148
@@ -1608,7 +1704,7 @@ msgstr "Uppdatera mappar"
 msgid "Move up"
 msgstr "Flytta upp"
 
-#: src/frontend/src/components/FolderPane.vue:92
+#: src/frontend/src/components/FolderPane.vue:97
 #: src/frontend/src/components/RulesDialog.vue:110
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:99
 #: src/frontend/src/components/SettingsDialog.vue:154
@@ -1616,7 +1712,7 @@ msgstr "Flytta upp"
 msgid "Move down"
 msgstr "Flytta ned"
 
-#: src/frontend/src/components/FolderPane.vue:103
+#: src/frontend/src/components/FolderPane.vue:108
 msgid "Loading folders…"
 msgstr "Läser in mappar …"
 
@@ -1646,12 +1742,12 @@ msgid "Could not load the image senders: {error}"
 msgstr "Det gick inte att läsa in bildavsändarna: {error}"
 
 #: src/frontend/src/components/ImageSendersDialog.vue:83
-#: src/frontend/src/components/MessageCard.vue:428
+#: src/frontend/src/components/MessageCard.vue:431
 msgid "Could not add {sender}: {error}"
 msgstr "Det gick inte att lägga till {sender}: {error}"
 
 #: src/frontend/src/components/ImageSendersDialog.vue:94
-#: src/frontend/src/components/MessageCard.vue:441
+#: src/frontend/src/components/MessageCard.vue:444
 msgid "Could not remove {sender}: {error}"
 msgstr "Det gick inte att ta bort {sender}: {error}"
 
@@ -2054,14 +2150,14 @@ msgid "Show in original colours"
 msgstr "Visa i originalfärger"
 
 #: src/frontend/src/components/MessageCard.vue:102
-#: src/frontend/src/components/MessageList.vue:179
 #: src/frontend/src/components/MessageList.vue:180
+#: src/frontend/src/components/MessageList.vue:181
 msgid "More actions"
 msgstr "Fler åtgärder"
 
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:173
 #: src/frontend/src/components/MessageList.vue:174
+#: src/frontend/src/components/MessageList.vue:175
 #: src/frontend/src/components/MessageMenu.vue:44
 msgid "Remove flag"
 msgstr "Ta bort flagga"
@@ -2101,8 +2197,8 @@ msgstr "Ladda ned meddelandet (.eml)"
 
 #: src/frontend/src/components/MessageCard.vue:177
 #: src/frontend/src/components/MessageList.vue:143
-#: src/frontend/src/components/MessageList.vue:237
-#: src/frontend/src/store/unified.js:24
+#: src/frontend/src/components/MessageList.vue:241
+#: src/frontend/src/store/unified.js:25
 msgid "Flagged"
 msgstr "Flaggade"
 
@@ -2118,85 +2214,85 @@ msgstr "Fråga Assistenten"
 msgid "Trust {domain}"
 msgstr "Lita på {domain}"
 
-#: src/frontend/src/components/MessageCard.vue:224
+#: src/frontend/src/components/MessageCard.vue:226
 msgid "Remote images are blocked: the sender could not be verified, so your list of image senders does not apply."
 msgstr "Externa bilder är blockerade: avsändaren kunde inte verifieras, så din lista över bildavsändare gäller inte."
 
-#: src/frontend/src/components/MessageCard.vue:225
+#: src/frontend/src/components/MessageCard.vue:227
 msgid "Remote images are blocked to protect your privacy."
 msgstr "Fjärrbilder blockeras för att skydda din integritet."
 
-#: src/frontend/src/components/MessageCard.vue:227
+#: src/frontend/src/components/MessageCard.vue:229
 msgid "Show images"
 msgstr "Visa bilder"
 
-#: src/frontend/src/components/MessageCard.vue:231
-#: src/frontend/src/components/MessageCard.vue:232
+#: src/frontend/src/components/MessageCard.vue:233
+#: src/frontend/src/components/MessageCard.vue:234
 msgid "Always show images"
 msgstr "Visa alltid bilder"
 
-#: src/frontend/src/components/MessageCard.vue:238
+#: src/frontend/src/components/MessageCard.vue:240
 msgid "Always from {sender}"
 msgstr "Alltid från {sender}"
 
-#: src/frontend/src/components/MessageCard.vue:244
+#: src/frontend/src/components/MessageCard.vue:246
 msgid "Always from anyone at {domain}"
 msgstr "Alltid från alla på {domain}"
 
-#: src/frontend/src/components/MessageCard.vue:250
+#: src/frontend/src/components/MessageCard.vue:252
 msgid "Images from {sender} are shown automatically."
 msgstr "Bilder från {sender} visas automatiskt."
 
-#: src/frontend/src/components/MessageCard.vue:272
+#: src/frontend/src/components/MessageCard.vue:274
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} bilaga"
 msgstr[1] "{count} bilagor"
 
-#: src/frontend/src/components/MessageCard.vue:280
+#: src/frontend/src/components/MessageCard.vue:282
 msgid "Save all to Files"
 msgstr "Spara alla i Filer"
 
-#: src/frontend/src/components/MessageCard.vue:287
+#: src/frontend/src/components/MessageCard.vue:289
 msgid "Download {name}"
 msgstr "Ladda ned {name}"
 
-#: src/frontend/src/components/MessageCard.vue:300
+#: src/frontend/src/components/MessageCard.vue:302
 #: src/frontend/src/store/files.js:192
 msgid "Save {name} to Files"
 msgstr "Spara {name} i Filer"
 
-#: src/frontend/src/components/MessageCard.vue:301
+#: src/frontend/src/components/MessageCard.vue:303
 msgid "Save to Files"
 msgstr "Spara i Filer"
 
-#: src/frontend/src/components/MessageCard.vue:308
+#: src/frontend/src/components/MessageCard.vue:310
 msgid "Import {name} as a key"
 msgstr "Importera {name} som nyckel"
 
-#: src/frontend/src/components/MessageCard.vue:309
+#: src/frontend/src/components/MessageCard.vue:311
 msgid "Import key"
 msgstr "Importera nyckel"
 
-#: src/frontend/src/components/MessageCard.vue:452
+#: src/frontend/src/components/MessageCard.vue:455
 msgid "Could not trust {domain}: {error}"
 msgstr "Det gick inte att lita på {domain}: {error}"
 
-#: src/frontend/src/components/MessageCard.vue:490
+#: src/frontend/src/components/MessageCard.vue:493
 msgid "Reply to"
 msgstr "Svara till"
 
-#: src/frontend/src/components/MessageCard.vue:518
+#: src/frontend/src/components/MessageCard.vue:521
 msgid "Imported the key for {addresses}"
 msgid_plural "Imported {count} keys"
 msgstr[0] "Nyckeln för {addresses} importerades"
 msgstr[1] "{count} nycklar importerades"
 
-#: src/frontend/src/components/MessageCard.vue:521
+#: src/frontend/src/components/MessageCard.vue:524
 msgid "Could not import the key: {error}"
 msgstr "Det gick inte att importera nyckeln: {error}"
 
-#: src/frontend/src/components/MessageCard.vue:537
+#: src/frontend/src/components/MessageCard.vue:540
 msgid "Could not open the draft: {error}"
 msgstr "Det gick inte att öppna utkastet: {error}"
 
@@ -2224,7 +2320,7 @@ msgstr[0] "{count} markerat"
 msgstr[1] "{count} markerade"
 
 #: src/frontend/src/components/MessageList.vue:52
-#: src/frontend/src/components/MessageList.vue:235
+#: src/frontend/src/components/MessageList.vue:239
 msgid "All"
 msgstr "Alla"
 
@@ -2238,6 +2334,7 @@ msgstr "Inga"
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:74
 #: src/frontend/src/components/TagPickerDialog.vue:81
 #: src/frontend/src/components/TagsDialog.vue:5
+#: src/frontend/src/components/TaskBanner.vue:10
 msgid "Done"
 msgstr "Klar"
 
@@ -2279,99 +2376,105 @@ msgstr[1] "{count} meddelanden i den här konversationen"
 msgid "Answered"
 msgstr "Besvarat"
 
-#: src/frontend/src/components/MessageList.vue:199
+#: src/frontend/src/components/MessageList.vue:200
 msgid "More results"
 msgstr "Fler resultat"
 
-#: src/frontend/src/components/MessageList.vue:199
+#: src/frontend/src/components/MessageList.vue:200
 msgid "Load older messages"
 msgstr "Läs in äldre meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:236
-#: src/frontend/src/store/unified.js:23
+#: src/frontend/src/components/MessageList.vue:240
+#: src/frontend/src/store/unified.js:24
 msgid "Unread"
 msgstr "Olästa"
 
-#: src/frontend/src/components/MessageList.vue:325
+#: src/frontend/src/components/MessageList.vue:329
 msgid "First {count} results"
 msgstr "De första {count} resultaten"
 
-#: src/frontend/src/components/MessageList.vue:332
+#: src/frontend/src/components/MessageList.vue:336
 msgid "{count} result"
 msgid_plural "{count} results"
 msgstr[0] "{count} resultat"
 msgstr[1] "{count} resultat"
 
-#: src/frontend/src/components/MessageList.vue:345
+#: src/frontend/src/components/MessageList.vue:349
 msgid "No messages found"
 msgstr "Inga meddelanden hittades"
 
-#: src/frontend/src/components/MessageList.vue:349
-#: src/frontend/src/components/MessageList.vue:358
+#: src/frontend/src/components/MessageList.vue:353
+#: src/frontend/src/components/MessageList.vue:362
 msgid "No messages tagged {tag}"
 msgstr "Inga meddelanden taggade med {tag}"
 
-#: src/frontend/src/components/MessageList.vue:352
-#: src/frontend/src/components/MessageList.vue:368
+#: src/frontend/src/components/MessageList.vue:356
+#: src/frontend/src/components/MessageList.vue:375
 msgid "No unread messages"
 msgstr "Inga olästa meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:353
-#: src/frontend/src/components/MessageList.vue:369
+#: src/frontend/src/components/MessageList.vue:357
+#: src/frontend/src/components/MessageList.vue:376
 msgid "No flagged messages"
 msgstr "Inga flaggade meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:354
+#: src/frontend/src/components/MessageList.vue:358
 msgid "No messages with attachments"
 msgstr "Inga meddelanden med bilagor"
 
-#: src/frontend/src/components/MessageList.vue:362
+#: src/frontend/src/components/MessageList.vue:365
+msgid "No open tasks made from messages"
+msgstr "Inga öppna uppgifter skapade från meddelanden"
+
+#: src/frontend/src/components/MessageList.vue:369
 msgid "No messages in your inboxes"
 msgstr "Inga meddelanden i dina inkorgar"
 
-#: src/frontend/src/components/MessageList.vue:363
+#: src/frontend/src/components/MessageList.vue:370
 msgid "No drafts"
 msgstr "Inga utkast"
 
-#: src/frontend/src/components/MessageList.vue:364
+#: src/frontend/src/components/MessageList.vue:371
 msgid "No sent messages"
 msgstr "Inga skickade meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:365
+#: src/frontend/src/components/MessageList.vue:372
 msgid "No archived messages"
 msgstr "Inga arkiverade meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:366
+#: src/frontend/src/components/MessageList.vue:373
 msgid "No junk"
 msgstr "Ingen skräppost"
 
-#: src/frontend/src/components/MessageList.vue:367
+#: src/frontend/src/components/MessageList.vue:374
 msgid "Trash is empty"
 msgstr "Papperskorgen är tom"
 
-#: src/frontend/src/components/MessageList.vue:372
+#: src/frontend/src/components/MessageList.vue:379
 msgid "No messages in this folder"
 msgstr "Inga meddelanden i den här mappen"
 
-#: src/frontend/src/components/MessageList.vue:593
+#: src/frontend/src/components/MessageList.vue:614
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:19
-#: src/frontend/src/components/TaskDialog.vue:102
+#: src/frontend/src/store/tasks.js:188
+#: src/frontend/src/store/tasks.js:271
 msgid "Today"
 msgstr "Idag"
 
-#: src/frontend/src/components/MessageList.vue:596
+#: src/frontend/src/components/MessageList.vue:617
+#: src/frontend/src/store/tasks.js:275
 msgid "Yesterday"
 msgstr "Igår"
 
-#: src/frontend/src/components/MessageList.vue:602
+#: src/frontend/src/components/MessageList.vue:623
 msgid "Last week"
 msgstr "Förra veckan"
 
-#: src/frontend/src/components/MessageList.vue:633
+#: src/frontend/src/components/MessageList.vue:659
 msgid "me"
 msgstr "jag"
 
-#: src/frontend/src/components/MessageList.vue:647
+#: src/frontend/src/components/MessageList.vue:673
 #: src/frontend/src/components/MessageSourceDialog.vue:10
 #: src/frontend/src/components/MessageView.vue:18
 #: src/frontend/src/components/RulesDialog.vue:40
@@ -3290,7 +3393,8 @@ msgid "When"
 msgstr "När"
 
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:22
-#: src/frontend/src/components/TaskDialog.vue:103
+#: src/frontend/src/store/tasks.js:188
+#: src/frontend/src/store/tasks.js:273
 msgid "Tomorrow"
 msgstr "I morgon"
 
@@ -3659,56 +3763,81 @@ msgstr "Det gick inte att lägga till taggen: {error}"
 msgid "Could not delete {name}: {error}"
 msgstr "Det gick inte att ta bort {name}: {error}"
 
+#: src/frontend/src/components/TaskBanner.vue:11
+msgid "Overdue: due {date}"
+msgstr "Försenad: skulle vara klar {date}"
+
+#: src/frontend/src/components/TaskBanner.vue:12
+msgid "Due {date}"
+msgstr "Ska vara klar {date}"
+
+#: src/frontend/src/components/TaskBanner.vue:26
+msgid "Mark done"
+msgstr "Markera som klar"
+
+#: src/frontend/src/components/TaskBanner.vue:33
+msgid "Reopen"
+msgstr "Öppna igen"
+
+#: src/frontend/src/components/TaskBanner.vue:35
+msgid "Task actions"
+msgstr "Uppgiftsåtgärder"
+
+#: src/frontend/src/components/TaskBanner.vue:40
+msgid "Change due date…"
+msgstr "Ändra slutdatum …"
+
+#: src/frontend/src/components/TaskBanner.vue:46
+msgid "Open in Tasks"
+msgstr "Öppna i Uppgifter"
+
+#: src/frontend/src/components/TaskBanner.vue:52
+msgid "Delete task"
+msgstr "Ta bort uppgift"
+
+#: src/frontend/src/components/TaskBanner.vue:101
+msgid "Task \"{title}\" deleted."
+msgstr "Uppgiften \"{title}\" togs bort."
+
 #: src/frontend/src/components/TaskDialog.vue:3
-#: src/frontend/src/components/TaskDialog.vue:155
+#: src/frontend/src/components/TaskDialog.vue:113
 msgid "Create task"
 msgstr "Skapa uppgift"
 
-#: src/frontend/src/components/TaskDialog.vue:12
-msgid "You have no task list you can add tasks to. Create one in the Tasks app."
-msgstr "Du har ingen uppgiftslista som du kan lägga till uppgifter i. Skapa en i appen Uppgifter."
+#: src/frontend/src/components/TaskDialog.vue:13
+msgid "Your task lists are read-only here (Deck boards cannot take new tasks this way). Create a task list to add tasks to."
+msgstr "Dina uppgiftslistor är skrivskyddade här (Deck-tavlor kan inte ta emot nya uppgifter på det här sättet). Skapa en uppgiftslista att lägga till uppgifter i."
 
-#: src/frontend/src/components/TaskDialog.vue:15
+#: src/frontend/src/components/TaskDialog.vue:14
+msgid "You have no task list yet. Create one to add tasks to."
+msgstr "Du har ingen uppgiftslista än. Skapa en att lägga till uppgifter i."
+
+#: src/frontend/src/components/TaskDialog.vue:17
+msgid "Name of the task list"
+msgstr "Uppgiftslistans namn"
+
+#: src/frontend/src/components/TaskDialog.vue:22
+msgid "Create task list"
+msgstr "Skapa uppgiftslista"
+
+#: src/frontend/src/components/TaskDialog.vue:28
 msgid "Title"
 msgstr "Titel"
 
-#: src/frontend/src/components/TaskDialog.vue:24
+#: src/frontend/src/components/TaskDialog.vue:37
 msgid "Task list"
 msgstr "Uppgiftslista"
 
-#: src/frontend/src/components/TaskDialog.vue:27
-msgid "Due"
-msgstr "Förfaller"
-
 #: src/frontend/src/components/TaskDialog.vue:42
-msgid "Date"
-msgstr "Datum"
-
-#: src/frontend/src/components/TaskDialog.vue:45
-msgid "At a time"
-msgstr "Vid en tid"
-
-#: src/frontend/src/components/TaskDialog.vue:50
-msgid "Time"
-msgstr "Tid"
-
-#: src/frontend/src/components/TaskDialog.vue:58
 msgid "Include the message text in the notes"
 msgstr "Ta med meddelandets text i anteckningarna"
 
-#: src/frontend/src/components/TaskDialog.vue:101
-msgid "No due date"
-msgstr "Inget förfallodatum"
+#: src/frontend/src/components/TaskDialog.vue:80
+#: src/SocklessMail.Api/Tasks/TaskService.cs:182
+msgid "Tasks"
+msgstr "Uppgifter"
 
-#: src/frontend/src/components/TaskDialog.vue:104
-msgid "Next week"
-msgstr "Nästa vecka"
-
-#: src/frontend/src/components/TaskDialog.vue:105
-msgid "Pick a date"
-msgstr "Välj ett datum"
-
-#: src/frontend/src/components/TaskDialog.vue:170
+#: src/frontend/src/components/TaskDialog.vue:132
 msgid "Task created in {list}. Click to open it in Tasks."
 msgstr "Uppgiften skapades i {list}. Klicka för att öppna den i Uppgifter."
 
@@ -3741,68 +3870,68 @@ msgstr "Lås upp din nyckel"
 msgid "Could not change the order: {error}"
 msgstr "Det gick inte att ändra ordningen: {error}"
 
-#: src/frontend/src/store/actions.js:53
+#: src/frontend/src/store/actions.js:55
 msgid "{action} failed: {error}"
 msgstr "{action} misslyckades: {error}"
 
-#: src/frontend/src/store/actions.js:60
-#: src/frontend/src/store/actions.js:106
+#: src/frontend/src/store/actions.js:62
+#: src/frontend/src/store/actions.js:108
 msgid "Marking as unread"
 msgstr "Markering som oläst"
 
-#: src/frontend/src/store/actions.js:60
-#: src/frontend/src/store/actions.js:106
+#: src/frontend/src/store/actions.js:62
+#: src/frontend/src/store/actions.js:108
 msgid "Marking as read"
 msgstr "Markering som läst"
 
-#: src/frontend/src/store/actions.js:68
-#: src/frontend/src/store/actions.js:82
-#: src/frontend/src/store/actions.js:114
+#: src/frontend/src/store/actions.js:70
+#: src/frontend/src/store/actions.js:84
+#: src/frontend/src/store/actions.js:116
 msgid "Flagging"
 msgstr "Flaggning"
 
-#: src/frontend/src/store/actions.js:82
+#: src/frontend/src/store/actions.js:84
 msgid "Removing the flag"
 msgstr "Borttagning av flagga"
 
-#: src/frontend/src/store/actions.js:123
+#: src/frontend/src/store/actions.js:125
 msgid "Tagging"
 msgstr "Taggning"
 
-#: src/frontend/src/store/actions.js:123
+#: src/frontend/src/store/actions.js:125
 msgid "Removing the tag"
 msgstr "Borttagning av tagg"
 
-#: src/frontend/src/store/actions.js:159
+#: src/frontend/src/store/actions.js:161
 msgid "Moving"
 msgstr "Flytt"
 
-#: src/frontend/src/store/actions.js:170
-#: src/frontend/src/store/actions.js:179
+#: src/frontend/src/store/actions.js:172
+#: src/frontend/src/store/actions.js:181
 msgid "Deleting"
 msgstr "Borttagning"
 
-#: src/frontend/src/store/actions.js:186
+#: src/frontend/src/store/actions.js:188
 msgid "New subfolder of {name}"
 msgstr "Ny undermapp till {name}"
 
-#: src/frontend/src/store/actions.js:188
+#: src/frontend/src/store/actions.js:190
 msgid "Create"
 msgstr "Skapa"
 
-#: src/frontend/src/store/actions.js:191
+#: src/frontend/src/store/actions.js:193
 msgid "Folder {name} created"
 msgstr "Mappen {name} skapades"
 
-#: src/frontend/src/store/actions.js:198
+#: src/frontend/src/store/actions.js:200
 msgid "Rename {name}"
 msgstr "Byt namn på {name}"
 
-#: src/frontend/src/store/actions.js:227
+#: src/frontend/src/store/actions.js:229
 msgid "Folder {name} deleted"
 msgstr "Mappen {name} togs bort"
 
-#: src/frontend/src/store/actions.js:229
+#: src/frontend/src/store/actions.js:231
 msgid "Deleting the folder"
 msgstr "Borttagning av mappen"
 
@@ -3838,7 +3967,7 @@ msgstr "Självsäker"
 msgid "Enthusiastic"
 msgstr "Entusiastisk"
 
-#: src/frontend/src/store/assistant.js:313
+#: src/frontend/src/store/assistant.js:378
 #: src/SocklessMail.Api/Assistant/AssistantService.cs:469
 msgid "The Assistant task no longer exists."
 msgstr "Assistentens uppgift finns inte längre."
@@ -3847,37 +3976,37 @@ msgstr "Assistentens uppgift finns inte längre."
 msgid "Send or discard the message you are writing first."
 msgstr "Skicka eller kasta meddelandet du skriver först."
 
-#: src/frontend/src/store/compose.js:172
+#: src/frontend/src/store/compose.js:174
 msgid "The message you are answering is encrypted. Unlock your key to quote it."
 msgstr "Meddelandet du svarar på är krypterat. Lås upp din nyckel för att citera det."
 
-#: src/frontend/src/store/compose.js:226
+#: src/frontend/src/store/compose.js:228
 msgid "This draft is encrypted. Unlock your key to continue it."
 msgstr "Det här utkastet är krypterat. Lås upp din nyckel för att fortsätta med det."
 
-#: src/frontend/src/store/compose.js:535
+#: src/frontend/src/store/compose.js:537
 msgid "Draft saved in Drafts"
 msgstr "Utkastet sparades i Utkast"
 
-#: src/frontend/src/store/compose.js:567
+#: src/frontend/src/store/compose.js:569
 #: src/frontend/src/store/scheduled.js:143
 msgid "Message sent"
 msgstr "Meddelandet skickades"
 
-#: src/frontend/src/store/compose.js:585
+#: src/frontend/src/store/compose.js:587
 msgid "Wait until all attachments and images are uploaded."
 msgstr "Vänta tills alla bilagor och bilder har laddats upp."
 
-#: src/frontend/src/store/compose.js:593
+#: src/frontend/src/store/compose.js:595
 msgid "You have sent many messages in a short time. Wait a few minutes and try again."
 msgstr "Du har skickat många meddelanden på kort tid. Vänta några minuter och försök igen."
 
-#: src/frontend/src/store/compose.js:597
+#: src/frontend/src/store/compose.js:599
 #: src/SocklessMail.Api/Crypto/OutgoingSecurity.cs:172
 msgid "Unlock your key to sign this message."
 msgstr "Lås upp din nyckel för att signera det här meddelandet."
 
-#: src/frontend/src/store/compose.js:609
+#: src/frontend/src/store/compose.js:611
 #: src/frontend/src/store/scheduled.js:156
 msgid "Scheduled for {time}"
 msgstr "Schemalagt till {time}"
@@ -4205,6 +4334,34 @@ msgstr "Meddelandeåtgärder (i listan)"
 msgid "Send (in the composer)"
 msgstr "Skicka (i skrivfönstret)"
 
+#: src/frontend/src/store/tasks.js:157
+msgid "Reminder on the day"
+msgstr "Påminnelse samma dag"
+
+#: src/frontend/src/store/tasks.js:157
+msgid "Reminder at the due time"
+msgstr "Påminnelse när den ska vara klar"
+
+#: src/frontend/src/store/tasks.js:158
+msgid "Reminder 15 minutes before"
+msgstr "Påminnelse 15 minuter innan"
+
+#: src/frontend/src/store/tasks.js:159
+msgid "Reminder 1 hour before"
+msgstr "Påminnelse 1 timme innan"
+
+#: src/frontend/src/store/tasks.js:160
+msgid "Reminder 1 day before"
+msgstr "Påminnelse 1 dag innan"
+
+#: src/frontend/src/store/tasks.js:183
+msgid "Overdue"
+msgstr "Försenade"
+
+#: src/frontend/src/store/tasks.js:188
+msgid "Later"
+msgstr "Senare"
+
 #: src/frontend/src/store/windows.js:56
 msgid "The browser blocked the new window. Allow pop-ups for this site to open messages in their own window."
 msgstr "Webbläsaren blockerade det nya fönstret. Tillåt popup-fönster för den här webbplatsen för att öppna meddelanden i egna fönster."
@@ -4501,7 +4658,7 @@ msgid "The event is not in your calendar."
 msgstr "Händelsen finns inte i din kalender."
 
 #: src/SocklessMail.Api/Calendar/InvitationService.cs:184
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:178
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:295
 msgid "This calendar is read-only."
 msgstr "Den här kalendern är skrivskyddad."
 
@@ -4533,21 +4690,26 @@ msgstr "Nextcloud Kalender svarade inte. Försök igen om en stund."
 msgid "The event was changed in the calendar in the meantime. Try again."
 msgstr "Händelsen ändrades i kalendern under tiden. Försök igen."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:182
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:204
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:260
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:187
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:299
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:321
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:377
 msgid "The calendar no longer exists."
 msgstr "Kalendern finns inte längre."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:184
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:258
+msgid "Nextcloud did not let you create a task list."
+msgstr "Nextcloud lät dig inte skapa en uppgiftslista."
+
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:301
 msgid "There is not enough space left in your Nextcloud."
 msgstr "Det finns inte tillräckligt med utrymme kvar i ditt Nextcloud."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:191
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:308
 msgid "Nextcloud did not accept this event."
 msgstr "Nextcloud godtog inte den här händelsen."
 
-#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:265
+#: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:382
 msgid "The event no longer exists."
 msgstr "Händelsen finns inte längre."
 
@@ -4842,84 +5004,84 @@ msgstr "Namnet får inte innehålla ”{separator}”, ”*” eller ”%”."
 msgid "This name is reserved."
 msgstr "Det här namnet är reserverat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:110
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:115
 msgid "Unlock your key to read the message you are answering."
 msgstr "Lås upp din nyckel för att läsa meddelandet du svarar på."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:111
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:116
 msgid "The encrypted message cannot be decrypted with your keys."
 msgstr "Det krypterade meddelandet kan inte dekrypteras med dina nycklar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:294
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:299
 msgid "A Drafts folder could not be created."
 msgstr "En utkastmapp kunde inte skapas."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:323
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
 msgid "Add at least one recipient."
 msgstr "Lägg till minst en mottagare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:333
 msgid "At most {max} recipients per message."
 msgstr "Högst {max} mottagare per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:334
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:339
 msgid "The subject is too long."
 msgstr "Ämnet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:341
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:346
 msgid "The message is too long."
 msgstr "Meddelandet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:350
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:355
 msgid "At most {max} attachments per message."
 msgstr "Högst {max} bilagor per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:356
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:361
 msgid "At most {max} images per message."
 msgstr "Högst {max} bilder per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:363
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:368
 msgid "An attachment has expired or was removed. Attach it again."
 msgstr "En bilaga har gått ut eller tagits bort. Bifoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:385
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:390
 msgid "An image in the message has expired or was removed. Insert it again."
 msgstr "En bild i meddelandet har gått ut eller tagits bort. Infoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:473
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:478
 msgid "Attachments and images may total at most {megabytes} MB."
 msgstr "Bilagor och bilder får tillsammans vara högst {megabytes} MB."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:481
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
 msgid "Attachments and images of an encrypted message can only be sent or saved encrypted. Turn on Encrypt, or remove them."
 msgstr "Bilagor och bilder i ett krypterat meddelande kan bara skickas eller sparas krypterade. Slå på Kryptera, eller ta bort dem."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:534
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:539
 msgid "The server refused the recipient {address}."
 msgstr "Servern avvisade mottagaren {address}."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:538
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:543
 msgid "The server does not accept {address} as the sender."
 msgstr "Servern godtar inte {address} som avsändare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:542
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
 msgid "The server refused the message (it may be too large)."
 msgstr "Servern avvisade meddelandet (det kan vara för stort)."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:552
 msgid "The connection broke while sending. Check Sent before trying again."
 msgstr "Anslutningen bröts under sändningen. Kontrollera Skickat innan du försöker igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:575
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:580
 msgid "The message was sent, but this account has no Sent folder to keep a copy in."
 msgstr "Meddelandet skickades, men det här kontot har ingen mapp för skickat att spara en kopia i."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:590
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:595
 msgid "The message was sent, but the copy could not be saved to Sent."
 msgstr "Meddelandet skickades, men kopian kunde inte sparas i Skickat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:636
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:688
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:641
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:693
 msgid "An attachment of the forwarded message no longer exists."
 msgstr "En bilaga i det vidarebefordrade meddelandet finns inte längre."
 
@@ -4939,8 +5101,8 @@ msgstr "En tagg kan inte läggas till och tas bort samtidigt."
 msgid "This folder cannot keep tags."
 msgstr "Den här mappen kan inte spara taggar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:474
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:492
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:475
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:493
 msgid "The calendar data is too large."
 msgstr "Kalenderdatan är för stor."
 
@@ -4958,7 +5120,7 @@ msgstr "Använd högst {max} sökord."
 
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:64
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:280
-#: src/SocklessMail.Api/Tags/TagFolders.cs:203
+#: src/SocklessMail.Api/Tags/TagFolders.cs:204
 msgid "The cursor is not valid."
 msgstr "Markören är inte giltig."
 
@@ -5184,26 +5346,75 @@ msgstr "Använd en färg som #1a2b3c."
 msgid "A tag with this name exists already."
 msgstr "Det finns redan en tagg med det här namnet."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:52
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:126
+#: src/SocklessMail.Api/Tasks/TaskService.cs:232
+msgid "Choose when to be reminded."
+msgstr "Välj när du vill bli påmind."
+
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:146
+msgid "The task in Nextcloud could not be read."
+msgstr "Uppgiften i Nextcloud kunde inte läsas."
+
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:358
+msgid "The task no longer exists."
+msgstr "Uppgiften finns inte längre."
+
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:368
+msgid "The task was deleted in Tasks."
+msgstr "Uppgiften togs bort i Uppgifter."
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:183
+msgid "Due today: {title}"
+msgstr "Ska vara klar i dag: {title}"
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:184
+msgid "Due now: {title}"
+msgstr "Ska vara klar nu: {title}"
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:185
+msgid "Due in 15 minutes: {title}"
+msgstr "Ska vara klar om 15 minuter: {title}"
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:186
+msgid "Due in 1 hour: {title}"
+msgstr "Ska vara klar om 1 timme: {title}"
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:187
+msgid "Due tomorrow: {title}"
+msgstr "Ska vara klar i morgon: {title}"
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:196
+msgid "Due {date}. From the message \"{subject}\" from {sender}."
+msgstr "Ska vara klar {date}. Från meddelandet \"{subject}\" från {sender}."
+
+#: src/SocklessMail.Api/Tasks/TaskReminders.cs:197
+msgid "Due {date}. From the message \"{subject}\"."
+msgstr "Ska vara klar {date}. Från meddelandet \"{subject}\"."
+
+#: src/SocklessMail.Api/Tasks/TaskService.cs:59
 msgid "The due date is not a valid date."
 msgstr "Förfallodatumet är inte ett giltigt datum."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:178
-msgid "The task needs a title."
-msgstr "Uppgiften behöver en titel."
+#: src/SocklessMail.Api/Tasks/TaskService.cs:185
+msgid "The name may be at most {max} characters."
+msgstr "Namnet får vara högst {max} tecken."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:183
-msgid "The title may be at most {max} characters."
-msgstr "Titeln får vara högst {max} tecken."
-
-#: src/SocklessMail.Api/Tasks/TaskService.cs:190
+#: src/SocklessMail.Api/Tasks/TaskService.cs:213
 msgid "The Tasks app is not enabled for you in Nextcloud."
 msgstr "Appen Uppgifter är inte aktiverad för dig i Nextcloud."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:194
+#: src/SocklessMail.Api/Tasks/TaskService.cs:221
+msgid "The task needs a title."
+msgstr "Uppgiften behöver en titel."
+
+#: src/SocklessMail.Api/Tasks/TaskService.cs:226
+msgid "The title may be at most {max} characters."
+msgstr "Titeln får vara högst {max} tecken."
+
+#: src/SocklessMail.Api/Tasks/TaskService.cs:247
 msgid "The task list no longer exists."
 msgstr "Uppgiftslistan finns inte längre."
 
-#: src/SocklessMail.Api/Tasks/TaskService.cs:197
+#: src/SocklessMail.Api/Tasks/TaskService.cs:250
 msgid "This task list is read-only."
 msgstr "Den här uppgiftslistan är skrivskyddad."

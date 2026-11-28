@@ -60,6 +60,12 @@ export function check(ok, description) {
 	}
 }
 
+/**
+ * A toast of @nextcloud/dialogs ("success", "error", …). Since version 8 its classes are CSS
+ * module names ("_toast_success_iqed9_41"), no longer "toast-success".
+ */
+export const toastSelector = (type) => type ? `[class*="_toast_${type}_"]` : '[class*="_toastContainer_"]'
+
 const exact = (name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
 
 /** Account names in the account rail, top to bottom. */

@@ -39,7 +39,8 @@ public sealed record MessageSummaryDto(
     BimiDto? Bimi,
     string[] Keywords,
     Guid? ConversationId = null,
-    string? Security = null);
+    string? Security = null,
+    string? MessageIdHeader = null);
 
 /// <summary>
 /// Newest first by date. <see cref="NextBefore"/> is the cursor for the next (older) page; null at
@@ -74,7 +75,8 @@ public sealed record MessageDto(
     SenderWarning? SenderWarning,
     string[] Keywords,
     MessageSecurityDto? Security = null,
-    ImageSenderDto? ImageSender = null);
+    ImageSenderDto? ImageSender = null,
+    string? MessageIdHeader = null);
 
 /// <summary>The message's header block exactly as the server has it, folded lines and encoded words included.</summary>
 public sealed record MessageHeadersDto(string Headers);

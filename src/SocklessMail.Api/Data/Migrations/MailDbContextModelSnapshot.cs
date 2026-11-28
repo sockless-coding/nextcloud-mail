@@ -15,7 +15,7 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128154803_ImageSenderList";
+    public override string LastMigrationId => "20261128201941_OutlookTaskFlags";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -978,6 +978,121 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("tagged_messages");
             });
 
+        modelBuilder.Entity("SocklessMail.Api.Tasks.LinkedTask", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("AppLink")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("CalendarId")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CheckedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("Completed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Due")
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ETag")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("FolderName")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("From")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Language")
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("MessageDate")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("MessageIdHeader")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ObjectName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("OutlookFlag")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("RemindAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("RemindBefore")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("RemindedKey")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasMaxLength(1001)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TaskUid")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TimeZone")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT");
+
+                b.Property<uint>("Uid")
+                    .HasColumnType("INTEGER");
+
+                b.Property<uint>("UidValidity")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RemindAt");
+
+                b.HasIndex("AccountId", "MessageIdHeader");
+
+                b.HasIndex("OwnerUserId", "CreatedAt");
+
+                b.ToTable("linked_tasks");
+            });
+
         modelBuilder.Entity("SocklessMail.Api.Accounts.AccountViewState", b =>
             {
                 b.HasOne("SocklessMail.Api.Accounts.MailAccount", null)
@@ -1060,6 +1175,15 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("SocklessMail.Api.Tags.TaggedMessage", b =>
+            {
+                b.HasOne("SocklessMail.Api.Accounts.MailAccount", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("SocklessMail.Api.Tasks.LinkedTask", b =>
             {
                 b.HasOne("SocklessMail.Api.Accounts.MailAccount", null)
                     .WithMany()

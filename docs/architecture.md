@@ -608,12 +608,67 @@ Internals for people working on the app. Installing and configuring it is in the
     that are already there (by UID).
 - **Nextcloud Tasks** (`Tasks/`): "Create task…" in the row menu and the reader turns a message
   into a VTODO in one of the user's task lists, over the same CalDAV home.
-  - Offered only when the Tasks app is enabled for the user (OCS navigation apps, cached for 5
-    minutes) and a writable task list exists (`GET /api/tasks`).
+  - Offered whenever the Tasks app is enabled for the user (OCS navigation apps, cached for 5
+    minutes; `GET /api/tasks`). The answer lists every calendar that takes VTODOs, read-only
+    ones too: Deck shows its boards there as read-only task lists. Nextcloud's default
+    "Personal" calendar takes events only. So a user may have Tasks and Deck but no list to
+    write to. The dialog then offers to make one (`POST /api/tasks/lists`: MKCALENDAR with
+    VTODO only, id `tasks`, else `tasks-2`, …; Nextcloud refuses ids in use or in the trash bin
+    with 405).
+  - When the navigation cannot be read, `GET /api/tasks` fails (502) rather than answering "not
+    enabled", and the browser asks again after 30 s, doubling up to 10 minutes.
   - `POST …/messages/{id}/task` reads the message itself. The task's notes are "From:" and
     "Date:" plus up to 2000 characters of the text, and an `X-` property keeps the Message-ID.
-    A due time is sent as a UTC instant, a due day as a date.
+    A due time is sent as a UTC instant, a due day as a date. The quick picks (Today 17:00,
+    Tomorrow 09:00, the coming Friday 09:00, Next week 09:00) set a time, which can be dropped.
   - The toast links to the task in the Tasks app.
+  - *The link* (`linked_tasks`, `TaskLinks`): each task made from a message is kept with the
+    account, the message's Message-ID, the place the message had (folder and UIDs), and where
+    the task is (list, object name, UID, ETag), plus its title, due date and whether it is done.
+    List rows (`MessageSummaryDto`) and the reader (`MessageDto`) carry the Message-ID, so the
+    browser finds a message's task by Message-ID in the same account wherever the message has
+    moved, else by its place. A conversation row shows the open task due first among its
+    messages (members by place only).
+  - `GET /api/tasks/linked` first reads the tasks back from Nextcloud, at most every 10 s per
+    user (one `calendar-multiget` REPORT per task list): title, DUE (resolved with its zone),
+    and done (STATUS COMPLETED, or a COMPLETED date without an open STATUS). A task deleted in
+    Tasks, or in a list that is gone, loses its link. Tabs ask on start, with the folder poll
+    (every 1–2 minutes) and when they become visible; Tasks has no push of its own. Every
+    change is pushed to the user's tabs (`tasksChanged`).
+  - `PATCH /api/tasks/linked/{id}` changes DUE and done in the stored VTODO as text, leaving
+    other lines alone (`TaskText`): done is STATUS, COMPLETED and PERCENT-COMPLETE as the Tasks
+    app writes them; a new due date before DTSTART drops DTSTART; LAST-MODIFIED, DTSTAMP and
+    SEQUENCE are bumped. The PUT carries the ETag; when the task changed in the meantime the
+    change is applied once more to the new version. `DELETE /api/tasks/linked/{id}` deletes
+    the task in Nextcloud and the link.
+  - *Reminders* (`TaskReminders`): Nextcloud's own ReminderService handles VEVENTs only, so
+    the app reminds of tasks itself, as Nextcloud notifications through AppAPI. A link keeps the
+    setting (`RemindBefore`: 0, 15, 60 or 1440 minutes), the user's zone, language and the app's
+    address in their browser, and its next reminder time (`RemindAt`). A due day counts from
+    09:00 in that zone. `RemindAt` is worked out again whenever the due date, the setting or
+    done changes, here or in Tasks; a reminder already sent for the same due date and setting
+    (`RemindedKey`) is not sent again, and one whose time had passed when it was asked for (more
+    than 5 minutes) is not sent at all. A background service sends what is due, at most a minute
+    late (sooner when woken by a change), in a scope acting for the user. It reads the task once
+    more first: done, moved or deleted in Tasks means no reminder. A reminder more than 12 hours
+    late (the app was down) is dropped. The notification links to `<app page>?view=due`.
+  - *The Due folder* (`GET /api/tasks/due/messages`, optional `accountId`): the open tasks'
+    messages, by due date (no due date last). Each is the cached message with the task's
+    Message-ID in its account (the copy in the task's own folder when there are several), else the
+    cached message at the task's place, else what the link kept of the message (subject, sender,
+    date). The browser shows it as a view like a tag folder ("due", "due@{accountId}"), reloads
+    it when the links change, and heads it Overdue / Today / Tomorrow / Later / No due date. The
+    count is the open tasks overdue or due today, from the links the browser already has.
+  - *Outlook follow-up flags* (`OutlookFlags`, Microsoft accounts with the Graph consent): after
+    a link is made or changed (here, or read back from Tasks) every copy of the message (Graph
+    `internetMessageId` filter) gets `flag`: flagged with `startDateTime`/`dueDateTime` (UTC; a
+    due day at 09:00 in the user's zone), complete with `completedDateTime`, or notFlagged when
+    the task is deleted. `OutlookFlag` keeps the state last written, so only changes are sent.
+    Back the other way, a refresh reads the open tasks' flags at most every 5 minutes per
+    account (50 tasks): a message completed in Outlook (no copy still flagged) completes the
+    task. Due dates are not read back: Outlook keeps a flag's due date as a day, so a time
+    written would come back moved. Graph failures are logged and never fail the change in mail.
+    Tested against a faked Graph only.
 - **Nextcloud Assistant** (`Assistant/`): summaries, writing and rewriting run as TaskProcessing
   tasks through OCS, as the user, with our app id as the task's `appId`.
   - `GET /api/assistant` says what is offered. That needs the admin switch on, and the task types

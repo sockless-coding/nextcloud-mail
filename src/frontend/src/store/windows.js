@@ -8,7 +8,7 @@ import { layout } from './layout.js'
 import { loadFolders, mailboxState, openMessage } from './mailbox.js'
 import { loadPresets } from './sendLater.js'
 import { loadTags } from './tags.js'
-import { loadTasks } from './tasks.js'
+import { loadLinkedTasks, loadTasks } from './tasks.js'
 
 /**
  * Messages read or written in a separate browser window. Such a window loads the same page
@@ -175,6 +175,7 @@ export async function startWindow() {
 	stripPage()
 	// What the composer and the reader offer, as in the main window; nothing waits for them.
 	loadTasks()
+	loadLinkedTasks()
 	loadAssistant()
 	loadTags()
 	loadPresets()

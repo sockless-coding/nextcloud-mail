@@ -86,4 +86,89 @@ public sealed class TaskTests
         Assert.EndsWith("word…", shortened);
         Assert.Equal("short", TaskBuilder.Shorten("short", 10));
     }
+
+    private const string Stored = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Nextcloud Tasks//EN\r\n"
+        + "BEGIN:VTIMEZONE\r\nTZID:Europe/Stockholm\r\nEND:VTIMEZONE\r\n"
+        + "BEGIN:VTODO\r\nUID:t-1\r\nSUMMARY:Pay the invoice\r\nDTSTART;TZID=Europe/Stockholm:20261201T080000\r\n"
+        + "DUE;TZID=Europe/Stockholm:20261204T100000\r\nSEQUENCE:2\r\nX-OTHER:kept\r\nSTATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+
+    [Fact]
+    public void A_stored_task_is_read_with_its_zone()
+    {
+        var calendar = ICalComponent.Parse(Stored);
+        var state = TaskText.Read(calendar, TaskText.Todo(calendar, "t-1")!);
+
+        Assert.Equal(new TaskState("Pay the invoice", "2026-12-04T09:00:00Z", false), state);
+    }
+
+    [Theory]
+    [InlineData("STATUS:COMPLETED", true)]
+    [InlineData("COMPLETED:20261201T100000Z", true)]
+    [InlineData("STATUS:NEEDS-ACTION|COMPLETED:20261201T100000Z", false)]
+    [InlineData("PERCENT-COMPLETE:50", false)]
+    public void Done_is_read_as_the_Tasks_app_writes_it(string lines, bool completed)
+    {
+        var calendar = ICalComponent.Parse($"BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:u\r\n{lines.Replace("|", "\r\n")}\r\nEND:VTODO\r\nEND:VCALENDAR\r\n");
+
+        Assert.Equal(completed, TaskText.Read(calendar, TaskText.Todo(calendar, "u")!).Completed);
+    }
+
+    [Fact]
+    public void Changing_the_due_date_keeps_the_other_lines()
+    {
+        var calendar = ICalComponent.Parse(Stored);
+        var todo = TaskText.Todo(calendar, "t-1")!;
+        TaskText.SetDue(calendar, todo, TaskDue.Parse("2026-12-11T09:00:00Z"));
+        TaskText.Touch(todo, Now);
+
+        Assert.Equal("20261211T090000Z", todo.Property("DUE")!.Value);
+        Assert.Null(todo.Property("DUE")!.Parameter("TZID"));
+        Assert.Equal("kept", todo.Property("X-OTHER")!.Value);
+        Assert.NotNull(todo.Property("DTSTART"));
+        Assert.Equal("3", todo.Property("SEQUENCE")!.Value);
+        Assert.Equal("20261030T120000Z", todo.Property("LAST-MODIFIED")!.Value);
+        Assert.Equal("2026-12-11T09:00:00Z", TaskText.Read(calendar, todo).Due);
+    }
+
+    [Fact]
+    public void A_due_date_before_the_start_drops_the_start()
+    {
+        var calendar = ICalComponent.Parse(Stored);
+        var todo = TaskText.Todo(calendar, "t-1")!;
+        TaskText.SetDue(calendar, todo, TaskDue.Parse("2026-11-30"));
+
+        Assert.Equal("DATE", todo.Property("DUE")!.Parameter("VALUE"));
+        Assert.Null(todo.Property("DTSTART"));
+        Assert.Equal("2026-11-30", TaskText.Read(calendar, todo).Due);
+    }
+
+    [Fact]
+    public void No_due_date_removes_it()
+    {
+        var calendar = ICalComponent.Parse(Stored);
+        var todo = TaskText.Todo(calendar, "t-1")!;
+        TaskText.SetDue(calendar, todo, null);
+
+        Assert.Null(todo.Property("DUE"));
+        Assert.Null(TaskText.Read(calendar, todo).Due);
+    }
+
+    [Fact]
+    public void Done_and_open_again()
+    {
+        var calendar = ICalComponent.Parse(Stored);
+        var todo = TaskText.Todo(calendar, "t-1")!;
+
+        TaskText.SetCompleted(todo, true, Now);
+        Assert.Equal("COMPLETED", todo.Property("STATUS")!.Value);
+        Assert.Equal("20261030T120000Z", todo.Property("COMPLETED")!.Value);
+        Assert.Equal("100", todo.Property("PERCENT-COMPLETE")!.Value);
+        Assert.True(TaskText.Read(calendar, todo).Completed);
+
+        TaskText.SetCompleted(todo, false, Now);
+        Assert.Equal("NEEDS-ACTION", todo.Property("STATUS")!.Value);
+        Assert.Null(todo.Property("COMPLETED"));
+        Assert.Null(todo.Property("PERCENT-COMPLETE"));
+        Assert.False(TaskText.Read(calendar, todo).Completed);
+    }
 }

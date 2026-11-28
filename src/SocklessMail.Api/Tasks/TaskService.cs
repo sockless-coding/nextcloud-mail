@@ -10,16 +10,23 @@ using SocklessMail.Api.Mailbox;
 namespace SocklessMail.Api.Tasks;
 
 /// <summary>
-/// Whether the user can make tasks: the Tasks app is enabled for them and they have a task list
-/// to write to. <see cref="AppUrl"/> is the Tasks app's address relative to the Nextcloud root.
+/// Whether the user can make tasks: the Tasks app is enabled for them. <see cref="Lists"/> are all
+/// their task lists, read-only ones (Deck boards) too; with no writable one the dialog offers to
+/// make one. <see cref="AppUrl"/> is the Tasks app's address relative to the Nextcloud root.
 /// </summary>
 public sealed record TasksDto(bool Available, string? AppUrl, IReadOnlyList<CalendarInfo> Lists);
 
-/// <param name="Due">"yyyy-MM-dd" for a day, or an ISO 8601 moment with its offset; null for none.</param>
-/// <param name="TimeZone">The user's IANA time zone, for the date of the message in the notes.</param>
-public sealed record CreateTaskInput(string? CalendarId, string? Title, string? Due, bool? IncludeText, string? TimeZone);
+public sealed record CreateTaskListInput(string? Name);
 
-public sealed record CreatedTask(string CalendarId, string Name, string Uid);
+/// <param name="Due">"yyyy-MM-dd" for a day, or an ISO 8601 moment with its offset; null for none.</param>
+/// <param name="TimeZone">The user's IANA time zone, for the date of the message in the notes and a due day's reminder.</param>
+/// <param name="Remind">"none" (or null), or minutes before the due time ("0", "60", "1440").</param>
+/// <param name="AppLink">The app's page in the user's browser, for the reminder's link.</param>
+public sealed record CreateTaskInput(
+    string? CalendarId, string? Title, string? Due, bool? IncludeText, string? TimeZone, string? Remind = null, string? AppLink = null);
+
+/// <param name="Link">The task's link to the message (<see cref="TaskLinks"/>).</param>
+public sealed record CreatedTask(string CalendarId, string Name, string Uid, LinkedTaskDto? Link = null);
 
 /// <summary>A task's due date: a day (<see cref="Date"/>) or a moment (<see cref="Instant"/>).</summary>
 public sealed record TaskDue(DateOnly? Date, DateTimeOffset? Instant)
@@ -155,7 +162,7 @@ public static class TaskBuilder
 
 /// <summary>Tasks made from messages, in the user's Nextcloud task lists (CalDAV calendars with VTODO).</summary>
 public sealed class TaskService(
-    NextcloudClient nextcloud, NextcloudCalendars calendars, MailboxService mailbox, TaskApps apps, TimeProvider clock)
+    NextcloudClient nextcloud, NextcloudCalendars calendars, MailboxService mailbox, TaskApps apps, TaskLinks links, TimeProvider clock)
 {
     public async Task<TasksDto> GetAsync(string userId, CancellationToken ct)
     {
@@ -166,8 +173,44 @@ public sealed class TaskService(
         }
 
         var lists = await calendars.ListAsync(userId, ct, "VTODO");
-        return new TasksDto(lists.Any(l => l.Writable), appUrl, lists);
+        return new TasksDto(true, appUrl, lists);
     }
+
+    /// <summary>A new task list, for users who have none they can write to (only Deck boards, or none at all).</summary>
+    public async Task<CalendarInfo> CreateListAsync(string userId, CreateTaskListInput input, CancellationToken ct)
+    {
+        var name = string.IsNullOrWhiteSpace(input.Name) ? L.T("Tasks") : input.Name.Trim();
+        if (name.Length > MaxListNameLength)
+        {
+            throw new MailboxValidationException("name", L.T("The name may be at most {max} characters.", ("max", MaxListNameLength)));
+        }
+
+        if (await apps.TasksUrlAsync(nextcloud, userId, ct) is null)
+        {
+            throw NotEnabled();
+        }
+
+        // Ids in use, and those of calendars in the trash bin, are refused by MKCALENDAR (405).
+        var taken = (await calendars.ListAsync(userId, ct, null)).Select(c => c.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var n = 1; n <= 20; n++)
+        {
+            var id = n == 1 ? "tasks" : $"tasks-{n}";
+            if (!taken.Contains(id) && await calendars.CreateAsync(userId, id, name, DefaultListColor, "VTODO", ct))
+            {
+                return new CalendarInfo(id, name, DefaultListColor, true);
+            }
+        }
+
+        throw CalendarException.Unavailable();
+    }
+
+    public const int MaxListNameLength = 200;
+
+    /// <summary>The Tasks app's own default list color.</summary>
+    private const string DefaultListColor = "#0082C9";
+
+    private static CalendarException NotEnabled() =>
+        new("tasks_unavailable", L.T("The Tasks app is not enabled for you in Nextcloud."), StatusCodes.Status409Conflict);
 
     public async Task<CreatedTask> CreateAsync(
         string userId, MailAccount account, string folderId, string messageId, CreateTaskInput input, CancellationToken ct)
@@ -184,10 +227,20 @@ public sealed class TaskService(
         }
 
         var due = TaskDue.Parse(input.Due);
+        if (!TaskReminders.TryParse(input.Remind, out var remind))
+        {
+            throw new MailboxValidationException("remind", L.T("Choose when to be reminded."));
+        }
+
+        if (MailboxIds.FolderFullName(folderId) is not { } folderName || !MailboxIds.TryParseMessageId(messageId, out var uidValidity, out var messageUid))
+        {
+            throw new MailboxNotFoundException("The message");
+        }
+
         var zone = input.TimeZone is { Length: > 0 } tz ? DateTimeZoneProviders.Tzdb.GetZoneOrNull(tz) ?? DateTimeZone.Utc : DateTimeZone.Utc;
         if (await apps.TasksUrlAsync(nextcloud, userId, ct) is null)
         {
-            throw new CalendarException("tasks_unavailable", L.T("The Tasks app is not enabled for you in Nextcloud."), StatusCodes.Status409Conflict);
+            throw NotEnabled();
         }
 
         var list = (await calendars.ListAsync(userId, ct, "VTODO")).FirstOrDefault(l => l.Id == input.CalendarId)
@@ -201,8 +254,34 @@ public sealed class TaskService(
         var uid = Guid.NewGuid().ToString();
         var name = NextcloudCalendars.ObjectName(uid);
         var text = TaskBuilder.Build(uid, title, TaskBuilder.Notes(message, input.IncludeText != false, zone), due, message.MessageId, clock.GetUtcNow());
-        await calendars.PutAsync(userId, list.Id, name, text, null, create: true, ct);
-        return new CreatedTask(list.Id, name, uid);
+        var etag = await calendars.PutAsync(userId, list.Id, name, text, null, create: true, ct);
+        var created = new CreatedTask(list.Id, name, uid);
+        var now = clock.GetUtcNow();
+        var link = new LinkedTask
+        {
+            Id = Guid.NewGuid(),
+            OwnerUserId = userId,
+            AccountId = account.Id,
+            MessageIdHeader = Sync.ConversationHeaders.Clean(message.MessageId),
+            FolderName = folderName,
+            UidValidity = uidValidity,
+            Uid = messageUid,
+            CalendarId = created.CalendarId,
+            ObjectName = created.Name,
+            TaskUid = created.Uid,
+            ETag = etag,
+            Title = title,
+            Due = TaskText.Due(due),
+            RemindBefore = remind,
+            Subject = TaskBuilder.Shorten(message.Subject, 1000),
+            From = message.From is { } from ? [new AddressDto(from.Name ?? "", from.Address)] : [],
+            MessageDate = message.Date,
+            CreatedAt = now,
+            CheckedAt = now,
+        };
+        TaskLinks.Remember(link, input.TimeZone, input.AppLink);
+        await links.RecordAsync(link, ct);
+        return created with { Link = LinkedTaskDto.From(link) };
     }
 }
 
@@ -216,7 +295,11 @@ public sealed class TaskApps(TimeProvider clock, ILogger<TaskApps> logger)
 
     private readonly ConcurrentDictionary<string, (string? Url, DateTimeOffset Until)> _known = new();
 
-    /// <summary>The Tasks app's address, or null when the user does not have it.</summary>
+    /// <summary>
+    /// The Tasks app's address, or null when the user does not have it. Throws
+    /// <see cref="CalendarException"/> when Nextcloud could not say: answering "not enabled" then
+    /// would hide "Create task" until the page is reloaded.
+    /// </summary>
     public async Task<string?> TasksUrlAsync(NextcloudClient nextcloud, string userId, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
@@ -248,7 +331,7 @@ public sealed class TaskApps(TimeProvider clock, ILogger<TaskApps> logger)
         {
             // Not known now: ask again next time rather than hide tasks for minutes.
             logger.LogWarning("Could not read the Nextcloud navigation: {Error}", e.Message);
-            return null;
+            throw CalendarException.Unavailable();
         }
 
         _known[userId] = (url, now + Remember);

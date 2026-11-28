@@ -27,6 +27,9 @@ public sealed record GraphMessage(
     string Id, string? InternetMessageId, IReadOnlyList<string> Categories, string Subject, AddressDto[] From, AddressDto[] To,
     DateTimeOffset Date, bool Read, bool Flagged, bool HasAttachments, string? Preview);
 
+/// <summary>An Outlook follow-up flag of one copy of a message ("notFlagged", "flagged" or "complete"), times in UTC.</summary>
+public sealed record GraphFlag(string MessageId, string Status, DateTimeOffset? Due);
+
 /// <summary>
 /// The few Microsoft Graph calls tags need: the user's Outlook categories and the categories of
 /// messages. Delegated tokens (see <see cref="MailLogins.GraphTokenAsync"/>); error bodies are not logged.
@@ -64,6 +67,42 @@ public sealed class GraphClient(IHttpClientFactory http, GraphOptions options, I
 
     public async Task SetMessageCategoriesAsync(string token, string id, IReadOnlyList<string> categories, CancellationToken ct) =>
         (await SendAsync(token, HttpMethod.Patch, $"/me/messages/{Uri.EscapeDataString(id)}", new { categories }, ct))?.Dispose();
+
+    /// <summary>The follow-up flag of every copy of a message.</summary>
+    public async Task<List<GraphFlag>> FlagsByInternetIdAsync(string token, string messageIdHeader, CancellationToken ct)
+    {
+        var filter = $"internetMessageId eq '{Literal($"<{messageIdHeader}>")}'";
+        using var doc = await SendAsync(token, HttpMethod.Get, $"/me/messages?$filter={Uri.EscapeDataString(filter)}&$select=id,flag&$top=50", null, ct);
+        return doc!.RootElement.GetProperty("value").EnumerateArray().Select(e =>
+        {
+            var flag = e.TryGetProperty("flag", out var f) ? f : default;
+            return new GraphFlag(Text(e, "id") ?? "", Text(flag, "flagStatus") ?? "notFlagged",
+                flag.ValueKind == JsonValueKind.Object && flag.TryGetProperty("dueDateTime", out var due) ? ReadDateTime(due) : null);
+        }).ToList();
+    }
+
+    /// <summary>Sets a message's follow-up flag (a Graph followupFlag object).</summary>
+    public async Task SetFlagAsync(string token, string id, object flag, CancellationToken ct) =>
+        (await SendAsync(token, HttpMethod.Patch, $"/me/messages/{Uri.EscapeDataString(id)}", new { flag }, ct))?.Dispose();
+
+    /// <summary>
+    /// A Graph dateTimeTimeZone. Graph answers in UTC unless asked for another zone; another
+    /// zone's name is looked up in the IANA list, else the time is taken as UTC.
+    /// </summary>
+    public static DateTimeOffset? ReadDateTime(JsonElement value)
+    {
+        if (Text(value, "dateTime") is not { } text
+            || !DateTime.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var local))
+        {
+            return null;
+        }
+
+        var zoneName = Text(value, "timeZone");
+        var zone = zoneName is null or "UTC" ? null : NodaTime.DateTimeZoneProviders.Tzdb.GetZoneOrNull(zoneName);
+        return zone is null
+            ? new DateTimeOffset(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), TimeSpan.Zero)
+            : NodaTime.LocalDateTime.FromDateTime(local).InZoneLeniently(zone).ToDateTimeOffset().ToUniversalTime();
+    }
 
     private async Task<List<GraphMessage>> ListAsync(string token, string filter, int max, CancellationToken ct)
     {

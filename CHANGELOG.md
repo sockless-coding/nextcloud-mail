@@ -7,6 +7,47 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-11-28
+
+### Added
+- Microsoft accounts: a task made from a message also flags the message in Outlook ("Flag for
+  follow up") with the task's due date. Marking the task done completes the flag, deleting the
+  task clears it, and completing the flag in Outlook completes the task. Uses the Graph
+  permission tags already need (`Mail.ReadWrite`).
+
+## [0.55.0] - 2026-11-28
+
+### Added
+- Task reminders: Create task and Change due date offer "Remind me" (at the due time, 15 minutes,
+  1 hour or 1 day before; a task due on a day counts from 09:00). The reminder arrives as a
+  Nextcloud notification, also when the app is not open, and links to the Due folder. A task done
+  or moved in Tasks meanwhile is not reminded of. Nextcloud itself does not remind of tasks.
+- A Due folder lists the messages with open tasks by due date, under Overdue, Today, Tomorrow,
+  Later and No due date. It is in the folder pane while there are open tasks, for all accounts
+  and for each account, with the number overdue or due today.
+
+## [0.54.0] - 2026-11-28
+
+### Added
+- A task made from a message stays linked to it, both ways. The message list shows its due date
+  on the row (amber within a day, red when overdue), and the reader shows the task with Mark done,
+  Change due date, Open in Tasks and Delete task. Marking it done, reopening it, changing its due
+  date or title, or deleting it in the Tasks app shows in mail too. The link follows the message
+  when it is moved.
+
+## [0.53.0] - 2026-11-28
+
+### Changed
+- "Create task…" shows whenever the Tasks app is enabled. If there is no task list to write to
+  (Deck boards are read-only, and the default calendar takes events only), the dialog offers to
+  create one.
+- The due date quick picks set a time: Today 17:00, Tomorrow 09:00, the coming Friday 09:00 and
+  Next week 09:00. "At a time" can still be turned off for a due day.
+
+### Fixed
+- "Create task…" no longer stays hidden until a reload when Nextcloud could not be asked at
+  start; the app asks again in the background.
+
 ## [0.52.0] - 2026-11-28
 
 ### Added
@@ -85,7 +126,11 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.0...HEAD
+[0.56.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.55.0...v0.56.0
+[0.55.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...v0.55.0
+[0.54.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...v0.54.0
+[0.53.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...v0.53.0
 [0.52.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...v0.52.0
 [0.51.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.40.0...v0.50.0

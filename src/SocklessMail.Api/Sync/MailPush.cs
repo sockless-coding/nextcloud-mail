@@ -26,6 +26,9 @@ public sealed class MailHub(UserActivity activity) : Hub
     /// <summary>An Assistant task ended; carries only its id.</summary>
     public const string AssistantTaskChanged = "assistantTaskChanged";
 
+    /// <summary>A task made from a message was made, changed (here or in Tasks) or deleted.</summary>
+    public const string TasksChanged = "tasksChanged";
+
     public override Task OnConnectedAsync()
     {
         // An open tab keeps the user's IDLE watchers running although it no longer polls.
@@ -108,6 +111,19 @@ public sealed class MailPush(IHubContext<MailHub> hub, ILogger<MailPush> logger)
         catch (Exception e)
         {
             logger.LogWarning(e, "Could not push a scheduled message change");
+        }
+    }
+
+    public async Task TasksChangedAsync(string userId)
+    {
+        try
+        {
+            await hub.Clients.User(userId).SendAsync(MailHub.TasksChanged);
+        }
+        catch (Exception e)
+        {
+            // Tabs also ask now and then.
+            logger.LogWarning(e, "Could not push a linked task change");
         }
     }
 

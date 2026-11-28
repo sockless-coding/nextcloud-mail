@@ -1,4 +1,4 @@
-import { mdiEmailMarkAsUnread, mdiFlagOutline, mdiTagOutline } from '@mdi/js'
+import { mdiClipboardClockOutline, mdiEmailMarkAsUnread, mdiFlagOutline, mdiTagOutline } from '@mdi/js'
 import { t } from '@nextcloud/l10n'
 import { reactive } from 'vue'
 import { apiGet } from '../api.js'
@@ -7,6 +7,7 @@ import { unifiedAccounts } from './accounts.js'
 import { closeMessage, hasPendingWrites, mailboxState, writeCounters } from './mailbox.js'
 import { mergeUnifiedChanges } from './search.js'
 import { tagsState, tagUnread } from './tags.js'
+import { dueNowCount } from './tasks.js'
 import { rememberView } from './viewState.js'
 
 const PAGE_SIZE = 50
@@ -41,9 +42,25 @@ function tagView(id) {
 	return tag ? { id, roles: [], filter: 'tag', tagId, accountId, tag, name: tag.name, icon: mdiTagOutline } : null
 }
 
+/**
+ * The Due folder: messages with an open task, due first. "due" across all accounts, "due@{accountId}"
+ * in one (shown with that account's folders). Read from the app's own task links.
+ */
+export function dueViewId(accountId = null) {
+	return accountId ? `due@${accountId}` : 'due'
+}
+
+function dueView(id) {
+	const accountId = id.split('@')[1] ?? null
+	return { id, roles: [], filter: 'due', due: true, accountId, name: t('sockless_mail', 'Due'), icon: mdiClipboardClockOutline }
+}
+
 export function viewOf(id) {
 	if (typeof id === 'string' && id.startsWith('tag:')) {
 		return tagView(id)
+	}
+	if (id === 'due' || (typeof id === 'string' && id.startsWith('due@'))) {
+		return dueView(id)
 	}
 	return UNIFIED_VIEWS.find((v) => v.id === id) ?? null
 }
@@ -57,8 +74,8 @@ export function folderOfUse(accountId, use) {
 /** Whether a folder is part of the unified view shown (false when none is). */
 export function inUnifiedView(accountId, folderId) {
 	const view = viewOf(mailboxState.selected.unified)
-	if (view?.tagId) {
-		// A tag folder may hold any folder's mail.
+	if (view?.tagId || view?.due) {
+		// A tag or Due folder may hold any folder's mail.
 		return !view.accountId || view.accountId === accountId
 	}
 	return !!view && unifiedAccounts.value.some((a) => a.id === accountId) && view.roles.some((use) => folderOfUse(accountId, use) === folderId)
@@ -82,6 +99,9 @@ export function viewUnread(id) {
 	const view = viewOf(id)
 	if (view?.tagId) {
 		return tagUnread(view.tagId, view.accountId)
+	}
+	if (view?.due) {
+		return dueNowCount(view.accountId)
 	}
 	if (!view || view.filter === 'flagged') {
 		return 0
@@ -144,6 +164,9 @@ function passes(view, message) {
 function messagesPath(before, limit = PAGE_SIZE) {
 	const query = before ? `&before=${encodeURIComponent(before)}` : ''
 	const tag = viewOf(unifiedState.view)
+	if (tag?.due) {
+		return `/tasks/due/messages${tag.accountId ? `?accountId=${tag.accountId}` : ''}`
+	}
 	if (tag?.tagId) {
 		return `/tags/${tag.tagId}/messages?limit=${limit}${query}${tag.accountId ? `&accountId=${tag.accountId}` : ''}`
 	}
@@ -236,7 +259,7 @@ export async function refreshUnified() {
 	}
 	const view = viewOf(state.view)
 	const writes = writeCounters().generation
-	if (view?.tagId) {
+	if (view?.tagId || view?.due) {
 		await reloadTagView(run, writes)
 		return
 	}

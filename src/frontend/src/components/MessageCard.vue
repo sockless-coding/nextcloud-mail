@@ -219,6 +219,8 @@
 
 		<MessageSecurity :security="message.security" @reload="emit('reload')" />
 
+		<TaskBanner :where="where" :message="message" />
+
 		<div v-if="message.hasRemoteContent && !message.remoteContentAllowed" class="message-view__notice" role="status">
 			<NcIconSvgWrapper :path="mdiImageOffOutline" :size="18" inline />
 			<span v-if="imageSender?.withheld" class="message-view__notice-text">{{ t('sockless_mail', 'Remote images are blocked: the sender could not be verified, so your list of image senders does not apply.') }}</span>
@@ -372,6 +374,7 @@ import DeceptiveLinkDialog from './DeceptiveLinkDialog.vue'
 import InvitationCard from './InvitationCard.vue'
 import MessageBody from './MessageBody.vue'
 import MessageSecurity from './MessageSecurity.vue'
+import TaskBanner from './TaskBanner.vue'
 import MessageSourceDialog from './MessageSourceDialog.vue'
 import TagChips from './TagChips.vue'
 
