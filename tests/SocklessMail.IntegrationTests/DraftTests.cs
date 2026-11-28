@@ -304,6 +304,8 @@ public sealed class DraftTests(GreenMailFixture mail) : IAsyncLifetime
         Assert.Contains("&quot;Olga &lt;Original&gt;&quot;", html);
         Assert.Contains("> The plan", draft.GetProperty("text").GetString());
         Assert.Equal("", draft.GetProperty("bcc").GetString());
+        // The composer opens in rich text for it, whatever its default.
+        Assert.True(draft.GetProperty("sourceIsHtml").GetBoolean());
     }
 
     [Theory]

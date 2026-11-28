@@ -42,6 +42,7 @@ public sealed partial class MailboxService
             // Content-ID → (part id, type) of the parts the HTML may show.
             Dictionary<string, (string PartId, string MimeType)> parts;
             SecurityInput? security = null;
+            bool sourceIsHtml;
             var subjectOfSource = envelope.Subject;
 
             var (shape, kind) = SecureShapeOf(summary.Body);
@@ -51,6 +52,7 @@ public sealed partial class MailboxService
                 var opened = await OpenSecureAsync(account, folderId, messageId, folder, uid, token);
                 var body = opened.Body ?? throw Unopened(opened.Security);
                 (text, html) = BodiesOf(body);
+                sourceIsHtml = FindBody(body, html: true) is not null;
                 var view = ViewOf(body);
                 attachments = view.Attachments;
                 subjectOfSource = view.Subject ?? subjectOfSource;
@@ -63,6 +65,7 @@ public sealed partial class MailboxService
             else
             {
                 (text, html) = await BodiesAsync(folder, uid, summary, token);
+                sourceIsHtml = summary.HtmlBody is not null;
                 attachments = summary.Attachments.Select(ToAttachmentDto).ToArray();
                 parts = InlinePartsOf(summary).ToDictionary(p => p.Key, p => (MailboxIds.PartId(p.Value.PartSpecifier), p.Value.ContentType.MimeType.ToLowerInvariant()), StringComparer.OrdinalIgnoreCase);
             }
@@ -87,7 +90,8 @@ public sealed partial class MailboxService
                     attachments,
                     new DraftSource(folderId, messageId, mode),
                     images,
-                    OutgoingSecurity.FromHeader(summary.Headers?[OutgoingSecurity.DraftHeader]) ?? security);
+                    OutgoingSecurity.FromHeader(summary.Headers?[OutgoingSecurity.DraftHeader]) ?? security,
+                    sourceIsHtml);
             }
 
             var (to, cc) = ReplyBuilder.Recipients(mode, envelope.From, envelope.ReplyTo, envelope.To, envelope.Cc, account.EmailAddress);
@@ -102,7 +106,8 @@ public sealed partial class MailboxService
                 mode == ReplyMode.Forward ? attachments : [],
                 new DraftSource(folderId, messageId, mode),
                 images,
-                security);
+                security,
+                sourceIsHtml);
         }, ct);
 
     /// <summary>Why an encrypted message could not be opened to answer it: a locked key (to unlock), or no key at all.</summary>

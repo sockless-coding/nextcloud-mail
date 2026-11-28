@@ -181,6 +181,7 @@ public sealed class ComposeTests(GreenMailFixture mail) : IAsyncLifetime
         Assert.Contains("rcpt1@example.test", draft.GetProperty("to").GetString());
         Assert.Equal($"Re: {subject}", draft.GetProperty("subject").GetString());
         Assert.Contains("> Can you help?", draft.GetProperty("text").GetString());
+        Assert.False(draft.GetProperty("sourceIsHtml").GetBoolean());
 
         await Json(await _client.PostAsJsonAsync($"{Base}/send", new
         {
