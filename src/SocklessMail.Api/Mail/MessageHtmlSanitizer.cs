@@ -43,6 +43,24 @@ public static partial class MessageHtmlSanitizer
     [GeneratedRegex(@"url\(\s*(['""]?)(.*?)\1\s*\)", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     internal static partial Regex CssUrl();
 
+    /// <summary>
+    /// CSS image functions that take a bare string as a URL, not only url(): image-set('x.png' 1x).
+    /// One level of nested parentheses covers url(...) and type(...) inside them.
+    /// </summary>
+    [GeneratedRegex(@"(?<![\w-])(?:-webkit-image-set|image-set|cross-fade|image)\(((?:[^()]|\([^()]*\))*)\)", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex CssImageFunction();
+
+    [GeneratedRegex(@"(['""])(.*?)\1", RegexOptions.Singleline)]
+    private static partial Regex CssString();
+
+    /// <summary>Whether the CSS has anything that can name a resource to load.</summary>
+    internal static bool HasCssResource(string css) =>
+        css.Contains("url(", StringComparison.OrdinalIgnoreCase) || CssImageFunction().IsMatch(css);
+
+    /// <summary>Every url() and CSS image function replaced by <c>none</c>, whatever it points at.</summary>
+    internal static string RemoveCssResources(string css) =>
+        CssUrl().Replace(CssImageFunction().Replace(css, "none"), "none");
+
     /// <param name="html">The message's HTML (or plain text already converted to HTML).</param>
     /// <param name="resolveContentId">Maps a Content-ID to the API-relative path of that part, or null.</param>
     /// <param name="proxyRemote">Maps a remote image URL to an API-relative proxy path; null blocks remote content.</param>
@@ -101,7 +119,7 @@ public static partial class MessageHtmlSanitizer
             element.RemoveAttribute("background");
         }
 
-        if (element.GetAttribute("style") is { } style && style.Contains("url(", StringComparison.OrdinalIgnoreCase))
+        if (element.GetAttribute("style") is { } style && HasCssResource(style))
         {
             element.SetAttribute("style", RewriteCssUrls(style, ref hasRemote));
         }
@@ -159,10 +177,24 @@ public static partial class MessageHtmlSanitizer
     private static string RewriteCssUrls(string css, ref bool hasRemote)
     {
         var remote = false;
-        var rewritten = CssUrl().Replace(css, match =>
+        // Image functions first: their bare strings are URLs too, and the url() pass would leave them.
+        var rewritten = CssImageFunction().Replace(css, match =>
+        {
+            var sources = CssString().Matches(match.Groups[1].Value).Select(m => m.Groups[2].Value.Trim())
+                .Concat(CssUrl().Matches(match.Groups[1].Value).Select(m => m.Groups[2].Value.Trim()))
+                .ToList();
+            if (sources.Count > 0 && sources.All(IsSafeDataImage))
+            {
+                return match.Value;
+            }
+
+            remote |= sources.Any(IsRemote);
+            return "none";
+        });
+        rewritten = CssUrl().Replace(rewritten, match =>
         {
             var url = match.Groups[2].Value.Trim();
-            if (SafeDataImageTypes.Any(t => url.StartsWith(t, StringComparison.OrdinalIgnoreCase)))
+            if (IsSafeDataImage(url))
             {
                 return match.Value;
             }
@@ -173,6 +205,9 @@ public static partial class MessageHtmlSanitizer
         hasRemote |= remote;
         return rewritten;
     }
+
+    private static bool IsSafeDataImage(string url) =>
+        SafeDataImageTypes.Any(t => url.StartsWith(t, StringComparison.OrdinalIgnoreCase));
 
     private static bool IsRemote(string url) =>
         url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)

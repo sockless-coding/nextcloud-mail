@@ -110,7 +110,7 @@ public sealed partial class MailboxService
             if (input.Permanent || inTrash)
             {
                 await folder.StoreAsync(uids, new StoreFlagsRequest(StoreAction.Add, MessageFlags.Deleted) { Silent = true }, token);
-                if (client.Capabilities.HasFlag(ImapCapabilities.UidPlus))
+                if (client.Capabilities.Contains(ImapCapability.UidPlus))
                 {
                     await folder.ExpungeAsync(uids, token);
                 }
@@ -320,7 +320,7 @@ public sealed partial class MailboxService
     /// <summary>RFC 6154 special-use folder; by common name when the server does not announce them.</summary>
     internal static async Task<IMailFolder?> FindSpecialFolderAsync(ImapClient client, string use, CancellationToken ct)
     {
-        if (use == "trash" && client.Capabilities.HasFlag(ImapCapabilities.SpecialUse) && client.GetFolder(SpecialFolder.Trash) is { } announced)
+        if (use == "trash" && client.Capabilities.Contains(ImapCapability.SpecialUse) && client.GetFolder(SpecialFolder.Trash) is { } announced)
         {
             return announced;
         }

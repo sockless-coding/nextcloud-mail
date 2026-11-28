@@ -1,7 +1,7 @@
 # Sockless Mail
 
 A webmail client for Nextcloud with any number of IMAP/SMTP accounts per user. It runs as a
-Nextcloud **External App (ExApp)**: an ASP.NET Core (.NET 10) service that Nextcloud manages
+Nextcloud **External App (ExApp)**: an ASP.NET Core (.NET 11) service that Nextcloud manages
 through AppAPI, with a Vue 3 interface rendered inside Nextcloud. Users reach it only through
 Nextcloud and are signed in by their Nextcloud session. Mail is handled with MailKit/MimeKit.
 
@@ -446,7 +446,7 @@ In short (details in [docs/security.md](docs/security.md)):
 appinfo/info.xml            ExApp manifest: id sockless_mail, image, routes, env allow-list, store metadata
 CHANGELOG.md                release notes for both apps, shown in the App Store
 companion/socklessmail/     optional PHP app: serves the mail page at /apps/socklessmail/
-Dockerfile                  frontend build → dotnet publish → aspnet:10.0-alpine + frpc
+Dockerfile                  frontend build → dotnet publish → aspnet:11.0-alpine + frpc
 docker/entrypoint.sh        runs as root, fixes ownership, drops to the "sockless" user
 docker/start.sh             opens the FRP tunnel to HaRP, then starts the app
 docs/                       architecture and security internals

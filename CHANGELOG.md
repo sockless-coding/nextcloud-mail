@@ -13,7 +13,13 @@ app (`socklessmail`) share version numbers, so this file covers both.
 - Translations: the interface and the server's messages follow the user's Nextcloud language.
   Swedish is included, and the files are ready for Nextcloud's Transifex translators.
 
+### Changed
+- Runs on .NET 11 (ASP.NET Core 11, EF Core 11, MailKit/MimeKit 5); all NuGet and npm packages
+  updated to their latest versions.
+
 ### Fixed
+- Remote images named in CSS `image-set()` (and `-webkit-image-set()`, `image()`,
+  `cross-fade()`) are blocked like `url()`, in received mail and in quoted text being sent.
 - The message list header shows the translated name of standard folders, like the folder pane.
 - The composer's footer wraps instead of squeezing the Send button when labels are long.
 - Dropdown lists (font, size, rules and others) are readable in the dark theme.

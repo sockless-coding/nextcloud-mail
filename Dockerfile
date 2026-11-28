@@ -15,7 +15,7 @@ COPY src/frontend/ ./
 RUN npm run build
 
 # --- Backend: framework-dependent publish ---------------------------------------------------
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS backend
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS backend
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/SocklessMail.Api/SocklessMail.Api.csproj src/SocklessMail.Api/
@@ -43,7 +43,7 @@ RUN set -eux; \
     install -m 0755 "/tmp/${dir}/frpc" /usr/local/bin/frpc
 
 # --- Runtime ----------------------------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
 
 # curl: healthcheck. su-exec: drop from root to the service user in entrypoint.sh.
 # ca-certificates: AppAPI runs update-ca-certificates to install Nextcloud's trusted CAs.

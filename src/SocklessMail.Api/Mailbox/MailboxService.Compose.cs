@@ -9,6 +9,7 @@ using SocklessMail.Api.Compose;
 using SocklessMail.Api.Crypto;
 using SocklessMail.Api.Mail;
 using SocklessMail.Api.Sync;
+using SendResult = SocklessMail.Api.Compose.SendResult;
 
 namespace SocklessMail.Api.Mailbox;
 

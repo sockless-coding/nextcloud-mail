@@ -24,9 +24,9 @@ public sealed class MailConnectionException(string code, string message, Excepti
 }
 
 /// <summary>IMAP extensions to ignore even when a server announces them; lets tests exercise the fallbacks.</summary>
-public sealed record ImapFeatures
+public sealed record ImapOverrides
 {
-    public ImapCapabilities Disabled { get; init; }
+    public IReadOnlyList<ImapCapability> Disabled { get; init; } = [];
 }
 
 /// <summary>
@@ -34,7 +34,7 @@ public sealed record ImapFeatures
 /// <see cref="PolicySocketConnector"/> (address policy enforced); MailKit then runs the protocol
 /// on that socket, and TLS still validates the certificate against the host name.
 /// </summary>
-public sealed class MailServerConnector(PolicySocketConnector sockets, ImapFeatures? features = null)
+public sealed class MailServerConnector(PolicySocketConnector sockets, ImapOverrides? features = null)
 {
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
@@ -44,12 +44,16 @@ public sealed class MailServerConnector(PolicySocketConnector sockets, ImapFeatu
         await ConnectAndAuthenticateAsync(client, endpoint, username, credential, ct);
         try
         {
-            client.Capabilities &= ~(features?.Disabled ?? ImapCapabilities.None);
+            foreach (var capability in features?.Disabled ?? [])
+            {
+                client.Capabilities.Disable(capability);
+            }
+
             // Must happen before any folder is selected. With it, syncs learn about removed
             // messages from VANISHED responses instead of comparing UID lists.
-            if (client.Capabilities.HasFlag(ImapCapabilities.QuickResync))
+            if (client.Capabilities.Contains(ImapCapability.QuickResync))
             {
-                await client.EnableQuickResyncAsync(ct);
+                await client.EnableAsync(MailKit.Net.Imap.ImapFeatures.QuickResync, ct);
             }
         }
         catch
@@ -87,7 +91,7 @@ public sealed class MailServerConnector(PolicySocketConnector sockets, ImapFeatu
             var socket = await sockets.ConnectAsync(endpoint.Host, endpoint.Port, timeout.Token);
             await client.ConnectAsync(socket, endpoint.Host, endpoint.Port, ToSocketOptions(endpoint.Security), timeout.Token);
 
-            if (client is SmtpClient smtp && !smtp.Capabilities.HasFlag(SmtpCapabilities.Authentication))
+            if (client is SmtpClient smtp && !smtp.Capabilities.Contains(SmtpCapability.Authentication))
             {
                 // Relays that do not ask for authentication are valid; there is nothing to log in to.
                 return;

@@ -70,14 +70,14 @@ public static partial class OutgoingHtml
         sanitizer.AllowedSchemes.Add("mailto");
         // Classes mean nothing without the sender's stylesheet.
         sanitizer.AllowedAttributes.Remove("class");
-        // The editor never refers to a resource from CSS; a quoted original's url() would load in
+        // The editor never refers to a resource from CSS; a quoted original's url() or image-set() would load in
         // the recipient's mail program. By now the CSS is reserialized, escapes and all.
         sanitizer.PostProcessNode += (_, e) =>
         {
             if (e.Node is IElement element && element.GetAttribute("style") is { } style
-                && style.Contains("url(", StringComparison.OrdinalIgnoreCase))
+                && MessageHtmlSanitizer.HasCssResource(style))
             {
-                element.SetAttribute("style", MessageHtmlSanitizer.CssUrl().Replace(style, "none"));
+                element.SetAttribute("style", MessageHtmlSanitizer.RemoveCssResources(style));
             }
         };
         return sanitizer;

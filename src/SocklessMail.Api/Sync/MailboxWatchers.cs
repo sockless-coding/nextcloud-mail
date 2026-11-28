@@ -275,7 +275,7 @@ public sealed class MailboxWatchers(
         inbox.MessageFlagsChanged += OnChange;
         try
         {
-            var idle = client.Capabilities.HasFlag(ImapCapabilities.Idle);
+            var idle = client.Capabilities.Contains(ImapCapability.Idle);
             var resynced = false;
             while (true)
             {

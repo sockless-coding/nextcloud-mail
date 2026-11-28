@@ -37,13 +37,13 @@ public sealed class SyncTests(DovecotFixture dovecot) : IDisposable
 
     private async Task<(HttpClient Client, Guid Account, string User, ImapClient Imap)> SetUpAsync(string mode)
     {
-        var disabled = mode switch
+        ImapCapability[] disabled = mode switch
         {
-            "condstore" => ImapCapabilities.QuickResync,
-            "plain" => ImapCapabilities.QuickResync | ImapCapabilities.CondStore,
-            _ => ImapCapabilities.None,
+            "condstore" => [ImapCapability.QuickResync],
+            "plain" => [ImapCapability.QuickResync, ImapCapability.CondStore],
+            _ => [],
         };
-        var app = new MailApp(services => services.AddSingleton(new ImapFeatures { Disabled = disabled }));
+        var app = new MailApp(services => services.AddSingleton(new ImapOverrides { Disabled = disabled }));
         _apps.Add(app);
         var client = app.ClientAs("sync-user");
         var user = DovecotFixture.NewUser();

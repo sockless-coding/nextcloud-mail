@@ -21,7 +21,7 @@ public sealed class DovecotFixture : IAsyncLifetime
 
     private readonly IContainer _container = new ContainerBuilder("dovecot/dovecot:2.4.2")
         .WithEnvironment("USER_PASSWORD", Password)
-        .WithResourceMapping(Encoding.UTF8.GetBytes("auth_allow_cleartext = yes\n"), "/etc/dovecot/conf.d/cleartext.conf")
+        .WithResourceMapping(Encoding.UTF8.GetBytes("auth_allow_cleartext = yes\n"), FilePath.Of("/etc/dovecot/conf.d/cleartext.conf"))
         .WithPortBinding(ImapPort, true)
         .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(ImapPort))
         .Build();

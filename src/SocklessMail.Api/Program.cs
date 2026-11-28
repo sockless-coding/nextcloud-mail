@@ -57,7 +57,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CredentialProtector>();
 builder.Services.AddSingleton(new ServerAddressPolicy(options.AllowLocalServers));
 builder.Services.AddSingleton<PolicySocketConnector>();
-builder.Services.AddSingleton(new ImapFeatures());
+builder.Services.AddSingleton(new ImapOverrides());
 builder.Services.AddSingleton<MailServerConnector>();
 builder.Services.AddSingleton<ConnectionTester>();
 builder.Services.AddSingleton<ImapConnections>();

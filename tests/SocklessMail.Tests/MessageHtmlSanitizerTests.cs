@@ -143,10 +143,27 @@ public sealed class MessageHtmlSanitizerTests
     [InlineData("<style>@font-face { font-family: x; src: url(https://tracker.example/f.woff) }</style>")]
     [InlineData("<div style=\"background:u\\72l(https://tracker.example/a.png)\">x</div>")]
     [InlineData("<div style=\"background-image:image-set('https://tracker.example/a.png' 1x)\">x</div>")]
+    [InlineData("<div style=\"background-image:-webkit-image-set('https://tracker.example/a.png' 1x)\">x</div>")]
+    [InlineData("<div style=\"background-image:image-set('data:image/png;base64,iVBORw0KGgo=' 1x, url(https://tracker.example/a.png) 2x)\">x</div>")]
+    [InlineData("<style>p { background-image: image-set(\"https://tracker.example/a.png\" 1x) }</style><p>x</p>")]
     [InlineData("<video poster=\"https://tracker.example/v.png\" src=\"https://tracker.example/v.mp4\"></video>")]
     public void Css_and_media_cannot_load_remote_resources(string html)
     {
         Assert.DoesNotContain("tracker.example", Clean(html).Html);
+    }
+
+    [Fact]
+    public void Css_image_set_of_embedded_images_is_kept()
+    {
+        var result = Clean("<div style=\"background-image:image-set('data:image/png;base64,iVBORw0KGgo=' 1x)\">x</div>");
+        Assert.Contains("image-set(", result.Html);
+        Assert.False(result.HasRemoteContent);
+    }
+
+    [Fact]
+    public void Remote_css_image_set_counts_as_remote_content()
+    {
+        Assert.True(Clean("<div style=\"background-image:image-set('https://tracker.example/a.png' 1x)\">x</div>").HasRemoteContent);
     }
 
     [Fact]

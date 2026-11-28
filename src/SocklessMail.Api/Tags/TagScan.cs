@@ -85,7 +85,7 @@ public sealed class TagScan(MailDbContext db, TagIndex index, OutlookCategories 
         }
         else if (keywords.Count > 0)
         {
-            var condStore = client.Capabilities.HasFlag(ImapCapabilities.CondStore);
+            var condStore = client.Capabilities.Contains(ImapCapability.CondStore);
             var keywordSet = string.Join(' ', keywords.Select(k => k.ToLowerInvariant()).Order(StringComparer.Ordinal));
             foreach (var folder in folders.Where(f => !SkippedUses.Contains(FolderOrdering.SpecialUse(f) ?? "")
                                                       && !f.Attributes.HasFlag(FolderAttributes.Important)))

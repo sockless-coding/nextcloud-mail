@@ -25,6 +25,7 @@ public sealed class OutgoingHtmlTests
     [InlineData("<div style=\"background:url(https://tracker.example/a.png)\">x</div>")]
     [InlineData("<div style=\"background:u\\72l(https://tracker.example/a.png)\">x</div>")]
     [InlineData("<div style=\"background-image:image-set('https://tracker.example/a.png' 1x)\">x</div>")]
+    [InlineData("<div style=\"background-image:-webkit-image-set('https://tracker.example/a.png' 1x)\">x</div>")]
     [InlineData("<ul style=\"list-style-image:url('https://tracker.example/a.png')\"><li>x</li></ul>")]
     [InlineData("<style>p { background: url(https://tracker.example/a.png) }</style><p>x</p>")]
     public void Quoted_css_cannot_load_remote_resources(string html)

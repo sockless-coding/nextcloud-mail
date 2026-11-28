@@ -130,7 +130,7 @@ public sealed class FolderCache(
     {
         var state = await FindAsync(account.Id, Key(folder.FullName), ct);
         // Values from the SELECT/EXAMINE; changes after that are found by the next sync.
-        var modSeq = client.Capabilities.HasFlag(ImapCapabilities.CondStore) ? folder.HighestModSeq : 0;
+        var modSeq = client.Capabilities.Contains(ImapCapability.CondStore) ? folder.HighestModSeq : 0;
         var uidNext = folder.UidNext?.Id;
         var count = folder.Count;
         var plan = new SyncPlan { UidValidity = folder.UidValidity };
@@ -654,7 +654,7 @@ public sealed class FolderCache(
         HashSet<uint>? present = null;
         List<UniqueId> vanished = [];
 
-        if (condStore && client.Capabilities.HasFlag(ImapCapabilities.QuickResync))
+        if (condStore && client.Capabilities.Contains(ImapCapability.QuickResync))
         {
             if (modSeq == state.HighestModSeq)
             {
@@ -885,7 +885,7 @@ public sealed class FolderCache(
         new(MessageSummaryItems.UniqueId | MessageSummaryItems.Flags | MessageSummaryItems.ModSeq) { ChangedSince = modSeq };
 
     private static async Task<int> CountUnreadAsync(ImapClient client, IMailFolder folder, CancellationToken ct) =>
-        client.Capabilities.HasFlag(ImapCapabilities.ESearch)
+        client.Capabilities.Contains(ImapCapability.ESearch)
             ? (await folder.SearchAsync(SearchOptions.Count, SearchQuery.NotSeen, ct)).Count
             : (await folder.SearchAsync(SearchQuery.NotSeen, ct)).Count;
 

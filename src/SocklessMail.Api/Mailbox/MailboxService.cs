@@ -595,7 +595,7 @@ public sealed partial class MailboxService(
 
         var encoding = MimeKit.Utils.MimeUtils.TryParse(part.ContentTransferEncoding, out ContentEncoding parsed)
             ? parsed
-            : ContentEncoding.Default;
+            : ContentEncoding.Unspecified;
         MimePart entity = part.ContentType.MediaType.Equals("text", StringComparison.OrdinalIgnoreCase)
             ? new TextPart(part.ContentType.MediaSubtype)
             : new MimePart(part.ContentType.MediaType, part.ContentType.MediaSubtype);
