@@ -393,6 +393,15 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
             task.Property(t => t.ETag).HasMaxLength(200);
             task.Property(t => t.Title).HasMaxLength(TaskBuilder.MaxTitleLength);
             task.Property(t => t.Due).HasMaxLength(32);
+            task.HasIndex(t => t.RemindAt);
+            task.Property(t => t.TimeZone).HasMaxLength(64);
+            task.Property(t => t.Language).HasMaxLength(16);
+            task.Property(t => t.AppLink).HasMaxLength(1000);
+            task.Property(t => t.RemindAt).HasConversion(UtcTicks);
+            task.Property(t => t.RemindedKey).HasMaxLength(64);
+            task.Property(t => t.Subject).HasMaxLength(1001);
+            task.Property(t => t.From).HasConversion(Addresses, AddressComparer);
+            task.Property(t => t.MessageDate).HasConversion(UtcTicks);
             task.Property(t => t.CreatedAt).HasConversion(UtcTicks);
             task.Property(t => t.CheckedAt).HasConversion(UtcTicks);
             task.HasQueryFilter(t => t.OwnerUserId == _userId);

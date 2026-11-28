@@ -36,7 +36,7 @@
 					:clearable="false"
 					:input-label="t('sockless_mail', 'Task list')" />
 
-				<DuePicker v-model="due" :error="fieldErrors.due" />
+				<DuePicker v-model="due" v-model:remind="remind" :error="fieldErrors.due || fieldErrors.remind" />
 
 				<NcCheckboxRadioSwitch v-model="includeText">
 					{{ t('sockless_mail', 'Include the message text in the notes') }}
@@ -59,7 +59,7 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, onMounted, ref } from 'vue'
 import { ActionError } from '../store/mailbox.js'
-import { createTask, createTaskList, loadTasks, preferredList, rememberLinked, taskUrl } from '../store/tasks.js'
+import { createTask, createTaskList, loadTasks, preferredList, preferredRemind, rememberLinked, taskUrl } from '../store/tasks.js'
 import DuePicker from './DuePicker.vue'
 
 const props = defineProps({
@@ -73,6 +73,7 @@ const lists = ref([])
 const list = ref(null)
 const title = ref(props.request.message.subject || '')
 const due = ref(null)
+const remind = ref(preferredRemind())
 const includeText = ref(true)
 const saveError = ref('')
 const fieldErrors = ref({})
@@ -121,6 +122,7 @@ const buttons = computed(() => [
 					calendarId: list.value.id,
 					title: title.value,
 					due: due.value,
+					remind: due.value ? remind.value : 'none',
 					includeText: includeText.value,
 				})
 				if (created.link) {
@@ -139,7 +141,7 @@ const buttons = computed(() => [
 					loadTasks()
 					return
 				}
-				saveError.value = error.fieldErrors.title || error.fieldErrors.due ? '' : error.message
+				saveError.value = error.fieldErrors.title || error.fieldErrors.due || error.fieldErrors.remind ? '' : error.message
 				return false
 			}
 		},

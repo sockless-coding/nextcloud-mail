@@ -23,6 +23,7 @@ public static partial class L
     public const string LanguageHeader = "X-Sockless-Language";
 
     private static readonly AsyncLocal<FrozenDictionary<string, string>?> Current = new();
+    private static readonly AsyncLocal<string?> CurrentName = new();
     private static FrozenDictionary<string, FrozenDictionary<string, string>> languages =
         FrozenDictionary<string, FrozenDictionary<string, string>>.Empty;
 
@@ -76,6 +77,7 @@ public static partial class L
     public static void Use(string? language)
     {
         Current.Value = null;
+        CurrentName.Value = null;
         if (string.IsNullOrEmpty(language) || language.Length > 16 || !LanguagePattern().IsMatch(language))
         {
             return;
@@ -83,10 +85,12 @@ public static partial class L
         if (languages.TryGetValue(language, out var exact))
         {
             Current.Value = exact;
+            CurrentName.Value = language;
         }
         else if (languages.TryGetValue(language.Split('_', '-')[0], out var basic))
         {
             Current.Value = basic;
+            CurrentName.Value = language;
         }
     }
 
@@ -104,6 +108,9 @@ public static partial class L
         var first = request.Headers.AcceptLanguage.ToString().Split(',')[0].Split(';')[0].Trim();
         return first.Length > 0 ? first.Replace('-', '_') : null;
     }
+
+    /// <summary>The language set by <see cref="Use"/>, when one of the loaded ones matched; null for English.</summary>
+    public static string? Language => CurrentName.Value;
 
     /// <summary>The message in the current language, with its <c>{name}</c> placeholders filled in.</summary>
     public static string T(string text, params (string Name, object? Value)[] values)

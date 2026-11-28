@@ -1,5 +1,6 @@
 using System.Globalization;
 using SocklessMail.Api.Calendar;
+using SocklessMail.Api.Mailbox;
 
 namespace SocklessMail.Api.Tasks;
 
@@ -40,6 +41,31 @@ public sealed class LinkedTask
 
     public bool Completed { get; set; }
 
+    /// <summary>Minutes before the due time to remind (0 at the due time); null for no reminder.</summary>
+    public int? RemindBefore { get; set; }
+
+    /// <summary>The user's IANA zone, for due days and floating times: a due day is due at <see cref="TaskReminders.DayTime"/>.</summary>
+    public string? TimeZone { get; set; }
+
+    /// <summary>The user's Nextcloud language when the task was made or changed, for the reminder's words.</summary>
+    public string? Language { get; set; }
+
+    /// <summary>The app's page as the user's browser knows it; the reminder links to it.</summary>
+    public string? AppLink { get; set; }
+
+    /// <summary>When to remind next; null when there is nothing to remind of (none asked, done, or sent).</summary>
+    public DateTimeOffset? RemindAt { get; set; }
+
+    /// <summary>The due date and reminder setting last reminded of (<see cref="TaskReminders.Key"/>), so it is sent once.</summary>
+    public string? RemindedKey { get; set; }
+
+    /// <summary>The message when the task was made, for the Due folder when it is not in the cache.</summary>
+    public string Subject { get; set; } = "";
+
+    public AddressDto[] From { get; set; } = [];
+
+    public DateTimeOffset MessageDate { get; set; }
+
     public DateTimeOffset CreatedAt { get; init; }
 
     /// <summary>When the task was last read from (or written to) Nextcloud.</summary>
@@ -59,16 +85,24 @@ public sealed record LinkedTaskDto(
     string Name,
     string Title,
     string? Due,
-    bool Completed)
+    bool Completed,
+    int? RemindBefore)
 {
     public static LinkedTaskDto From(LinkedTask t) => new(
-        t.Id, t.AccountId, Mailbox.MailboxIds.FolderId(t.FolderName), Mailbox.MailboxIds.MessageId(t.UidValidity, t.Uid),
-        t.MessageIdHeader, t.CalendarId, t.ObjectName, t.Title, t.Due, t.Completed);
+        t.Id, t.AccountId, MailboxIds.FolderId(t.FolderName), MailboxIds.MessageId(t.UidValidity, t.Uid),
+        t.MessageIdHeader, t.CalendarId, t.ObjectName, t.Title, t.Due, t.Completed, t.RemindBefore);
 }
 
 /// <param name="Due">The new due date (as for creating a task); with <see cref="ClearDue"/> none.</param>
 /// <param name="Completed">Mark done (true) or open again (false); null leaves it.</param>
-public sealed record UpdateLinkedTaskInput(string? Due, bool? ClearDue, bool? Completed);
+/// <param name="Remind">"none", or minutes before the due time ("0", "60", "1440"); null leaves it.</param>
+/// <param name="TimeZone">The user's IANA zone (for a due day's reminder).</param>
+/// <param name="AppLink">The app's page in the user's browser, for the reminder's link.</param>
+public sealed record UpdateLinkedTaskInput(
+    string? Due, bool? ClearDue, bool? Completed, string? Remind = null, string? TimeZone = null, string? AppLink = null);
+
+/// <summary>The open tasks made from messages, as a list of their messages: overdue first, no due date last.</summary>
+public sealed record DuePage(IReadOnlyList<SearchHit> Messages, string? NextBefore, int Total, int Unread);
 
 /// <summary>What the mail side keeps of a VTODO.</summary>
 public sealed record TaskState(string Title, string? Due, bool Completed);

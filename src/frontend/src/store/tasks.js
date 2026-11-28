@@ -8,6 +8,24 @@ import { apiGet, apiSend } from '../api.js'
  */
 
 const LAST_LIST = 'sockless_mail.lastTaskList'
+const LAST_REMIND = 'sockless_mail.lastTaskReminder'
+
+/** What the server keeps for reminders: the user's zone, and this page's address to link to. */
+function reminderContext() {
+	return {
+		timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		appLink: `${window.location.origin}${window.location.pathname}`,
+	}
+}
+
+/** The reminder chosen last time ("none", or minutes before as a string); at the due time at first. */
+export function preferredRemind() {
+	try {
+		return localStorage.getItem(LAST_REMIND) ?? '0'
+	} catch {
+		return '0'
+	}
+}
 
 export const tasksState = reactive({
 	/** The Tasks app is enabled for the user ("Create task" shows; the dialog can make a list). */
@@ -67,9 +85,12 @@ export function preferredList(lists) {
 export async function createTask(where, messageId, input) {
 	const created = await apiSend('POST', `/accounts/${where.accountId}/folders/${where.folderId}/messages/${messageId}/task`, {
 		...input,
-		timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		...reminderContext(),
 	})
 	localStorage.setItem(LAST_LIST, input.calendarId)
+	if (input.due && input.remind) {
+		localStorage.setItem(LAST_REMIND, input.remind)
+	}
 	return created
 }
 
@@ -125,6 +146,48 @@ export function loadLinkedTasks() {
 	return linkedLoad
 }
 
+/** The reminder setting of a task as DuePicker takes it. */
+export function remindOf(task) {
+	return task.remindBefore === null || task.remindBefore === undefined ? 'none' : String(task.remindBefore)
+}
+
+/** How a task's reminder reads; null for none. */
+export function remindText(task) {
+	switch (task.remindBefore) {
+	case 0: return /^\d{4}-\d{2}-\d{2}$/.test(task.due ?? '') ? t('sockless_mail', 'Reminder on the day') : t('sockless_mail', 'Reminder at the due time')
+	case 15: return t('sockless_mail', 'Reminder 15 minutes before')
+	case 60: return t('sockless_mail', 'Reminder 1 hour before')
+	case 1440: return t('sockless_mail', 'Reminder 1 day before')
+	default: return null
+	}
+}
+
+/** Open tasks, of one account or all. */
+export function openTasks(accountId = null) {
+	return linkedState.list.filter((task) => !task.completed && (!accountId || task.accountId === accountId))
+}
+
+/** Open tasks that need attention now: overdue or due today (the Due folder's count). */
+export function dueNowCount(accountId = null, now = new Date()) {
+	const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime()
+	return openTasks(accountId).filter((task) => task.due && dueTime(task.due) < endOfToday).length
+}
+
+/** The Due folder's heading for a task: Overdue, Today, Tomorrow, Later or No due date. */
+export function dueGroup(task, now = new Date()) {
+	if (!task?.due) {
+		return t('sockless_mail', 'No due date')
+	}
+	const info = dueInfo(task.due, now)
+	if (info.level === 'overdue') {
+		return t('sockless_mail', 'Overdue')
+	}
+	const at = dueTime(task.due)
+	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+	const days = Math.floor((at - startOfToday) / DAY)
+	return days <= 0 ? t('sockless_mail', 'Today') : days === 1 ? t('sockless_mail', 'Tomorrow') : t('sockless_mail', 'Later')
+}
+
 /** Moments sort by time; a due day counts from its start, no due date last. */
 export function dueTime(due) {
 	if (!due) {
@@ -162,12 +225,12 @@ export function rememberLinked(task) {
 
 /**
  * @param {string} id the link
- * @param {{due?: string|null, clearDue?: boolean, completed?: boolean}} change what to change
+ * @param {{due?: string|null, clearDue?: boolean, completed?: boolean, remind?: string}} change what to change
  * @return {Promise<object>} the task as it is now
  */
 export async function updateLinkedTask(id, change) {
 	try {
-		const task = await apiSend('PATCH', `/tasks/linked/${id}`, change)
+		const task = await apiSend('PATCH', `/tasks/linked/${id}`, { ...change, ...reminderContext() })
 		rememberLinked(task)
 		return task
 	} catch (e) {

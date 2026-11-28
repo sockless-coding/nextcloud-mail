@@ -228,7 +228,8 @@ import { filterTag, searchMore, searchState as search, setFilter } from '../stor
 import { checkSenders, listWarning, reasonText, warningTitle } from '../store/senders.js'
 import { clearSelection, endSelectionMode, extendSelection, isSelected, pruneSelection, selectRange, selection, toggleRow } from '../store/selection.js'
 import { tagsOf, tagsState } from '../store/tags.js'
-import { dueTime, linkedState, taskOf } from '../store/tasks.js'
+import { now } from '../store/clock.js'
+import { dueGroup, dueTime, linkedState, taskOf } from '../store/tasks.js'
 import { loadMoreUnified, unifiedState as unified, viewOf } from '../store/unified.js'
 import MessageMenu from './MessageMenu.vue'
 import DueChip from './DueChip.vue'
@@ -278,7 +279,7 @@ const messageRows = computed(() => {
 	}
 	if (unifiedShown.value) {
 		// Flagged and tag folders span several folders of each account: say which.
-		const where = unifiedView.value?.roles.length > 1 || unifiedView.value?.tagId ? location : (h) => accountName(h.accountId)
+		const where = unifiedView.value?.roles.length > 1 || unifiedView.value?.tagId || unifiedView.value?.due ? location : (h) => accountName(h.accountId)
 		return unified.list.map((h) => ({ ...h, key: hitKey(h), location: where(h) }))
 	}
 	const { accountId, folderId } = mailboxState.selected
@@ -359,6 +360,9 @@ const emptyText = computed(() => {
 	}
 	if (unifiedView.value?.tagId) {
 		return t('sockless_mail', 'No messages tagged {tag}', { tag: unifiedView.value.name })
+	}
+	if (unifiedView.value?.due) {
+		return t('sockless_mail', 'No open tasks made from messages')
 	}
 	if (unifiedShown.value) {
 		return {
@@ -621,10 +625,15 @@ function groupLabel(value) {
 	return (date.getFullYear() === today.getFullYear() ? monthFormat : monthYearFormat).format(date)
 }
 
+/** A row's group: by due date in a Due folder, else by the message's date. */
+function rowGroup(row) {
+	return unifiedView.value?.due ? dueGroup(rowTask(row), now.value) : groupLabel(row.message.date)
+}
+
 /** The group heading to show before a row: when it starts a new group. */
 function groupOf(index) {
-	const label = groupLabel(rows.value[index].message.date)
-	return index === 0 || groupLabel(rows.value[index - 1].message.date) !== label ? label : null
+	const label = rowGroup(rows.value[index])
+	return index === 0 || rowGroup(rows.value[index - 1]) !== label ? label : null
 }
 
 /** Times today, weekdays this week, dates before. */

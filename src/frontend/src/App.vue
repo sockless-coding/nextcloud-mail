@@ -177,7 +177,7 @@ import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AccountAppearanceDialog from './components/AccountAppearanceDialog.vue'
 import AccountDialog from './components/AccountDialog.vue'
 import AddContactDialog from './components/AddContactDialog.vue'
@@ -203,7 +203,7 @@ import TagsDialog from './components/TagsDialog.vue'
 import TaskDialog from './components/TaskDialog.vue'
 import DueDialog from './components/DueDialog.vue'
 import TrustedSendersDialog from './components/TrustedSendersDialog.vue'
-import { accountsState, loadAccounts } from './store/accounts.js'
+import { accountsState, loadAccounts, unifiedAvailable } from './store/accounts.js'
 import { dialogs, removeFolder, removePermanently } from './store/actions.js'
 import { assistantTaskChanged, loadAssistant } from './store/assistant.js'
 import { composeNew, composer } from './store/compose.js'
@@ -212,7 +212,7 @@ import { inboxChanged, inboxesSeen, startBadge } from './store/badge.js'
 import { attachFileIds, takeFileIdsFromUrl } from './store/files.js'
 import { closeDrawer, folderPaneShown, layout, readingPane, viewport } from './store/layout.js'
 import { hasPendingWrites, loadFolders, mailboxState, refreshMessages } from './store/mailbox.js'
-import { accountSaved, loadAllFolders, openStartView, removeAccount } from './store/navigation.js'
+import { accountSaved, loadAllFolders, openStartView, openUnified, removeAccount } from './store/navigation.js'
 import { notifyNewMail } from './store/notifications.js'
 import { loadOAuthState } from './store/oauth.js'
 import { loadScheduled, scheduledState } from './store/scheduled.js'
@@ -220,9 +220,9 @@ import { loadPresets } from './store/sendLater.js'
 import { clearSelection, selection } from './store/selection.js'
 import { push, startPush } from './store/push.js'
 import { installShortcuts } from './store/shortcuts.js'
-import { INBOX_ID, inUnifiedView, refreshUnified, viewOf } from './store/unified.js'
+import { dueViewId, INBOX_ID, inUnifiedView, refreshUnified, viewOf } from './store/unified.js'
 import { loadTagCounts, loadTags } from './store/tags.js'
-import { loadLinkedTasks, loadTasks } from './store/tasks.js'
+import { linkedState, loadLinkedTasks, loadTasks } from './store/tasks.js'
 import { loadViewState } from './store/viewState.js'
 import { startWindow, windowMode, windowState } from './store/windows.js'
 
@@ -407,6 +407,27 @@ function folderChanged({ accountId, folderId }) {
 	}
 }
 
+/** A Due folder follows its tasks: one done, deleted or moved to another date changes it. */
+watch(() => linkedState.list, () => {
+	if (viewOf(mailboxState.selected.unified)?.due) {
+		refreshUnified()
+	}
+})
+
+/** Opened from a task reminder: ?view=due shows the Due folder (once; the address is cleaned up). */
+function openViewFromUrl() {
+	const url = new URL(window.location.href)
+	const view = url.searchParams.get('view')
+	if (!view) {
+		return
+	}
+	url.searchParams.delete('view')
+	window.history.replaceState(window.history.state, '', url)
+	if (view === 'due') {
+		openUnified(unifiedAvailable.value || accountsState.accounts.length !== 1 ? dueViewId() : dueViewId(accountsState.accounts[0].id))
+	}
+}
+
 /** Opened from the Files app's "Send by email": a new message with those files attached. */
 function sendFilesFromUrl() {
 	const fileIds = takeFileIdsFromUrl()
@@ -444,6 +465,7 @@ onMounted(async () => {
 	// The built-in presets are offered until the user's own arrive.
 	loadPresets()
 	await openStartView()
+	openViewFromUrl()
 	sendFilesFromUrl()
 	pollTimer = window.setInterval(poll, POLL_INTERVAL_MS)
 	document.addEventListener('visibilitychange', poll)

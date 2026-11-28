@@ -34,6 +34,11 @@
 					<ScheduledFolderRow />
 				</li>
 			</ul>
+			<ul v-if="dueListed(null)" class="folder-pane__group folder-pane__group--smart">
+				<li>
+					<DueFolderRow />
+				</li>
+			</ul>
 			<ul v-if="tagsState.list.length" class="folder-pane__group folder-pane__group--smart" :aria-label="t('sockless_mail', 'Tags')">
 				<li v-for="tag in tagsState.list" :key="tag.id">
 					<TagFolderRow :tag="tag" />
@@ -120,6 +125,11 @@
 					<ScheduledFolderRow :account-id="account.id" />
 				</li>
 			</ul>
+			<ul v-if="dueListed(account.id)" class="folder-pane__group folder-pane__group--smart">
+				<li>
+					<DueFolderRow :account-id="account.id" />
+				</li>
+			</ul>
 			<ul v-if="tagsState.list.length" class="folder-pane__group folder-pane__group--smart" :aria-label="t('sockless_mail', 'Tags')">
 				<li v-for="tag in tagsState.list" :key="tag.id">
 					<TagFolderRow :tag="tag" :account-id="account.id" />
@@ -143,7 +153,9 @@ import { loadFolders, mailboxState } from '../store/mailbox.js'
 import { currentAccount, moveAccountBy, newFolder, openUnified } from '../store/navigation.js'
 import { scheduledOf } from '../store/scheduled.js'
 import { tagsState } from '../store/tags.js'
-import { availableViews, unifiedPaneShown, viewUnread } from '../store/unified.js'
+import { openTasks } from '../store/tasks.js'
+import { availableViews, dueViewId, unifiedPaneShown, viewUnread } from '../store/unified.js'
+import DueFolderRow from './DueFolderRow.vue'
 import FolderItem from './FolderItem.vue'
 import ScheduledFolderRow from './ScheduledFolderRow.vue'
 import TagFolderRow from './TagFolderRow.vue'
@@ -153,6 +165,11 @@ const EMPTY_FOLDERS = { list: [], loading: false, error: null }
 /** The Scheduled entry is there while something is scheduled, or while it is open. */
 function scheduledListed(accountId) {
 	return scheduledOf(accountId).length > 0 || (!!mailboxState.selected.scheduled && mailboxState.selected.accountId === accountId)
+}
+
+/** The Due entry is there while there are open tasks made from messages, or while it is open. */
+function dueListed(accountId) {
+	return openTasks(accountId).length > 0 || mailboxState.selected.unified === dueViewId(accountId)
 }
 
 const account = computed(() => currentAccount())

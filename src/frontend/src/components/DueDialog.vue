@@ -8,7 +8,7 @@
 		<p class="due-dialog__title">
 			{{ task.title }}
 		</p>
-		<DuePicker v-model="due" :error="fieldErrors.due" />
+		<DuePicker v-model="due" v-model:remind="remind" :error="fieldErrors.due || fieldErrors.remind" />
 		<NcNoteCard v-if="saveError" type="error" :text="saveError" />
 	</NcDialog>
 </template>
@@ -19,7 +19,7 @@ import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { computed, ref } from 'vue'
 import { ActionError } from '../store/mailbox.js'
-import { updateLinkedTask } from '../store/tasks.js'
+import { remindOf, updateLinkedTask } from '../store/tasks.js'
 import DuePicker from './DuePicker.vue'
 
 const props = defineProps({
@@ -29,6 +29,7 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const due = ref(props.task.due)
+const remind = ref(remindOf(props.task))
 const saving = ref(false)
 const saveError = ref('')
 const fieldErrors = ref({})
@@ -44,11 +45,11 @@ const buttons = computed(() => [
 			saveError.value = ''
 			fieldErrors.value = {}
 			try {
-				await updateLinkedTask(props.task.id, due.value ? { due: due.value } : { clearDue: true })
+				await updateLinkedTask(props.task.id, due.value ? { due: due.value, remind: remind.value } : { clearDue: true, remind: 'none' })
 			} catch (e) {
 				const error = new ActionError(e)
 				fieldErrors.value = error.fieldErrors
-				saveError.value = error.fieldErrors.due ? '' : error.message
+				saveError.value = error.fieldErrors.due || error.fieldErrors.remind ? '' : error.message
 				return false
 			} finally {
 				saving.value = false

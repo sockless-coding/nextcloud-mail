@@ -19,8 +19,11 @@ public sealed record TasksDto(bool Available, string? AppUrl, IReadOnlyList<Cale
 public sealed record CreateTaskListInput(string? Name);
 
 /// <param name="Due">"yyyy-MM-dd" for a day, or an ISO 8601 moment with its offset; null for none.</param>
-/// <param name="TimeZone">The user's IANA time zone, for the date of the message in the notes.</param>
-public sealed record CreateTaskInput(string? CalendarId, string? Title, string? Due, bool? IncludeText, string? TimeZone);
+/// <param name="TimeZone">The user's IANA time zone, for the date of the message in the notes and a due day's reminder.</param>
+/// <param name="Remind">"none" (or null), or minutes before the due time ("0", "60", "1440").</param>
+/// <param name="AppLink">The app's page in the user's browser, for the reminder's link.</param>
+public sealed record CreateTaskInput(
+    string? CalendarId, string? Title, string? Due, bool? IncludeText, string? TimeZone, string? Remind = null, string? AppLink = null);
 
 /// <param name="Link">The task's link to the message (<see cref="TaskLinks"/>).</param>
 public sealed record CreatedTask(string CalendarId, string Name, string Uid, LinkedTaskDto? Link = null);
@@ -224,6 +227,11 @@ public sealed class TaskService(
         }
 
         var due = TaskDue.Parse(input.Due);
+        if (!TaskReminders.TryParse(input.Remind, out var remind))
+        {
+            throw new MailboxValidationException("remind", L.T("Choose when to be reminded."));
+        }
+
         if (MailboxIds.FolderFullName(folderId) is not { } folderName || !MailboxIds.TryParseMessageId(messageId, out var uidValidity, out var messageUid))
         {
             throw new MailboxNotFoundException("The message");
@@ -248,7 +256,31 @@ public sealed class TaskService(
         var text = TaskBuilder.Build(uid, title, TaskBuilder.Notes(message, input.IncludeText != false, zone), due, message.MessageId, clock.GetUtcNow());
         var etag = await calendars.PutAsync(userId, list.Id, name, text, null, create: true, ct);
         var created = new CreatedTask(list.Id, name, uid);
-        var link = await links.RecordAsync(userId, account.Id, folderName, uidValidity, messageUid, message.MessageId, created, etag, title, due, ct);
+        var now = clock.GetUtcNow();
+        var link = new LinkedTask
+        {
+            Id = Guid.NewGuid(),
+            OwnerUserId = userId,
+            AccountId = account.Id,
+            MessageIdHeader = Sync.ConversationHeaders.Clean(message.MessageId),
+            FolderName = folderName,
+            UidValidity = uidValidity,
+            Uid = messageUid,
+            CalendarId = created.CalendarId,
+            ObjectName = created.Name,
+            TaskUid = created.Uid,
+            ETag = etag,
+            Title = title,
+            Due = TaskText.Due(due),
+            RemindBefore = remind,
+            Subject = TaskBuilder.Shorten(message.Subject, 1000),
+            From = message.From is { } from ? [new AddressDto(from.Name ?? "", from.Address)] : [],
+            MessageDate = message.Date,
+            CreatedAt = now,
+            CheckedAt = now,
+        };
+        TaskLinks.Remember(link, input.TimeZone, input.AppLink);
+        await links.RecordAsync(link, ct);
         return created with { Link = LinkedTaskDto.From(link) };
     }
 }

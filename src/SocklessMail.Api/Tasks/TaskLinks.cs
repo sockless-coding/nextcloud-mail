@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
+using NodaTime;
 using Microsoft.EntityFrameworkCore;
 using SocklessMail.Api.Calendar;
 using SocklessMail.Api.Data;
+using SocklessMail.Api.Mailbox;
 using SocklessMail.Api.Sync;
 
 namespace SocklessMail.Api.Tasks;
@@ -13,39 +15,26 @@ namespace SocklessMail.Api.Tasks;
 /// when a tab asks. Every change is pushed to the user's tabs.
 /// </summary>
 public sealed class TaskLinks(
-    MailDbContext db, NextcloudCalendars calendars, TaskLinkRefreshes refreshes, MailPush push, TimeProvider clock, ILogger<TaskLinks> logger)
+    MailDbContext db, NextcloudCalendars calendars, TaskLinkRefreshes refreshes, MailPush push, TaskReminders reminders,
+    TaskReminderNotices notices, TimeProvider clock, ILogger<TaskLinks> logger)
 {
     public static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(10);
 
     /// <summary>At most this many links are read back per refresh, the newest; older ones stay as they were last seen.</summary>
     public const int MaxRefreshed = 500;
 
-    /// <summary>Records the task just made from a message.</summary>
-    public async Task<LinkedTask> RecordAsync(string userId, Guid accountId, string folderName, uint uidValidity, uint uid,
-        string? messageIdHeader, CreatedTask task, string? etag, string title, TaskDue? due, CancellationToken ct)
+    /// <summary>Records the task just made from a message (<paramref name="link"/> filled in by <see cref="TaskService"/>).</summary>
+    public async Task<LinkedTask> RecordAsync(LinkedTask link, CancellationToken ct)
     {
-        var now = clock.GetUtcNow();
-        var link = new LinkedTask
-        {
-            Id = Guid.NewGuid(),
-            OwnerUserId = userId,
-            AccountId = accountId,
-            MessageIdHeader = ConversationHeaders.Clean(messageIdHeader),
-            FolderName = folderName,
-            UidValidity = uidValidity,
-            Uid = uid,
-            CalendarId = task.CalendarId,
-            ObjectName = task.Name,
-            TaskUid = task.Uid,
-            ETag = etag,
-            Title = title,
-            Due = TaskText.Due(due),
-            CreatedAt = now,
-            CheckedAt = now,
-        };
+        TaskReminders.Schedule(link, clock.GetUtcNow());
         db.LinkedTasks.Add(link);
         await db.SaveChangesAsync(ct);
-        await push.TasksChangedAsync(userId);
+        await push.TasksChangedAsync(link.OwnerUserId);
+        if (link.RemindAt is not null)
+        {
+            reminders.Wake();
+        }
+
         return link;
     }
 
@@ -105,11 +94,13 @@ public sealed class TaskLinks(
                     else if (found.TryGetValue(link.ObjectName, out var stored))
                     {
                         link.CheckedAt = now;
-                        if (stored.ETag is null || stored.ETag != link.ETag)
+                        if ((stored.ETag is null || stored.ETag != link.ETag) && Apply(link, stored.Text))
                         {
-                            changed |= Apply(link, stored.Text);
-                            link.ETag = stored.ETag;
+                            TaskReminders.Schedule(link, now);
+                            changed = true;
                         }
+
+                        link.ETag = stored.ETag;
                     }
                 }
             }
@@ -120,6 +111,7 @@ public sealed class TaskLinks(
         if (changed)
         {
             await push.TasksChangedAsync(userId);
+            reminders.Wake();
         }
     }
 
@@ -129,6 +121,10 @@ public sealed class TaskLinks(
         var link = await FindAsync(id, ct);
         var due = input.ClearDue == true ? null : TaskDue.Parse(input.Due);
         var changeDue = input.ClearDue == true || due is not null;
+        if (!TaskReminders.TryParse(input.Remind, out var remind))
+        {
+            throw new MailboxValidationException("remind", L.T("Choose when to be reminded."));
+        }
         for (var attempt = 0; ; attempt++)
         {
             var stored = await calendars.GetObjectAsync(userId, link.CalendarId, link.ObjectName, ct);
@@ -180,8 +176,16 @@ public sealed class TaskLinks(
 
             Apply(link, text);
             link.CheckedAt = now;
+            if (input.Remind is not null)
+            {
+                link.RemindBefore = remind;
+            }
+
+            Remember(link, input.TimeZone, input.AppLink);
+            TaskReminders.Schedule(link, now);
             await db.SaveChangesAsync(ct);
             await push.TasksChangedAsync(userId);
+            reminders.Wake();
             return LinkedTaskDto.From(link);
         }
     }
@@ -192,6 +196,130 @@ public sealed class TaskLinks(
         var link = await FindAsync(id, ct);
         await calendars.DeleteAsync(userId, link.CalendarId, link.ObjectName, null, ct);
         await ForgetAsync(userId, link, ct);
+    }
+
+    /// <summary>
+    /// Sends the user's reminders that are due. Each task is read once more first: one done,
+    /// moved to another date or deleted in Tasks since the last refresh is not reminded of.
+    /// </summary>
+    public async Task SendRemindersAsync(string userId, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var due = await db.LinkedTasks.Where(t => t.RemindAt != null && t.RemindAt <= now).ToListAsync(ct);
+        var changed = false;
+        foreach (var link in due)
+        {
+            (string Text, string? ETag)? stored;
+            try
+            {
+                stored = await calendars.GetObjectAsync(userId, link.CalendarId, link.ObjectName, ct);
+            }
+            catch (CalendarException)
+            {
+                // Nextcloud did not answer: try again at the next round.
+                continue;
+            }
+
+            if (stored is null)
+            {
+                db.LinkedTasks.Remove(link);
+                changed = true;
+                continue;
+            }
+
+            link.CheckedAt = now;
+            if (stored.Value.ETag is null || stored.Value.ETag != link.ETag)
+            {
+                link.ETag = stored.Value.ETag;
+                if (Apply(link, stored.Value.Text))
+                {
+                    changed = true;
+                    TaskReminders.Schedule(link, now);
+                    if (link.RemindAt is null || link.RemindAt > now)
+                    {
+                        continue;
+                    }
+                }
+            }
+
+            if (now - link.RemindAt!.Value <= TaskReminders.TooLate)
+            {
+                L.Use(link.Language);
+                await notices.SendAsync(link, ct);
+            }
+
+            link.RemindedKey = TaskReminders.Key(link);
+            link.RemindAt = null;
+        }
+
+        await db.SaveChangesAsync(ct);
+        if (changed)
+        {
+            await push.TasksChangedAsync(userId);
+        }
+    }
+
+    /// <summary>
+    /// The open tasks' messages for the Due folder, due first (overdue at the top, no due date at
+    /// the end). Each is the cached message with the task's Message-ID in its account (the copy in
+    /// the folder the task was made in when there are several), else the cached message at the
+    /// task's place, else what the task kept of the message.
+    /// </summary>
+    public async Task<DuePage> DueAsync(string userId, Guid? accountId, CancellationToken ct)
+    {
+        await RefreshAsync(userId, force: false, ct);
+        var links = (await db.LinkedTasks.AsNoTracking().Where(t => !t.Completed && (accountId == null || t.AccountId == accountId)).ToListAsync(ct))
+            .OrderBy(t => TaskReminders.DueMoment(t.Due, t.TimeZone) ?? DateTimeOffset.MaxValue)
+            .ThenBy(t => t.CreatedAt)
+            .Take(MaxRefreshed)
+            .ToList();
+
+        var headers = links.Where(t => t.MessageIdHeader is not null).Select(t => t.MessageIdHeader!).Distinct().ToList();
+        var accounts = links.Select(t => t.AccountId).Distinct().ToList();
+        var copies = (await db.Messages.AsNoTracking()
+                .Where(m => m.MessageIdHeader != null && headers.Contains(m.MessageIdHeader))
+                .Join(db.Folders.AsNoTracking().Where(f => accounts.Contains(f.AccountId)), m => m.FolderId, f => f.Id,
+                    (m, f) => new Copy(m, f))
+                .ToListAsync(ct))
+            .ToLookup(c => (c.Folder.AccountId, c.Message.MessageIdHeader!));
+
+        var hits = new List<SearchHit>();
+        foreach (var link in links)
+        {
+            var folderKey = FolderCache.Key(link.FolderName);
+            var found = link.MessageIdHeader is { } header ? copies[(link.AccountId, header)].ToList() : [];
+            var copy = found.FirstOrDefault(c => c.Folder.FullName == folderKey) ?? found.MaxBy(c => c.Message.Date)
+                ?? await db.Folders.AsNoTracking()
+                    .Where(f => f.AccountId == link.AccountId && f.FullName == folderKey && f.UidValidity == link.UidValidity)
+                    .Join(db.Messages.AsNoTracking().Where(m => m.Uid == link.Uid), f => f.Id, m => m.FolderId, (f, m) => new Copy(m, f))
+                    .FirstOrDefaultAsync(ct);
+            hits.Add(copy is not null
+                ? new SearchHit(link.AccountId, MailboxIds.FolderId(copy.Folder.FullName), copy.Folder.FullName,
+                    FolderCache.ToSummaryDto(copy.Folder.UidValidity, copy.Message))
+                : new SearchHit(link.AccountId, MailboxIds.FolderId(link.FolderName), link.FolderName,
+                    new MessageSummaryDto(MailboxIds.MessageId(link.UidValidity, link.Uid), link.Subject, link.From, [], link.MessageDate,
+                        true, false, false, false, 0, null, null, [], MessageIdHeader: link.MessageIdHeader)));
+        }
+
+        return new DuePage(hits, null, hits.Count, 0);
+    }
+
+    private sealed record Copy(CachedMessage Message, CachedFolder Folder);
+
+    /// <summary>Keeps the user's zone, language and the app's address from their latest change, for reminders.</summary>
+    public static void Remember(LinkedTask link, string? timeZone, string? appLink)
+    {
+        if (timeZone is { Length: > 0 and <= 64 } && DateTimeZoneProviders.Tzdb.GetZoneOrNull(timeZone) is not null)
+        {
+            link.TimeZone = timeZone;
+        }
+
+        if (appLink is { Length: <= 1000 } && TaskReminderNotices.DueLink(appLink) is not null)
+        {
+            link.AppLink = appLink;
+        }
+
+        link.Language = L.Language ?? link.Language;
     }
 
     /// <summary>Takes title, due date and done from the stored VTODO; true when any changed.</summary>

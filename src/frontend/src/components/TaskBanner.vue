@@ -11,6 +11,7 @@
 				<template v-else-if="info?.level === 'overdue'">{{ t('sockless_mail', 'Overdue: due {date}', { date: info.long }) }}</template>
 				<template v-else-if="info">{{ t('sockless_mail', 'Due {date}', { date: info.long }) }}</template>
 				<template v-else>{{ t('sockless_mail', 'No due date') }}</template>
+				<template v-if="!task.completed && info && remindText(task)"> · {{ remindText(task) }}</template>
 			</span>
 		</div>
 		<div class="task-banner__actions">
@@ -68,7 +69,7 @@ import { computed, ref } from 'vue'
 import { dialogs } from '../store/actions.js'
 import { ActionError } from '../store/mailbox.js'
 import { now } from '../store/clock.js'
-import { deleteLinkedTask, dueInfo, taskOf, taskUrl, updateLinkedTask } from '../store/tasks.js'
+import { deleteLinkedTask, dueInfo, remindText, taskOf, taskUrl, updateLinkedTask } from '../store/tasks.js'
 
 /** The task made from this message, if any: what it is, when it is due, and what to do with it. */
 const props = defineProps({

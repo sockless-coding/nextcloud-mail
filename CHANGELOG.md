@@ -7,6 +7,17 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-11-28
+
+### Added
+- Task reminders: Create task and Change due date offer "Remind me" (at the due time, 15 minutes,
+  1 hour or 1 day before; a task due on a day counts from 09:00). The reminder arrives as a
+  Nextcloud notification, also when the app is not open, and links to the Due folder. A task done
+  or moved in Tasks meanwhile is not reminded of. Nextcloud itself does not remind of tasks.
+- A Due folder lists the messages with open tasks by due date, under Overdue, Today, Tomorrow,
+  Later and No due date. It is in the folder pane while there are open tasks, for all accounts
+  and for each account, with the number overdue or due today.
+
 ## [0.54.0] - 2026-11-28
 
 ### Added
@@ -107,7 +118,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.55.0...HEAD
+[0.55.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...v0.54.0
 [0.53.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.52.0...v0.53.0
 [0.52.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.51.0...v0.52.0

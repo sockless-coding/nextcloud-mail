@@ -23,6 +23,10 @@ public static class TaskEndpoints
                 Results.Ok(await links.ListAsync(user.GetNextcloudUserId(), ct)))
             .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>();
 
+        api.MapGet("/tasks/due/messages", async (Guid? accountId, ClaimsPrincipal user, TaskLinks links, CancellationToken ct) =>
+                Results.Ok(await links.DueAsync(user.GetNextcloudUserId(), accountId, ct)))
+            .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>();
+
         api.MapPatch("/tasks/linked/{id:guid}", async (Guid id, UpdateLinkedTaskInput input, ClaimsPrincipal user, TaskLinks links, CancellationToken ct) =>
                 Results.Ok(await links.UpdateAsync(user.GetNextcloudUserId(), id, input, ct)))
             .AddEndpointFilter<CalendarEndpoints.CalendarErrorFilter>()

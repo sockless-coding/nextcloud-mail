@@ -25,6 +25,14 @@
 				type="time"
 				:label="t('sockless_mail', 'Time')" />
 		</div>
+		<NcSelect v-if="dueDate && remind !== undefined"
+			v-model="remindOption"
+			class="due-picker__remind"
+			:options="remindOptions"
+			label="label"
+			:clearable="false"
+			:searchable="false"
+			:input-label="t('sockless_mail', 'Remind me')" />
 		<p v-if="error" class="due-picker__error">
 			{{ error }}
 		</p>
@@ -35,7 +43,8 @@
 import { getCanonicalLocale, getFirstDay, t } from '@nextcloud/l10n'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
-import { ref, watch } from 'vue'
+import NcSelect from '@nextcloud/vue/components/NcSelect'
+import { computed, ref, watch } from 'vue'
 
 /**
  * A task's due date: quick picks or a date with an optional time. The value is "yyyy-MM-dd"
@@ -43,6 +52,8 @@ import { ref, watch } from 'vue'
  * user's zone, the server does not.
  */
 const model = defineModel({ type: String, default: null })
+/** "none", or minutes before the due time as a string ("0", "60", "1440"); leave unbound for no choice. */
+const remind = defineModel('remind', { type: String, default: undefined })
 defineProps({
 	error: { type: String, default: '' },
 })
@@ -85,6 +96,21 @@ const QUICK = [
 	{ id: 'nextWeek', label: t('sockless_mail', 'Next week'), date: nextWeek, hour: 9 },
 	{ id: 'date', label: t('sockless_mail', 'Pick a date'), date: () => new Date(today().getTime() + DAY) },
 ]
+
+const remindOptions = computed(() => [
+	{ id: 'none', label: t('sockless_mail', 'No reminder') },
+	{ id: '0', label: withTime.value ? t('sockless_mail', 'At the due time') : t('sockless_mail', 'On the day, at {time}', { time: clock(9) }) },
+	{ id: '15', label: t('sockless_mail', '15 minutes before') },
+	{ id: '60', label: t('sockless_mail', '1 hour before') },
+	{ id: '1440', label: t('sockless_mail', '1 day before') },
+])
+
+const remindOption = computed({
+	get: () => remindOptions.value.find((o) => o.id === remind.value) ?? remindOptions.value[0],
+	set: (option) => {
+		remind.value = option.id
+	},
+})
 
 const quick = ref('none')
 const dueDate = ref(null)
@@ -183,6 +209,12 @@ watch([dueDate, withTime, dueTime], () => {
 	flex-wrap: wrap;
 	align-items: flex-end;
 	gap: 8px 16px;
+	margin-top: 10px;
+}
+
+.due-picker__remind {
+	width: 100%;
+	max-width: 300px;
 	margin-top: 10px;
 }
 

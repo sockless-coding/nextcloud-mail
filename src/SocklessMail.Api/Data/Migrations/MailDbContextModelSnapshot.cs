@@ -15,7 +15,7 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128193522_LinkedTasks";
+    public override string LastMigrationId => "20261128200116_TaskReminders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -987,6 +987,10 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("AccountId")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("AppLink")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("CalendarId")
                     .IsRequired()
                     .HasMaxLength(255)
@@ -1014,6 +1018,17 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(1000)
                     .HasColumnType("TEXT");
 
+                b.Property<string>("From")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Language")
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("MessageDate")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("MessageIdHeader")
                     .HasMaxLength(1000)
                     .HasColumnType("TEXT");
@@ -1028,9 +1043,28 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("TEXT");
 
+                b.Property<long?>("RemindAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("RemindBefore")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("RemindedKey")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasMaxLength(1001)
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("TaskUid")
                     .IsRequired()
                     .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TimeZone")
+                    .HasMaxLength(64)
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Title")
@@ -1045,6 +1079,8 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
+
+                b.HasIndex("RemindAt");
 
                 b.HasIndex("AccountId", "MessageIdHeader");
 

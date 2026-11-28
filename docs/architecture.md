@@ -641,6 +641,24 @@ Internals for people working on the app. Installing and configuring it is in the
     SEQUENCE are bumped. The PUT carries the ETag; when the task changed in the meantime the
     change is applied once more to the new version. `DELETE /api/tasks/linked/{id}` deletes
     the task in Nextcloud and the link.
+  - *Reminders* (`TaskReminders`): Nextcloud's own ReminderService handles VEVENTs only, so
+    the app reminds of tasks itself, as Nextcloud notifications through AppAPI. A link keeps the
+    setting (`RemindBefore`: 0, 15, 60 or 1440 minutes), the user's zone, language and the app's
+    address in their browser, and its next reminder time (`RemindAt`). A due day counts from
+    09:00 in that zone. `RemindAt` is worked out again whenever the due date, the setting or
+    done changes, here or in Tasks; a reminder already sent for the same due date and setting
+    (`RemindedKey`) is not sent again, and one whose time had passed when it was asked for (more
+    than 5 minutes) is not sent at all. A background service sends what is due, at most a minute
+    late (sooner when woken by a change), in a scope acting for the user. It reads the task once
+    more first: done, moved or deleted in Tasks means no reminder. A reminder more than 12 hours
+    late (the app was down) is dropped. The notification links to `<app page>?view=due`.
+  - *The Due folder* (`GET /api/tasks/due/messages`, optional `accountId`): the open tasks'
+    messages, by due date (no due date last). Each is the cached message with the task's
+    Message-ID in its account (the copy in the task's own folder when there are several), else the
+    cached message at the task's place, else what the link kept of the message (subject, sender,
+    date). The browser shows it as a view like a tag folder ("due", "due@{accountId}"), reloads
+    it when the links change, and heads it Overdue / Today / Tomorrow / Later / No due date. The
+    count is the open tasks overdue or due today, from the links the browser already has.
 - **Nextcloud Assistant** (`Assistant/`): summaries, writing and rewriting run as TaskProcessing
   tasks through OCS, as the user, with our app id as the task's `appId`.
   - `GET /api/assistant` says what is offered. That needs the admin switch on, and the task types
