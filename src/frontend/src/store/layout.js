@@ -26,6 +26,8 @@ const DEFAULTS = {
 	composerSize: 'small',
 	/** What the composer's close button does: keep (as a draft), ask, or discard. */
 	composerClose: 'keep',
+	/** Whether the quoted message of a reply or forward can be edited where it is (quotedOriginal.js); off locks it. */
+	editQuotes: true,
 	/** Show senders' brand logos (BIMI) in place of their initials. */
 	senderLogos: true,
 	/** Warn about look-alike sender domains and the like (store/senders.js). */

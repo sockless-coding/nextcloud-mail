@@ -7,6 +7,19 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-11-29
+
+### Added
+- The quoted message of a reply or forward can be edited where it is, keeping its layout and
+  images (the toolbar's formatting does not reach into it, and pasting there pastes text). A new
+  setting under Writing turns this off to keep quotes exactly as received; they can still be
+  removed or turned into ordinary text.
+
+### Fixed
+- The quoted message in the composer was squeezed to 130 pixels wide by Nextcloud's form styles,
+  and so were its buttons.
+- Clicking a locked quote no longer selects it, so the next key typed cannot replace it.
+
 ## [0.57.0] - 2026-11-29
 
 ### Added

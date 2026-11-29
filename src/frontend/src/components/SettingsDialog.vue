@@ -34,6 +34,13 @@
 				</p>
 			</fieldset>
 
+			<NcCheckboxRadioSwitch v-model="layout.editQuotes"
+				class="settings__group"
+				type="switch"
+				:description="t('sockless_mail', 'Off: the quoted message is kept exactly as received. It can still be removed, or turned into ordinary text to edit.')">
+				{{ t('sockless_mail', 'Edit the quoted message in replies and forwards') }}
+			</NcCheckboxRadioSwitch>
+
 			<fieldset class="settings__group">
 				<legend>{{ t('sockless_mail', 'Write new messages in') }}</legend>
 				<NcCheckboxRadioSwitch v-for="option in FORMATS"

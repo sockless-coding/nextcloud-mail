@@ -890,6 +890,8 @@
         "If the browser blocks the window, allow pop-ups for this site. Meanwhile messages open large.": "Om webbläsaren blockerar fönstret, tillåt popup-fönster för den här webbplatsen. Under tiden öppnas meddelanden i stort format.",
         "When closing a message you are writing": "När du stänger ett meddelande du skriver",
         "A message with nothing written or attached always just closes.": "Ett meddelande utan text eller bilagor stängs alltid direkt.",
+        "Off: the quoted message is kept exactly as received. It can still be removed, or turned into ordinary text to edit.": "Av: det citerade meddelandet behålls precis som det kom. Det kan fortfarande tas bort, eller göras om till vanlig text som kan redigeras.",
+        "Edit the quoted message in replies and forwards": "Redigera det citerade meddelandet i svar och vidarebefordringar",
         "Write new messages in": "Skriv nya meddelanden i",
         "Notifications": "Aviseringar",
         "Show desktop notifications for new mail on this device": "Visa skrivbordsaviseringar för ny e-post på den här enheten",
