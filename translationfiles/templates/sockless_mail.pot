@@ -53,7 +53,7 @@ msgid "Connect an IMAP/SMTP account to read and send mail."
 msgstr ""
 
 #: src/frontend/src/App.vue:35
-#: src/frontend/src/components/AccountDialog.vue:188
+#: src/frontend/src/components/AccountDialog.vue:214
 #: src/frontend/src/components/AccountRail.vue:33
 #: src/frontend/src/components/AccountRail.vue:34
 msgid "Add account"
@@ -131,7 +131,7 @@ msgstr ""
 #: src/frontend/src/App.vue:390
 #: src/frontend/src/App.vue:401
 #: src/frontend/src/components/AccountAppearanceDialog.vue:164
-#: src/frontend/src/components/AccountDialog.vue:186
+#: src/frontend/src/components/AccountDialog.vue:212
 #: src/frontend/src/components/AddContactDialog.vue:133
 #: src/frontend/src/components/AssistantCard.vue:36
 #: src/frontend/src/components/AssistantComposeDialog.vue:213
@@ -242,7 +242,7 @@ msgid "Left out, the account's mail is not in the unified folders and their coun
 msgstr ""
 
 #: src/frontend/src/components/AccountAppearanceDialog.vue:166
-#: src/frontend/src/components/AccountDialog.vue:188
+#: src/frontend/src/components/AccountDialog.vue:214
 #: src/frontend/src/components/DueDialog.vue:40
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:271
 msgid "Save"
@@ -300,11 +300,13 @@ msgid "Password"
 msgstr ""
 
 #: src/frontend/src/components/AccountDialog.vue:66
+#: src/frontend/src/components/AccountDialog.vue:92
 #: src/frontend/src/components/OAuthSettingsDialog.vue:60
 msgid "Unchanged"
 msgstr ""
 
 #: src/frontend/src/components/AccountDialog.vue:68
+#: src/frontend/src/components/AccountDialog.vue:94
 msgid "Leave empty to keep the stored password."
 msgstr ""
 
@@ -316,12 +318,28 @@ msgstr ""
 msgid "Outgoing mail (SMTP)"
 msgstr ""
 
-#: src/frontend/src/components/AccountDialog.vue:85
+#: src/frontend/src/components/AccountDialog.vue:82
+msgid "Outgoing mail uses a different login"
+msgstr ""
+
+#: src/frontend/src/components/AccountDialog.vue:86
+msgid "SMTP username"
+msgstr ""
+
+#: src/frontend/src/components/AccountDialog.vue:91
+msgid "SMTP password"
+msgstr ""
+
+#: src/frontend/src/components/AccountDialog.vue:101
 msgid "Without encryption, the password and your mail travel over the network unprotected."
 msgstr ""
 
-#: src/frontend/src/components/AccountDialog.vue:185
+#: src/frontend/src/components/AccountDialog.vue:211
 msgid "Test connection"
+msgstr ""
+
+#: src/frontend/src/components/AccountDialog.vue:273
+msgid "Enter the SMTP login name."
 msgstr ""
 
 #: src/frontend/src/components/AccountRail.vue:2
@@ -4405,72 +4423,79 @@ msgstr ""
 msgid "The message could not be moved to this window. It is saved in Drafts."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:61
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:51
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:179
+msgid "Enter the SMTP password."
+msgstr ""
+
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:81
 msgid "Use a colour like #1a62d6."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:68
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:88
 msgid "Use at most three characters."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:73
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:93
 msgid "Choose one of the offered icons."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:123
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:145
 msgid "A request body is required."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:135
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:157
 msgid "Enter a name for the account."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:136
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:138
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:158
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:160
 #: src/SocklessMail.Api/Api/OAuthEndpoints.cs:95
 #: src/SocklessMail.Api/Api/OAuthEndpoints.cs:100
 msgid "Use at most 200 characters."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:140
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:162
 #: src/SocklessMail.Api/Api/ContactsEndpoints.cs:43
 #: src/SocklessMail.Api/Api/ContactsEndpoints.cs:70
 msgid "Enter a valid email address."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:142
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:164
 msgid "Enter the login name."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:143
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:165
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:176
 msgid "Use at most 320 characters."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:147
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:169
 msgid "Enter the password."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:150
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:172
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:182
 msgid "The password is too long."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:161
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:194
 msgid "Server settings are required."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:166
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:199
 msgid "Enter the server name."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:168
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:201
 msgid "Enter only the server name, without protocol or path."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:169
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:202
 msgid "Enter a port between 1 and 65535."
 msgstr ""
 
-#: src/SocklessMail.Api/Accounts/AccountContracts.cs:170
+#: src/SocklessMail.Api/Accounts/AccountContracts.cs:203
 msgid "Choose a security setting."
 msgstr ""
 
@@ -4478,6 +4503,8 @@ msgstr ""
 msgid "A user can have at most {max} accounts."
 msgstr ""
 
+#: src/SocklessMail.Api/Accounts/AccountService.cs:277
+#: src/SocklessMail.Api/Accounts/AccountService.cs:305
 #: src/SocklessMail.Api/Accounts/MailCredential.cs:40
 msgid "The stored credential cannot be decrypted; the password has to be entered again."
 msgstr ""
@@ -4498,7 +4525,7 @@ msgstr ""
 msgid "Not a folder id."
 msgstr ""
 
-#: src/SocklessMail.Api/Api/AccountEndpoints.cs:85
+#: src/SocklessMail.Api/Api/AccountEndpoints.cs:92
 msgid "The list must contain each of your accounts exactly once."
 msgstr ""
 
@@ -5047,47 +5074,47 @@ msgstr ""
 msgid "The encrypted message cannot be decrypted with your keys."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:307
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:306
 msgid "A Drafts folder could not be created."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:336
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:335
 msgid "Add at least one recipient."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:341
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:340
 msgid "At most {max} recipients per message."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:347
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:346
 msgid "The subject is too long."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:354
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:353
 msgid "The message is too long."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:363
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:362
 msgid "At most {max} attachments per message."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:369
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:368
 msgid "At most {max} images per message."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:376
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:375
 msgid "An attachment has expired or was removed. Attach it again."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:398
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:397
 msgid "An image in the message has expired or was removed. Insert it again."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:485
 msgid "Attachments and images may total at most {megabytes} MB."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:494
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:493
 msgid "Attachments and images of an encrypted message can only be sent or saved encrypted. Turn on Encrypt, or remove them."
 msgstr ""
 
@@ -5167,16 +5194,16 @@ msgstr ""
 msgid "The token is not valid."
 msgstr ""
 
-#: src/SocklessMail.Api/OAuth/MailLogins.cs:106
-#: src/SocklessMail.Api/OAuth/MailLogins.cs:159
+#: src/SocklessMail.Api/OAuth/MailLogins.cs:117
+#: src/SocklessMail.Api/OAuth/MailLogins.cs:170
 msgid "The sign-in with {provider} has expired or was revoked. Sign in again in the account settings."
 msgstr ""
 
-#: src/SocklessMail.Api/OAuth/MailLogins.cs:148
+#: src/SocklessMail.Api/OAuth/MailLogins.cs:159
 msgid "Signing in with this provider is not set up (any more). Ask your administrator to configure it."
 msgstr ""
 
-#: src/SocklessMail.Api/OAuth/MailLogins.cs:195
+#: src/SocklessMail.Api/OAuth/MailLogins.cs:206
 msgid "Sign in again to allow tags as Outlook categories."
 msgstr ""
 

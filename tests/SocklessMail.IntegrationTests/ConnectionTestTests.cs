@@ -88,6 +88,22 @@ public sealed class ConnectionTestTests(GreenMailFixture mail)
         Assert.Equal("address_not_allowed", result.Smtp.ErrorCode);
     }
 
+    [Fact]
+    public async Task Separate_smtp_login_is_used_for_smtp_only()
+    {
+        var right = await Tester.TestAsync(
+            PlainImap, GreenMailFixture.AliceAddress, new PasswordCredential(GreenMailFixture.AlicePassword),
+            PlainSmtp, GreenMailFixture.ReaderAddress, new PasswordCredential(GreenMailFixture.ReaderPassword), Ct);
+        Assert.True(right.Ok, right.Smtp.Message);
+
+        // The IMAP password does not open the SMTP login of another user.
+        var wrong = await Tester.TestAsync(
+            PlainImap, GreenMailFixture.AliceAddress, new PasswordCredential(GreenMailFixture.AlicePassword),
+            PlainSmtp, GreenMailFixture.ReaderAddress, new PasswordCredential(GreenMailFixture.AlicePassword), Ct);
+        Assert.True(wrong.Imap.Ok, wrong.Imap.Message);
+        Assert.Equal("auth_failed", wrong.Smtp.ErrorCode);
+    }
+
     private static int FreeLocalPort()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);

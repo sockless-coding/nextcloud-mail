@@ -70,6 +70,11 @@ public sealed class AccountService(
             UpdatedAt = now,
         };
         Apply(account, input);
+        if (method == MailAuthMethod.Password)
+        {
+            ApplySmtpLogin(account, input);
+        }
+
         db.Accounts.Add(account);
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Created account {AccountId}", account.Id);
@@ -84,11 +89,26 @@ public sealed class AccountService(
             return null;
         }
 
+        if (input.SeparateSmtpLogin && string.IsNullOrEmpty(input.SmtpPassword) && account.ProtectedSmtpCredential is null)
+        {
+            throw AccountInputException.SmtpPasswordMissing();
+        }
+
         Apply(account, input);
         if (!string.IsNullOrEmpty(input.Password))
         {
             account.AuthMethod = MailAuthMethod.Password;
             account.ProtectedCredential = credentials.Protect(account.Id, new PasswordCredential(input.Password));
+        }
+
+        // OAuth accounts send with their token; a separate SMTP login only exists next to a password.
+        if (account.AuthMethod == MailAuthMethod.Password)
+        {
+            ApplySmtpLogin(account, input);
+        }
+        else
+        {
+            ClearSmtpLogin(account);
         }
 
         account.UpdatedAt = clock.GetUtcNow();
@@ -109,6 +129,7 @@ public sealed class AccountService(
 
         account.AuthMethod = MailAuthMethod.OAuth2;
         account.ProtectedCredential = credentials.Protect(account.Id, grant);
+        ClearSmtpLogin(account);
         account.UpdatedAt = clock.GetUtcNow();
         await db.SaveChangesAsync(ct);
         await ForgetConnectionsAsync(account.Id);
@@ -212,6 +233,16 @@ public sealed class AccountService(
     /// <returns>null when <paramref name="accountId"/> is not one of the user's accounts.</returns>
     public async Task<ConnectionTestResult?> TestAsync(string userId, AccountInput input, Guid? accountId, CancellationToken ct)
     {
+        MailAccount? account = null;
+        if (string.IsNullOrEmpty(input.Password) || (input.SeparateSmtpLogin && string.IsNullOrEmpty(input.SmtpPassword)))
+        {
+            account = accountId is { } id ? await GetAsync(userId, id, ct) : null;
+            if (account is null)
+            {
+                return null;
+            }
+        }
+
         MailCredential credential;
         if (!string.IsNullOrEmpty(input.Password))
         {
@@ -219,13 +250,7 @@ public sealed class AccountService(
         }
         else
         {
-            var account = accountId is { } id ? await GetAsync(userId, id, ct) : null;
-            if (account is null)
-            {
-                return null;
-            }
-
-            var (stored, failure) = await StoredCredentialAsync(account, ct);
+            var (stored, failure) = await StoredCredentialAsync(account!, ct);
             if (stored is null)
             {
                 return failure;
@@ -234,7 +259,34 @@ public sealed class AccountService(
             credential = stored;
         }
 
-        return await tester.TestAsync(input.Imap.ToEndpoint(), input.Smtp.ToEndpoint(), input.Username.Trim(), credential, ct);
+        var username = input.Username.Trim();
+        if (!input.SeparateSmtpLogin)
+        {
+            return await tester.TestAsync(input.Imap.ToEndpoint(), input.Smtp.ToEndpoint(), username, credential, ct);
+        }
+
+        MailCredential smtpCredential;
+        if (!string.IsNullOrEmpty(input.SmtpPassword))
+        {
+            smtpCredential = new PasswordCredential(input.SmtpPassword);
+        }
+        else if (account!.ProtectedSmtpCredential is { } storedSmtp)
+        {
+            if (StoredSmtpCredential(account, storedSmtp) is not { } decrypted)
+            {
+                return Failed("credential_unavailable", L.T("The stored credential cannot be decrypted; the password has to be entered again."));
+            }
+
+            smtpCredential = decrypted;
+        }
+        else
+        {
+            throw AccountInputException.SmtpPasswordMissing();
+        }
+
+        return await tester.TestAsync(
+            input.Imap.ToEndpoint(), username, credential,
+            input.Smtp.ToEndpoint(), input.SmtpUsername!.Trim(), smtpCredential, ct);
     }
 
     public async Task<ConnectionTestResult> TestStoredAsync(MailAccount account, CancellationToken ct)
@@ -245,10 +297,34 @@ public sealed class AccountService(
             return failure!;
         }
 
+        var smtpCredential = credential;
+        if (account.ProtectedSmtpCredential is { } storedSmtp)
+        {
+            if (StoredSmtpCredential(account, storedSmtp) is not { } decrypted)
+            {
+                return Failed("credential_unavailable", L.T("The stored credential cannot be decrypted; the password has to be entered again."));
+            }
+
+            smtpCredential = decrypted;
+        }
+
         return await tester.TestAsync(
-            new MailEndpoint(account.ImapHost, account.ImapPort, account.ImapSecurity),
-            new MailEndpoint(account.SmtpHost, account.SmtpPort, account.SmtpSecurity),
-            account.Username, credential, ct);
+            new MailEndpoint(account.ImapHost, account.ImapPort, account.ImapSecurity), account.Username, credential,
+            new MailEndpoint(account.SmtpHost, account.SmtpPort, account.SmtpSecurity), account.SmtpLoginName, smtpCredential, ct);
+    }
+
+    /// <summary>The stored SMTP password, or null (logged) when it cannot be decrypted.</summary>
+    private MailCredential? StoredSmtpCredential(MailAccount account, string protectedCredential)
+    {
+        try
+        {
+            return credentials.UnprotectSmtp(account.Id, protectedCredential);
+        }
+        catch (CredentialUnavailableException e)
+        {
+            logger.LogWarning(e, "Stored SMTP credential of account {AccountId} cannot be decrypted", account.Id);
+            return null;
+        }
     }
 
     /// <summary>What the stored credential logs in with, or why there is nothing to log in with (no server was asked).</summary>
@@ -288,5 +364,27 @@ public sealed class AccountService(
         account.SmtpHost = input.Smtp.Host.Trim();
         account.SmtpPort = input.Smtp.Port;
         account.SmtpSecurity = input.Smtp.Security;
+    }
+
+    /// <summary>A separate SMTP login from the input (an empty SMTP password keeps the stored one), or none.</summary>
+    private void ApplySmtpLogin(MailAccount account, AccountInput input)
+    {
+        if (!input.SeparateSmtpLogin)
+        {
+            ClearSmtpLogin(account);
+            return;
+        }
+
+        account.SmtpUsername = input.SmtpUsername!.Trim();
+        if (!string.IsNullOrEmpty(input.SmtpPassword))
+        {
+            account.ProtectedSmtpCredential = credentials.ProtectSmtp(account.Id, new PasswordCredential(input.SmtpPassword));
+        }
+    }
+
+    private static void ClearSmtpLogin(MailAccount account)
+    {
+        account.SmtpUsername = null;
+        account.ProtectedSmtpCredential = null;
     }
 }

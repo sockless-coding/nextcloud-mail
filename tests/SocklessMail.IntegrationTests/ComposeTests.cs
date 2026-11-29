@@ -263,6 +263,35 @@ public sealed class ComposeTests(GreenMailFixture mail) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Separate_smtp_login_sends_with_its_own_password()
+    {
+        var client = _app.ClientAs("smtp-login-user");
+        var account = await AddAccountAsync(client, mail, "nosent@example.test", Password);
+        var settings = await Json(await client.GetAsync($"/api/accounts/{account}", Ct));
+        object Input(string smtpPassword) => new
+        {
+            displayName = "Relay",
+            emailAddress = "nosent@example.test",
+            username = "nosent@example.test",
+            imap = settings.GetProperty("imap"),
+            smtp = settings.GetProperty("smtp"),
+            smtpUsername = "rcpt2@example.test",
+            smtpPassword,
+        };
+
+        // A wrong SMTP password fails the send although the IMAP login is fine: SMTP does not fall back to it.
+        await Json(await client.PutAsJsonAsync($"/api/accounts/{account}", Input("wrong"), Ct));
+        var subject = Unique("SmtpLogin");
+        var refused = await client.PostAsJsonAsync($"/api/accounts/{account}/send", new { to = "rcpt1@example.test", subject, text = "x" }, Ct);
+        Assert.False(refused.IsSuccessStatusCode);
+        Assert.Contains("auth_failed", await refused.Content.ReadAsStringAsync(Ct));
+
+        await Json(await client.PutAsJsonAsync($"/api/accounts/{account}", Input(Password), Ct));
+        await Json(await client.PostAsJsonAsync($"/api/accounts/{account}/send", new { to = "rcpt1@example.test", subject, text = "x" }, Ct));
+        Assert.Single(await FindAsync("rcpt1@example.test", subject));
+    }
+
+    [Fact]
     public async Task Draft_of_a_missing_message_is_404()
     {
         var response = await _client.GetAsync($"{Base}/folders/{MailboxIds.FolderId("INBOX")}/messages/1-999999/draft?mode=reply", Ct);

@@ -61,6 +61,17 @@ public sealed class MailLogins(
     }
 
     /// <summary>
+    /// What SMTP logs in with (as <see cref="MailAccount.SmtpLoginName"/>): the separate SMTP
+    /// password when the account has one, otherwise the same as <see cref="ForConnectionAsync"/>.
+    /// </summary>
+    /// <exception cref="CredentialUnavailableException">The stored credential cannot be decrypted.</exception>
+    /// <exception cref="MailConnectionException">An OAuth grant could not be turned into an access token.</exception>
+    public Task<MailCredential> ForSmtpAsync(MailAccount account, CancellationToken ct) =>
+        account.ProtectedSmtpCredential is { } smtp
+            ? Task.FromResult(credentials.UnprotectSmtp(account.Id, smtp))
+            : ForConnectionAsync(account, ct);
+
+    /// <summary>
     /// A Microsoft Graph access token for an account signed in with a provider that has Graph
     /// scopes (<see cref="OAuthProvider.GraphScope"/>); null for any other account. Redeemed from
     /// the account's refresh token, cached like the mail token.

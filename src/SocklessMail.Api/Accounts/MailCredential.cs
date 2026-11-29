@@ -42,17 +42,30 @@ public sealed class CredentialUnavailableException(Exception inner)
 public sealed class CredentialProtector(IDataProtectionProvider provider)
 {
     // Bound to the account id: a ciphertext copied into another account's row does not decrypt.
-    private IDataProtector For(Guid accountId) =>
-        provider.CreateProtector("SocklessMail.Credentials.v1", accountId.ToString("N"));
+    // The SMTP login has its own purpose, so neither ciphertext stands in for the other.
+    private IDataProtector For(Guid accountId, string purpose = "SocklessMail.Credentials.v1") =>
+        provider.CreateProtector(purpose, accountId.ToString("N"));
+
+    private const string SmtpPurpose = "SocklessMail.SmtpCredentials.v1";
 
     public string Protect(Guid accountId, MailCredential credential) =>
         For(accountId).Protect(JsonSerializer.Serialize(credential));
 
-    public MailCredential Unprotect(Guid accountId, string protectedCredential)
+    public MailCredential Unprotect(Guid accountId, string protectedCredential) =>
+        Unprotect(For(accountId), protectedCredential);
+
+    /// <summary>The password of a separate SMTP login (<see cref="MailAccount.ProtectedSmtpCredential"/>).</summary>
+    public string ProtectSmtp(Guid accountId, PasswordCredential credential) =>
+        For(accountId, SmtpPurpose).Protect(JsonSerializer.Serialize<MailCredential>(credential));
+
+    public MailCredential UnprotectSmtp(Guid accountId, string protectedCredential) =>
+        Unprotect(For(accountId, SmtpPurpose), protectedCredential);
+
+    private static MailCredential Unprotect(IDataProtector protector, string protectedCredential)
     {
         try
         {
-            return JsonSerializer.Deserialize<MailCredential>(For(accountId).Unprotect(protectedCredential))
+            return JsonSerializer.Deserialize<MailCredential>(protector.Unprotect(protectedCredential))
                    ?? throw new CryptographicException("Empty credential.");
         }
         catch (Exception e) when (e is CryptographicException or JsonException or FormatException)

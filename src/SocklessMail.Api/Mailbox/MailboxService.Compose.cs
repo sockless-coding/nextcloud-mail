@@ -142,8 +142,7 @@ public sealed partial class MailboxService
     {
         var composed = await ComposeAsync(account, FieldsOf(input), draft: false, ct);
 
-        var credential = await logins.ForConnectionAsync(account, ct);
-        await DeliverAsync(account, credential, composed.Message, ct);
+        await DeliverAsync(account, composed.Message, ct);
         logger.LogInformation("Sent message from account {AccountId} to {RecipientCount} recipients", account.Id, composed.Recipients);
 
         DeleteUploads(account, composed);
@@ -172,7 +171,7 @@ public sealed partial class MailboxService
     public async Task<SendResult> SendStoredAsync(MailAccount account, MimeMessage message, SendSource? source, Action delivering, CancellationToken ct)
     {
         message.Date = clock.GetUtcNow();
-        await DeliverAsync(account, await logins.ForConnectionAsync(account, ct), message, ct, delivering);
+        await DeliverAsync(account, message, ct, delivering);
         logger.LogInformation("Sent a scheduled message from account {AccountId}", account.Id);
         return await AfterSendAsync(account, message, source, ct);
     }
@@ -225,7 +224,7 @@ public sealed partial class MailboxService
     {
         message.Date = clock.GetUtcNow();
         message.MessageId ??= MimeUtils.GenerateMessageId(account.EmailAddress.Split('@')[^1]);
-        await DeliverAsync(account, await logins.ForConnectionAsync(account, ct), message, ct);
+        await DeliverAsync(account, message, ct);
         logger.LogInformation("Sent a generated message from account {AccountId}", account.Id);
         return await AfterSendAsync(account, message, null, ct);
     }
@@ -530,10 +529,11 @@ public sealed partial class MailboxService
         }
     }
 
-    private async Task DeliverAsync(MailAccount account, MailCredential credential, MimeMessage message, CancellationToken ct, Action? delivering = null)
+    private async Task DeliverAsync(MailAccount account, MimeMessage message, CancellationToken ct, Action? delivering = null)
     {
         var endpoint = new MailEndpoint(account.SmtpHost, account.SmtpPort, account.SmtpSecurity);
-        using var smtp = await connector.ConnectSmtpAsync(endpoint, account.Username, credential, ct);
+        var credential = await logins.ForSmtpAsync(account, ct);
+        using var smtp = await connector.ConnectSmtpAsync(endpoint, account.SmtpLoginName, credential, ct);
         delivering?.Invoke();
         try
         {
