@@ -199,7 +199,9 @@ const unifiedGroups = computed(() => {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
+	/* The width is the user's (App.vue's splitter); half the window at most, the drawer within it. */
 	width: 248px;
+	max-width: 50vw;
 	flex: none;
 	padding: 8px;
 	overflow-y: auto;

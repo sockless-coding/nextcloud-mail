@@ -39,7 +39,21 @@
 
 			<template v-else>
 				<div v-if="viewport.narrowFolders && viewport.drawerOpen" class="sm-shell__scrim" @click="closeDrawer" />
-				<FolderPane v-show="folderPaneShown" :class="{ 'sm-shell__drawer': viewport.narrowFolders }" />
+				<FolderPane v-show="folderPaneShown"
+					:class="{ 'sm-shell__drawer': viewport.narrowFolders }"
+					:style="{ width: `${layout.folderWidth}px` }" />
+				<div v-if="folderPaneShown && !viewport.narrowFolders"
+					class="sm-shell__splitter"
+					role="separator"
+					tabindex="0"
+					aria-orientation="vertical"
+					:aria-valuenow="layout.folderWidth"
+					:aria-valuemin="MIN_FOLDER_WIDTH"
+					:aria-label="t('sockless_mail', 'Resize the folder pane')"
+					:title="t('sockless_mail', 'Drag to resize, double-click to reset')"
+					@pointerdown="startFolderResize"
+					@dblclick="layout.folderWidth = DEFAULT_FOLDER_WIDTH"
+					@keydown="resizeFoldersByKey" />
 				<main class="sm-shell__main">
 					<CommandBar />
 					<div ref="panes"
@@ -255,7 +269,8 @@ const panes = ref(null)
 
 const paneSizes = computed(() => {
 	if (readingPane.value === 'right') {
-		return { gridTemplateColumns: `${layout.listWidth}px 5px minmax(0, 1fr)` }
+		// The list gives way when the panes narrow (a wider folder pane, a smaller window).
+		return { gridTemplateColumns: `min(${layout.listWidth}px, max(${MIN_LIST_WIDTH}px, calc(100% - ${MIN_READER_WIDTH + 5}px))) 5px minmax(0, 1fr)` }
 	}
 	if (readingPane.value === 'bottom') {
 		return { gridTemplateRows: `${layout.listHeight}% 5px minmax(0, 1fr)` }
@@ -307,6 +322,47 @@ function resizeByKey(event) {
 	} else {
 		layout.listHeight = clampHeight(layout.listHeight + step * 3)
 	}
+}
+
+/**
+ * The folder pane's width, for deep or long folder names. At most half the window, so the list
+ * and the message keep room; the stylesheet applies the same limit when the window shrinks.
+ */
+const DEFAULT_FOLDER_WIDTH = 248
+const MIN_FOLDER_WIDTH = 180
+
+function clampFolderWidth(width) {
+	return Math.round(Math.max(MIN_FOLDER_WIDTH, Math.min(width, window.innerWidth / 2)))
+}
+
+/** Dragging the splitter between the folder pane and the list. */
+function startFolderResize(event) {
+	const handle = event.currentTarget
+	const pane = handle.previousElementSibling
+	const left = pane.getBoundingClientRect().left
+	handle.setPointerCapture(event.pointerId)
+	const move = (e) => {
+		layout.folderWidth = clampFolderWidth(e.clientX - left)
+	}
+	const stop = () => {
+		handle.removeEventListener('pointermove', move)
+		handle.removeEventListener('pointerup', stop)
+	}
+	handle.addEventListener('pointermove', move)
+	handle.addEventListener('pointerup', stop)
+	event.preventDefault()
+}
+
+function resizeFoldersByKey(event) {
+	const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+	if (event.key === 'Home') {
+		layout.folderWidth = DEFAULT_FOLDER_WIDTH
+	} else if (step) {
+		layout.folderWidth = clampFolderWidth(layout.folderWidth + step * 24)
+	} else {
+		return
+	}
+	event.preventDefault()
 }
 
 const deleteButtons = computed(() => [
@@ -524,6 +580,35 @@ onBeforeUnmount(() => {
 	inset-inline-start: 60px;
 	z-index: 20;
 	box-shadow: 0 0 24px rgb(0 0 0 / 25%);
+}
+
+/* Phones: the drawer may take most of the screen, whatever width was chosen on a desktop. */
+.sm-shell .sm-shell__drawer {
+	max-width: max(50vw, calc(100vw - 108px));
+}
+
+/* Over the folder pane's border, which it replaces as the visible line. */
+.sm-shell__splitter {
+	position: relative;
+	z-index: 5;
+	flex: none;
+	width: 1px;
+	margin-inline-start: -1px;
+	background: var(--color-border);
+	cursor: col-resize;
+	touch-action: none;
+	outline: none;
+}
+
+.sm-shell__splitter::after {
+	content: '';
+	position: absolute;
+	inset: 0 -4px;
+}
+
+.sm-shell__splitter:hover,
+.sm-shell__splitter:focus-visible {
+	background: var(--color-primary-element);
 }
 
 .sm-shell__scrim {

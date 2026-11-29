@@ -14,6 +14,8 @@ const DEFAULTS = {
 	/** comfortable | compact */
 	density: 'comfortable',
 	folderPane: true,
+	/** Folder pane width in px. */
+	folderWidth: 248,
 	/** Message list width in px (reading pane right). */
 	listWidth: 400,
 	/** Message list height in % of the panes (reading pane bottom). */

@@ -10,6 +10,8 @@ OC.L10N.register(
         "No mail accounts yet": "Inga e-postkonton än",
         "Connect an IMAP/SMTP account to read and send mail.": "Anslut ett IMAP/SMTP-konto för att läsa och skicka e-post.",
         "Add account": "Lägg till konto",
+        "Resize the folder pane": "Ändra storlek på mappfönstret",
+        "Drag to resize, double-click to reset": "Dra för att ändra storlek, dubbelklicka för att återställa",
         "Message list": "Meddelandelista",
         "Choose a folder": "Välj en mapp",
         "Resize the message list": "Ändra storlek på meddelandelistan",

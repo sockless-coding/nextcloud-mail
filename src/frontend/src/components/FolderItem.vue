@@ -12,6 +12,7 @@
 			</button>
 			<button class="folder-row__main"
 				:aria-current="active ? 'page' : undefined"
+				:title="displayName"
 				@click="select">
 				<NcIconSvgWrapper :path="icon" :size="20" />
 				<span class="folder-row__name">{{ displayName }}</span>
