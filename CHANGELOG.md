@@ -7,6 +7,18 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-11-29
+
+### Added
+- Accounts can be imported from Nextcloud Mail: "Import from Nextcloud Mail" in the Add account
+  dialog (and on the start page without accounts) lists your Mail accounts and imports the chosen
+  ones with the passwords stored there, once both logins connect; a different SMTP login comes
+  along as one. Accounts already added are marked, and Google or Microsoft accounts are added by
+  signing in again. Nextcloud Mail is not changed.
+- Companion app: the import needs it. Mail keeps its passwords encrypted with Nextcloud's
+  secret, so the companion reads them inside Nextcloud and hands them to the External App only,
+  never to a browser.
+
 ## [0.59.0] - 2026-11-29
 
 ### Added

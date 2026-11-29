@@ -62,92 +62,99 @@ msgstr "Inga e-postkonton än"
 msgid "Connect an IMAP/SMTP account to read and send mail."
 msgstr "Anslut ett IMAP/SMTP-konto för att läsa och skicka e-post."
 
-#: src/frontend/src/App.vue:35
-#: src/frontend/src/components/AccountDialog.vue:214
+#: src/frontend/src/App.vue:36
+#: src/frontend/src/components/AccountDialog.vue:232
 #: src/frontend/src/components/AccountRail.vue:33
 #: src/frontend/src/components/AccountRail.vue:34
 msgid "Add account"
 msgstr "Lägg till konto"
 
-#: src/frontend/src/App.vue:52
+#: src/frontend/src/App.vue:39
+#: src/frontend/src/components/AccountDialog.vue:17
+#: src/frontend/src/components/MailImportDialog.vue:3
+msgid "Import from Nextcloud Mail"
+msgstr "Importera från Nextcloud Mail"
+
+#: src/frontend/src/App.vue:57
 msgid "Resize the folder pane"
 msgstr "Ändra storlek på mappfönstret"
 
-#: src/frontend/src/App.vue:53
+#: src/frontend/src/App.vue:58
 msgid "Drag to resize, double-click to reset"
 msgstr "Dra för att ändra storlek, dubbelklicka för att återställa"
 
-#: src/frontend/src/App.vue:63
+#: src/frontend/src/App.vue:68
 msgid "Message list"
 msgstr "Meddelandelista"
 
-#: src/frontend/src/App.vue:66
+#: src/frontend/src/App.vue:71
 #: src/frontend/src/components/RulesDialog.vue:214
 msgid "Choose a folder"
 msgstr "Välj en mapp"
 
-#: src/frontend/src/App.vue:73
+#: src/frontend/src/App.vue:78
 msgid "Resize the message list"
 msgstr "Ändra storlek på meddelandelistan"
 
-#: src/frontend/src/App.vue:76
+#: src/frontend/src/App.vue:81
 #: src/frontend/src/components/CommandBar.vue:92
 msgid "Reading pane"
 msgstr "Läsfönster"
 
-#: src/frontend/src/App.vue:79
-#: src/frontend/src/App.vue:94
+#: src/frontend/src/App.vue:84
+#: src/frontend/src/App.vue:99
 msgid "No message selected"
 msgstr "Inget meddelande markerat"
 
-#: src/frontend/src/App.vue:87
+#: src/frontend/src/App.vue:92
 msgid "{count} message selected"
 msgid_plural "{count} messages selected"
 msgstr[0] "{count} meddelande markerat"
 msgstr[1] "{count} meddelanden markerade"
 
-#: src/frontend/src/App.vue:88
+#: src/frontend/src/App.vue:93
 msgid "Use the commands at the top for all of them."
 msgstr "Använd kommandona högst upp för alla."
 
-#: src/frontend/src/App.vue:90
+#: src/frontend/src/App.vue:95
 msgid "Clear selection"
 msgstr "Rensa markeringen"
 
-#: src/frontend/src/App.vue:162
+#: src/frontend/src/App.vue:172
 msgid "Delete permanently?"
 msgstr "Ta bort permanent?"
 
-#: src/frontend/src/App.vue:163
+#: src/frontend/src/App.vue:173
 msgid "This account has no Trash folder. The messages will be deleted permanently and cannot be restored."
 msgstr "Det här kontot har ingen papperskorg. Meddelandena tas bort permanent och kan inte återställas."
 
-#: src/frontend/src/App.vue:169
-#: src/frontend/src/App.vue:392
+#: src/frontend/src/App.vue:179
+#: src/frontend/src/App.vue:403
 #: src/frontend/src/components/FolderItem.vue:38
 msgid "Delete folder"
 msgstr "Ta bort mapp"
 
-#: src/frontend/src/App.vue:176
+#: src/frontend/src/App.vue:186
 #: src/frontend/src/components/FolderPane.vue:103
 msgid "Delete account"
 msgstr "Ta bort konto"
 
-#: src/frontend/src/App.vue:177
+#: src/frontend/src/App.vue:187
 msgid "Remove {name} from Sockless Mail? Mail on the server is not affected."
 msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte."
 
-#: src/frontend/src/App.vue:369
-#: src/frontend/src/App.vue:390
+#: src/frontend/src/App.vue:380
 #: src/frontend/src/App.vue:401
+#: src/frontend/src/App.vue:412
 #: src/frontend/src/components/AccountAppearanceDialog.vue:164
-#: src/frontend/src/components/AccountDialog.vue:212
+#: src/frontend/src/components/AccountDialog.vue:230
 #: src/frontend/src/components/AddContactDialog.vue:133
 #: src/frontend/src/components/AssistantCard.vue:36
 #: src/frontend/src/components/AssistantComposeDialog.vue:213
 #: src/frontend/src/components/DeceptiveLinkDialog.vue:33
 #: src/frontend/src/components/DueDialog.vue:38
 #: src/frontend/src/components/FolderNameDialog.vue:32
+#: src/frontend/src/components/MailImportDialog.vue:136
 #: src/frontend/src/components/MoveDialog.vue:50
 #: src/frontend/src/components/SendLaterDialog.vue:65
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:270
@@ -156,7 +163,7 @@ msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte.
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: src/frontend/src/App.vue:371
+#: src/frontend/src/App.vue:382
 #: src/frontend/src/components/CommandBar.vue:29
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
@@ -170,34 +177,35 @@ msgstr "Avbryt"
 msgid "Delete"
 msgstr "Ta bort"
 
-#: src/frontend/src/App.vue:380
+#: src/frontend/src/App.vue:391
 msgid "{name} has subfolders. Delete or move them first."
 msgstr "{name} har undermappar. Ta bort eller flytta dem först."
 
-#: src/frontend/src/App.vue:383
+#: src/frontend/src/App.vue:394
 msgid "Delete {name} and the message in it? This cannot be undone."
 msgid_plural "Delete {name} and the {count} messages in it? This cannot be undone."
 msgstr[0] "Ta bort {name} och meddelandet i den? Det går inte att ångra."
 msgstr[1] "Ta bort {name} och de {count} meddelandena i den? Det går inte att ångra."
 
-#: src/frontend/src/App.vue:384
+#: src/frontend/src/App.vue:395
 msgid "Delete {name}? This cannot be undone."
 msgstr "Ta bort {name}? Det går inte att ångra."
 
-#: src/frontend/src/App.vue:388
+#: src/frontend/src/App.vue:399
 #: src/frontend/src/components/AssistantComposeDialog.vue:225
 #: src/frontend/src/components/Composer.vue:47
 #: src/frontend/src/components/Composer.vue:560
 #: src/frontend/src/components/Composer.vue:562
+#: src/frontend/src/components/MailImportDialog.vue:136
 #: src/frontend/src/components/OAuthSettingsDialog.vue:6
 msgid "Close"
 msgstr "Stäng"
 
-#: src/frontend/src/App.vue:403
+#: src/frontend/src/App.vue:414
 msgid "Delete permanently"
 msgstr "Ta bort permanent"
 
-#: src/frontend/src/App.vue:494
+#: src/frontend/src/App.vue:505
 msgid "Add a mail account first, then send the files from the Files app again."
 msgstr "Lägg till ett e-postkonto först och skicka sedan filerna från appen Filer igen."
 
@@ -252,7 +260,7 @@ msgid "Left out, the account's mail is not in the unified folders and their coun
 msgstr "Om kontot utesluts finns dess e-post inte i de samlade mapparna eller deras antal."
 
 #: src/frontend/src/components/AccountAppearanceDialog.vue:166
-#: src/frontend/src/components/AccountDialog.vue:214
+#: src/frontend/src/components/AccountDialog.vue:232
 #: src/frontend/src/components/DueDialog.vue:40
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:271
 msgid "Save"
@@ -268,87 +276,88 @@ msgstr "Redigera konto"
 msgid "Add mail account"
 msgstr "Lägg till e-postkonto"
 
-#: src/frontend/src/components/AccountDialog.vue:20
+#: src/frontend/src/components/AccountDialog.vue:29
+#: src/frontend/src/components/MailImportDialog.vue:51
 msgid "Sign in with {provider}"
 msgstr "Logga in med {provider}"
 
-#: src/frontend/src/components/AccountDialog.vue:23
+#: src/frontend/src/components/AccountDialog.vue:32
 msgid "Or enter the server settings of any other provider:"
 msgstr "Eller ange serverinställningarna för en annan leverantör:"
 
-#: src/frontend/src/components/AccountDialog.vue:28
+#: src/frontend/src/components/AccountDialog.vue:37
 msgid "This account signs in through its provider as {address}; no password is stored."
 msgstr "Det här kontot loggar in via sin leverantör som {address}; inget lösenord sparas."
 
-#: src/frontend/src/components/AccountDialog.vue:34
+#: src/frontend/src/components/AccountDialog.vue:43
 msgid "Sign in again"
 msgstr "Logga in igen"
 
-#: src/frontend/src/components/AccountDialog.vue:40
+#: src/frontend/src/components/AccountDialog.vue:49
 msgid "Email address"
 msgstr "E-postadress"
 
-#: src/frontend/src/components/AccountDialog.vue:47
+#: src/frontend/src/components/AccountDialog.vue:56
 msgid "Account name"
 msgstr "Kontonamn"
 
-#: src/frontend/src/components/AccountDialog.vue:52
+#: src/frontend/src/components/AccountDialog.vue:61
 #: src/frontend/src/components/EncryptionSettings.vue:87
 msgid "Your name"
 msgstr "Ditt namn"
 
-#: src/frontend/src/components/AccountDialog.vue:54
+#: src/frontend/src/components/AccountDialog.vue:63
 msgid "Shown to recipients next to your address."
 msgstr "Visas för mottagarna bredvid din adress."
 
-#: src/frontend/src/components/AccountDialog.vue:59
+#: src/frontend/src/components/AccountDialog.vue:68
 msgid "Username"
 msgstr "Användarnamn"
 
-#: src/frontend/src/components/AccountDialog.vue:65
+#: src/frontend/src/components/AccountDialog.vue:74
 msgid "Password"
 msgstr "Lösenord"
 
-#: src/frontend/src/components/AccountDialog.vue:66
-#: src/frontend/src/components/AccountDialog.vue:92
+#: src/frontend/src/components/AccountDialog.vue:75
+#: src/frontend/src/components/AccountDialog.vue:101
 #: src/frontend/src/components/OAuthSettingsDialog.vue:60
 msgid "Unchanged"
 msgstr "Oförändrat"
 
-#: src/frontend/src/components/AccountDialog.vue:68
-#: src/frontend/src/components/AccountDialog.vue:94
+#: src/frontend/src/components/AccountDialog.vue:77
+#: src/frontend/src/components/AccountDialog.vue:103
 msgid "Leave empty to keep the stored password."
 msgstr "Lämna tomt för att behålla det sparade lösenordet."
 
-#: src/frontend/src/components/AccountDialog.vue:71
+#: src/frontend/src/components/AccountDialog.vue:80
 msgid "Incoming mail (IMAP)"
 msgstr "Inkommande e-post (IMAP)"
 
-#: src/frontend/src/components/AccountDialog.vue:76
+#: src/frontend/src/components/AccountDialog.vue:85
 msgid "Outgoing mail (SMTP)"
 msgstr "Utgående e-post (SMTP)"
 
-#: src/frontend/src/components/AccountDialog.vue:82
+#: src/frontend/src/components/AccountDialog.vue:91
 msgid "Outgoing mail uses a different login"
 msgstr "Utgående post använder en annan inloggning"
 
-#: src/frontend/src/components/AccountDialog.vue:86
+#: src/frontend/src/components/AccountDialog.vue:95
 msgid "SMTP username"
 msgstr "SMTP-användarnamn"
 
-#: src/frontend/src/components/AccountDialog.vue:91
+#: src/frontend/src/components/AccountDialog.vue:100
 msgid "SMTP password"
 msgstr "SMTP-lösenord"
 
-#: src/frontend/src/components/AccountDialog.vue:101
+#: src/frontend/src/components/AccountDialog.vue:110
 msgid "Without encryption, the password and your mail travel over the network unprotected."
 msgstr "Utan kryptering skickas lösenordet och din e-post oskyddade över nätverket."
 
-#: src/frontend/src/components/AccountDialog.vue:211
+#: src/frontend/src/components/AccountDialog.vue:229
 msgid "Test connection"
 msgstr "Testa anslutningen"
 
-#: src/frontend/src/components/AccountDialog.vue:273
+#: src/frontend/src/components/AccountDialog.vue:291
 msgid "Enter the SMTP login name."
 msgstr "Ange SMTP-inloggningsnamnet."
 
@@ -1673,7 +1682,7 @@ msgstr "Ny undermapp"
 
 #: src/frontend/src/components/FolderItem.vue:32
 #: src/frontend/src/components/TagsDialog.vue:72
-#: src/frontend/src/store/actions.js:202
+#: src/frontend/src/store/actions.js:204
 msgid "Rename"
 msgstr "Byt namn"
 
@@ -1714,7 +1723,7 @@ msgid "Rules"
 msgstr "Regler"
 
 #: src/frontend/src/components/FolderPane.vue:79
-#: src/frontend/src/store/actions.js:188
+#: src/frontend/src/store/actions.js:190
 msgid "New folder"
 msgstr "Ny mapp"
 
@@ -2113,6 +2122,80 @@ msgstr "Lösenfras för {address}"
 #: src/frontend/src/components/KeyUnlockForm.vue:39
 msgid "Passphrase"
 msgstr "Lösenfras"
+
+#: src/frontend/src/components/MailImportDialog.vue:14
+msgid "Importing from Nextcloud Mail needs the Sockless Mail companion app (socklessmail). Nextcloud Mail keeps its passwords encrypted with Nextcloud's secret, and only an app inside Nextcloud can read them."
+msgstr "Import från Nextcloud Mail kräver följeappen till Sockless Mail (socklessmail). Nextcloud Mail lagrar sina lösenord krypterade med Nextclouds hemlighet, och bara en app inuti Nextcloud kan läsa dem."
+
+#: src/frontend/src/components/MailImportDialog.vue:15
+msgid "The companion also gives Sockless Mail a short web address and lets the browser install it as an app with an unread count."
+msgstr "Följeappen ger också Sockless Mail en kort webbadress och låter webbläsaren installera den som en app med antal olästa."
+
+#: src/frontend/src/components/MailImportDialog.vue:17
+msgid "Install it from the Apps page"
+msgstr "Installera den från sidan Appar"
+
+#: src/frontend/src/components/MailImportDialog.vue:20
+msgid "Ask your administrator to install it."
+msgstr "Be din administratör att installera den."
+
+#: src/frontend/src/components/MailImportDialog.vue:24
+msgid "Nextcloud Mail is not installed"
+msgstr "Nextcloud Mail är inte installerad"
+
+#: src/frontend/src/components/MailImportDialog.vue:25
+msgid "There are no accounts to import."
+msgstr "Det finns inga konton att importera."
+
+#: src/frontend/src/components/MailImportDialog.vue:27
+msgid "No accounts in Nextcloud Mail"
+msgstr "Inga konton i Nextcloud Mail"
+
+#: src/frontend/src/components/MailImportDialog.vue:28
+msgid "You have not added any accounts there."
+msgstr "Du har inte lagt till några konton där."
+
+#: src/frontend/src/components/MailImportDialog.vue:31
+msgid "Accounts are imported with the passwords stored in Nextcloud Mail, once both logins connect. Nextcloud Mail is not changed."
+msgstr "Konton importeras med lösenorden som är sparade i Nextcloud Mail, när båda inloggningarna fungerar. Nextcloud Mail ändras inte."
+
+#: src/frontend/src/components/MailImportDialog.vue:57
+msgid "Outgoing mail logs in as {username}"
+msgstr "Utgående post loggar in som {username}"
+
+#: src/frontend/src/components/MailImportDialog.vue:62
+msgid "Its sign-in belongs to Nextcloud Mail: sign in again to add it here."
+msgstr "Inloggningen hör till Nextcloud Mail: logga in igen för att lägga till kontot här."
+
+#: src/frontend/src/components/MailImportDialog.vue:64
+msgid "Signing in with this provider is not set up here yet; you can set it up under Administration."
+msgstr "Inloggning med den här leverantören är inte inställd här än; du kan ställa in den under Administration."
+
+#: src/frontend/src/components/MailImportDialog.vue:65
+msgid "Signing in with this provider is not set up here; ask your administrator."
+msgstr "Inloggning med den här leverantören är inte inställd här; fråga din administratör."
+
+#: src/frontend/src/components/MailImportDialog.vue:68
+msgid "Set up by your administrator. If it logs in with your Nextcloud password, change the password here too when you change that one."
+msgstr "Inställt av din administratör. Om kontot loggar in med ditt Nextcloud-lösenord, ändra lösenordet här också när du byter det."
+
+#: src/frontend/src/components/MailImportDialog.vue:141
+msgid "Import {count} account"
+msgid_plural "Import {count} accounts"
+msgstr[0] "Importera {count} konto"
+msgstr[1] "Importera {count} konton"
+
+#: src/frontend/src/components/MailImportDialog.vue:177
+msgid "Imported"
+msgstr "Importerat"
+
+#: src/frontend/src/components/MailImportDialog.vue:181
+msgid "Already added"
+msgstr "Redan tillagt"
+
+#: src/frontend/src/components/MailImportDialog.vue:185
+msgid "Cannot be imported"
+msgstr "Kan inte importeras"
 
 #: src/frontend/src/components/MessageBody.vue:6
 msgid "Message content"
@@ -3933,68 +4016,68 @@ msgstr "Vidarebefordrat meddelande"
 msgid "Quoted message"
 msgstr "Citerat meddelande"
 
-#: src/frontend/src/store/actions.js:55
+#: src/frontend/src/store/actions.js:57
 msgid "{action} failed: {error}"
 msgstr "{action} misslyckades: {error}"
 
-#: src/frontend/src/store/actions.js:62
-#: src/frontend/src/store/actions.js:108
+#: src/frontend/src/store/actions.js:64
+#: src/frontend/src/store/actions.js:110
 msgid "Marking as unread"
 msgstr "Markering som oläst"
 
-#: src/frontend/src/store/actions.js:62
-#: src/frontend/src/store/actions.js:108
+#: src/frontend/src/store/actions.js:64
+#: src/frontend/src/store/actions.js:110
 msgid "Marking as read"
 msgstr "Markering som läst"
 
-#: src/frontend/src/store/actions.js:70
-#: src/frontend/src/store/actions.js:84
-#: src/frontend/src/store/actions.js:116
+#: src/frontend/src/store/actions.js:72
+#: src/frontend/src/store/actions.js:86
+#: src/frontend/src/store/actions.js:118
 msgid "Flagging"
 msgstr "Flaggning"
 
-#: src/frontend/src/store/actions.js:84
+#: src/frontend/src/store/actions.js:86
 msgid "Removing the flag"
 msgstr "Borttagning av flagga"
 
-#: src/frontend/src/store/actions.js:125
+#: src/frontend/src/store/actions.js:127
 msgid "Tagging"
 msgstr "Taggning"
 
-#: src/frontend/src/store/actions.js:125
+#: src/frontend/src/store/actions.js:127
 msgid "Removing the tag"
 msgstr "Borttagning av tagg"
 
-#: src/frontend/src/store/actions.js:161
+#: src/frontend/src/store/actions.js:163
 msgid "Moving"
 msgstr "Flytt"
 
-#: src/frontend/src/store/actions.js:172
-#: src/frontend/src/store/actions.js:181
+#: src/frontend/src/store/actions.js:174
+#: src/frontend/src/store/actions.js:183
 msgid "Deleting"
 msgstr "Borttagning"
 
-#: src/frontend/src/store/actions.js:188
+#: src/frontend/src/store/actions.js:190
 msgid "New subfolder of {name}"
 msgstr "Ny undermapp till {name}"
 
-#: src/frontend/src/store/actions.js:190
+#: src/frontend/src/store/actions.js:192
 msgid "Create"
 msgstr "Skapa"
 
-#: src/frontend/src/store/actions.js:193
+#: src/frontend/src/store/actions.js:195
 msgid "Folder {name} created"
 msgstr "Mappen {name} skapades"
 
-#: src/frontend/src/store/actions.js:200
+#: src/frontend/src/store/actions.js:202
 msgid "Rename {name}"
 msgstr "Byt namn på {name}"
 
-#: src/frontend/src/store/actions.js:229
+#: src/frontend/src/store/actions.js:231
 msgid "Folder {name} deleted"
 msgstr "Mappen {name} togs bort"
 
-#: src/frontend/src/store/actions.js:231
+#: src/frontend/src/store/actions.js:233
 msgid "Deleting the folder"
 msgstr "Borttagning av mappen"
 
@@ -4519,6 +4602,46 @@ msgstr "En användare kan ha högst {max} konton."
 msgid "The stored credential cannot be decrypted; the password has to be entered again."
 msgstr "De sparade inloggningsuppgifterna kan inte dekrypteras; lösenordet måste anges igen."
 
+#: src/SocklessMail.Api/Accounts/MailImport.cs:159
+msgid "This account is no longer in Nextcloud Mail."
+msgstr "Kontot finns inte längre i Nextcloud Mail."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:167
+msgid "This account cannot be imported."
+msgstr "Kontot kan inte importeras."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:175
+msgid "Nextcloud Mail has no usable password for this account. Add it here with its password."
+msgstr "Nextcloud Mail har inget användbart lösenord för kontot. Lägg till det här med dess lösenord."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:256
+msgid "This account uses JMAP; Sockless Mail only works with IMAP."
+msgstr "Kontot använder JMAP; Sockless Mail fungerar bara med IMAP."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:263
+msgid "This account signs in through a provider Sockless Mail does not support."
+msgstr "Kontot loggar in via en leverantör som Sockless Mail inte stöder."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:264
+msgid "Signs in with {provider}."
+msgstr "Loggar in med {provider}."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:269
+msgid "This account has no outgoing mail server."
+msgstr "Kontot har ingen server för utgående post."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:274
+msgid "A server's security setting is not one Sockless Mail knows."
+msgstr "En servers säkerhetsinställning är inte en som Sockless Mail känner till."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:279
+msgid "This account sends mail without logging in, which Sockless Mail does not support."
+msgstr "Kontot skickar post utan att logga in, vilket Sockless Mail inte stöder."
+
+#: src/SocklessMail.Api/Accounts/MailImport.cs:284
+msgid "Nextcloud Mail has no stored password for this account. Add it here with its password."
+msgstr "Nextcloud Mail har inget sparat lösenord för kontot. Lägg till det här med dess lösenord."
+
 #: src/SocklessMail.Api/Accounts/ViewStates.cs:102
 msgid "Choose server or browser."
 msgstr "Välj server eller webbläsare."
@@ -4575,6 +4698,14 @@ msgstr "Bilagan är för stor för att vara en nyckel."
 #: src/SocklessMail.Api/Api/CryptoEndpoints.cs:172
 msgid "This is a private key. Import it under Settings → Encryption, with its passphrase."
 msgstr "Det här är en privat nyckel. Importera den under Inställningar → Kryptering, med dess lösenfras."
+
+#: src/SocklessMail.Api/Api/ImportEndpoints.cs:26
+msgid "Choose between 1 and {max} accounts."
+msgstr "Välj mellan 1 och {max} konton."
+
+#: src/SocklessMail.Api/Api/ImportEndpoints.cs:48
+msgid "Nextcloud did not answer as expected. Try again later."
+msgstr "Nextcloud svarade inte som väntat. Försök igen senare."
 
 #: src/SocklessMail.Api/Api/MailboxEndpoints.cs:211
 msgid "Ask for at most {max} conversations."

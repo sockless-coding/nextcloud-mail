@@ -20,6 +20,9 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
 **Accounts**
 - Any number of IMAP/SMTP accounts per Nextcloud user, with credentials encrypted at rest.
 - Google and Microsoft accounts can be added by signing in (OAuth2), once an admin has set it up.
+- Outgoing mail can log in with a username and password of its own.
+- Accounts can be imported from Nextcloud Mail, with their stored passwords, when the
+  [companion app](#web-address) is installed.
 
 **Reading**
 - A layout like desktop mail programs: an account rail with a colour and unread count per
@@ -140,7 +143,8 @@ Without it, the app falls back to a key derived from its app secret and logs a w
    the other [environment variables](#environment-variables) there too, if you need them.
 3. Click **Deploy and enable**.
 4. Optional: also enable the companion app (see [Web address](#web-address)). It is listed as
-   *Sockless Mail* too; its summary says it serves the page at `/apps/socklessmail/`.
+   *Sockless Mail* too; its summary says it serves the page at `/apps/socklessmail/`. It is also
+   needed to import accounts from Nextcloud Mail.
 
 With `occ` instead (AIO: see the `occ` function under [Nextcloud AIO](#nextcloud-aio)):
 
@@ -203,6 +207,14 @@ AppAPI shows the app at `/apps/app_api/embedded/sockless_mail/sockless_mail`. Th
 there. From that address, the browser can install the page as an app that shows the unread count
 on its icon. AppAPI's address keeps working. The companion only serves the page, so AppAPI and
 the External App are still required.
+
+The companion also lets users **import their accounts from Nextcloud Mail** (Add account →
+Import from Nextcloud Mail). Mail keeps its passwords encrypted with Nextcloud's secret, which
+only an app inside Nextcloud can use; the companion hands them to the External App alone, never
+to a browser (see [docs/security.md](docs/security.md#importing-from-nextcloud-mail)). Accounts
+are imported once both logins connect, with a separate SMTP login where Mail has one. Accounts
+that sign in with Google or Microsoft are added by signing in again; JMAP accounts, accounts that
+send without logging in, and Mail's signatures and aliases are not imported. Mail is not changed.
 
 ### Updating
 
@@ -594,6 +606,7 @@ node accounts.mjs    # one script per area; see the list below
 | `tags.mjs`, `rules.mjs` | tags and rules |
 | `sendlater.mjs`, `scheduled.mjs`, `presets.mjs` | send later, the Scheduled view, presets |
 | `companion.mjs` | `/apps/socklessmail/`, menu entry, deep links |
+| `mail-import.mjs` | importing from Nextcloud Mail (needs Mail installed with accounts; see the file's header) |
 | `l10n.mjs` | the interface and a server message in Swedish (switches the user's language and back) |
 | `screenshots.mjs` | the App Store screenshots in `docs/screenshots/`, from `dev/dev.sh seed-demo` mail as a separate user (see the file's header) |
 
