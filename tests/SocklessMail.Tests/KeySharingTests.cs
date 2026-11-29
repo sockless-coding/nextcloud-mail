@@ -46,8 +46,8 @@ public sealed class KeySharingTests : IDisposable
 
     private static string Autocrypt(string address, byte[] key) => $"addr={address}; keydata={Convert.ToBase64String(key)}";
 
-    private Task<CryptoKey?> TakeAsync(string header, string from = "bob@example.org", bool dmarcFailed = false) =>
-        WithUser(s => s.GetRequiredService<KeySharing>().TakeAutocryptAsync(User, header, InternetAddressList.Parse(from), dmarcFailed, Ct));
+    private Task<CryptoKey?> TakeAsync(string header, string from = "bob@example.org", bool authenticated = true) =>
+        WithUser(s => s.GetRequiredService<KeySharing>().TakeAutocryptAsync(User, header, InternetAddressList.Parse(from), authenticated, Ct));
 
     [Fact]
     public async Task Outgoing_mail_carries_the_senders_key_in_an_Autocrypt_header()
@@ -99,7 +99,7 @@ public sealed class KeySharingTests : IDisposable
     public async Task Incoming_Autocrypt_key_is_kept_once_and_never_replaces_one()
     {
         var bob = OpenPgpKeys.PublicRingOf(BobPgp).GetEncoded();
-        Assert.Null(await TakeAsync(Autocrypt("bob@example.org", bob), dmarcFailed: true));
+        Assert.Null(await TakeAsync(Autocrypt("bob@example.org", bob), authenticated: false));
         Assert.Null(await TakeAsync(Autocrypt("bob@example.org", bob), from: "mallory@example.net"));
         // A key that does not name the address is not taken either.
         Assert.Null(await TakeAsync(Autocrypt("bob@example.org", OpenPgpKeys.PublicRingOf(AlicePgp).GetEncoded())));

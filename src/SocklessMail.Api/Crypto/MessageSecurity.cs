@@ -189,10 +189,14 @@ public sealed partial class MessageSecurity(CryptoKeyStore store)
         || text.Contains("-----BEGIN PGP SIGNED MESSAGE-----", StringComparison.Ordinal);
 
     /// <summary>
-    /// Decrypts the first inline PGP block of a plain text, or checks the first clear-signed one;
-    /// the text comes back with that block replaced by what it says. Null security: nothing to do.
+    /// Decrypts the first inline PGP block of a plain text, or checks the first clear-signed one.
+    /// The text comes back in segments: what the block says, and the text around it, which anyone
+    /// could have written there (<see cref="InlineSegment.Outside"/>), so that it can be shown apart
+    /// and the verdict is not read as covering it. Anyone can encrypt to the user, so in a decrypted
+    /// block that is not signed as a whole, text around a clear-signed block inside it is outside
+    /// that signature too. Null security: nothing to do.
     /// </summary>
-    public async Task<(string Text, MessageSecurityDto? Security)> OpenInlineAsync(string userId, string text, IEnumerable<string> fromAddresses, CancellationToken ct)
+    public async Task<InlineOpened> OpenInlineAsync(string userId, string text, IEnumerable<string> fromAddresses, CancellationToken ct)
     {
         var from = fromAddresses.Select(a => a.ToLowerInvariant()).ToHashSet();
         if (EncryptedBlock().Match(text) is { Success: true } encrypted)
@@ -202,7 +206,7 @@ public sealed partial class MessageSecurity(CryptoKeyStore store)
             var keys = PgpStatus(RecipientKeyIds(Encoding.ASCII.GetBytes(encrypted.Value)), pgp, material);
             if (keys.Status != "decrypted")
             {
-                return (text, new MessageSecurityDto(keys, []));
+                return InlineOpened.Whole(text, new MessageSecurityDto(keys, []));
             }
 
             try
@@ -212,18 +216,23 @@ public sealed partial class MessageSecurity(CryptoKeyStore store)
                 var plain = Encoding.UTF8.GetString(output.ToArray());
                 // A signed and encrypted inline block may itself be clear-signed text.
                 var signatures = ((IEnumerable<IDigitalSignature>?)signed ?? []).Select(s => Describe(s, pgp, material, from)).ToList();
+                List<InlineSegment> inside = [new(plain, null)];
                 if (ClearSignedBlock().Match(plain) is { Success: true } inner)
                 {
                     var (innerText, innerSignatures) = VerifyClearSigned(inner.Value, pgp, material, from);
-                    plain = plain[..inner.Index] + innerText + plain[(inner.Index + inner.Length)..];
+                    // Signed as a whole, the decrypted text is the sender's throughout.
+                    var around = signatures.Count > 0 ? null : InlineSegment.OutsideSigned;
+                    inside = [new(plain[..inner.Index], around), new(innerText, null), new(plain[(inner.Index + inner.Length)..], around)];
                     signatures.AddRange(innerSignatures);
                 }
 
-                return (text[..encrypted.Index] + plain + text[(encrypted.Index + encrypted.Length)..], new MessageSecurityDto(keys, signatures));
+                return InlineOpened.Of(
+                    [new(text[..encrypted.Index], InlineSegment.OutsideEncrypted), .. inside, new(text[(encrypted.Index + encrypted.Length)..], InlineSegment.OutsideEncrypted)],
+                    new MessageSecurityDto(keys, signatures));
             }
             catch (Exception e) when (IsCryptoFailure(e))
             {
-                return (text, new MessageSecurityDto(Failed("openpgp"), []));
+                return InlineOpened.Whole(text, new MessageSecurityDto(Failed("openpgp"), []));
             }
         }
 
@@ -232,10 +241,12 @@ public sealed partial class MessageSecurity(CryptoKeyStore store)
             var material = await store.LoadAsync(userId, ct);
             using var pgp = new UserPgpContext(material);
             var (cleartext, signatures) = VerifyClearSigned(clear.Value, pgp, material, from);
-            return (text[..clear.Index] + cleartext + text[(clear.Index + clear.Length)..], new MessageSecurityDto(null, signatures));
+            return InlineOpened.Of(
+                [new(text[..clear.Index], InlineSegment.OutsideSigned), new(cleartext, null), new(text[(clear.Index + clear.Length)..], InlineSegment.OutsideSigned)],
+                new MessageSecurityDto(null, signatures));
         }
 
-        return (text, null);
+        return InlineOpened.Whole(text, null);
     }
 
     [GeneratedRegex(@"-----BEGIN PGP MESSAGE-----.*?-----END PGP MESSAGE-----", RegexOptions.Singleline)]
@@ -304,7 +315,7 @@ public sealed partial class MessageSecurity(CryptoKeyStore store)
                     var addresses = owner?.AddressList ?? [];
                     results.Add(new SignatureDto(
                         "openpgp", signature.Verify() ? "valid" : "bad", owner?.Name, addresses, owner?.Fingerprint, KeyIdHex(signature.KeyId),
-                        signedAt, addresses.Any(from.Contains), null));
+                        signedAt, addresses.Any(from.Contains), null, owner?.Source));
                 }
             }
 
@@ -434,7 +445,7 @@ public sealed partial class MessageSecurity(CryptoKeyStore store)
                     status = "bad";
                 }
 
-                return new SignatureDto("openpgp", status, owner?.Name, addresses, owner?.Fingerprint, KeyIdHex(keyId), signedAt, addresses.Any(from.Contains), null);
+                return new SignatureDto("openpgp", status, owner?.Name, addresses, owner?.Fingerprint, KeyIdHex(keyId), signedAt, addresses.Any(from.Contains), null, owner?.Source);
 
             case SecureMimeDigitalSignature smime:
                 var certificate = (smime.SignerCertificate as SecureMimeDigitalCertificate)?.Certificate;

@@ -265,7 +265,7 @@ again.
 | Variable | Default | Purpose |
 |---|---|---|
 | `SOCKLESS_MAIL_ENCRYPTION_KEY` | unset | Wraps the key ring that encrypts stored mail credentials. At least 32 characters. Strongly recommended; see [Stored credentials](docs/security.md#stored-credentials). |
-| `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` | `false` | `true` allows mail servers on private, loopback and carrier-grade NAT addresses, e.g. an internal mail server. |
+| `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` | `false` | `true` allows mail servers on private, loopback and carrier-grade NAT addresses, e.g. an internal mail server. It never applies to what messages name (remote images, sender logos, domain age lookups). |
 | `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS` | unset | Comma-separated authserv-ids (the host name that starts an `Authentication-Results` header) whose DMARC verdicts count for sender logos. Unset means the topmost header counts. See [Sender logos](docs/security.md#sender-logos-bimi). |
 
 ### Data
@@ -361,7 +361,8 @@ In short (details in [docs/security.md](docs/security.md)):
   covered by Nextcloud's Content Security Policy. Remote images load only on request, or for
   senders the user listed, through the app's image proxy.
 - Users cannot use the app to reach hosts on internal networks, unless
-  `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` is set.
+  `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` is set, and then only as mail servers: what a message names
+  (remote images, sender logos, domain age lookups) is fetched from public addresses only.
 
 ## Known limitations
 

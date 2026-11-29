@@ -3,6 +3,7 @@ using MailKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MimeKit;
+using SocklessMail.Api.Bimi;
 using SocklessMail.Api.Data;
 using static SocklessMail.IntegrationTests.MailApp;
 
@@ -31,6 +32,10 @@ public sealed class BimiTests(DovecotFixture dovecot) : IDisposable
 
         return message;
     }
+
+    /// <summary>Ordinary mail the receiving server stamped, enough for the app to learn which server that is.</summary>
+    private static IEnumerable<MimeMessage> Stamped(int count = AuthServIds.MinMessages) =>
+        Enumerable.Range(0, count).Select(i => Message($"Ordinary {i}", $"friend{i}@other.example", "mx.local.test; dmarc=none header.from=other.example"));
 
     private async Task<(HttpClient Client, Guid Account)> SetUpAsync(params MimeMessage[] messages)
     {
@@ -61,12 +66,13 @@ public sealed class BimiTests(DovecotFixture dovecot) : IDisposable
     public async Task ListAndMessageCarryTheSenderDomainAfterDmarcPass()
     {
         var (client, account) = await SetUpAsync(
-            Message("Verified", "news@brand.example", "mx.local.test; dkim=pass header.d=brand.example; dmarc=pass header.from=brand.example"),
+            [Message("Verified", "news@brand.example", "mx.local.test; dkim=pass header.d=brand.example; dmarc=pass header.from=brand.example"),
             Message("Failed", "news@brand.example", "mx.local.test; dmarc=fail header.from=brand.example"),
             Message("Forged", "ceo@bank.example",
                 "mx.local.test; dmarc=none header.from=bank.example",
                 "mx.local.test; dmarc=pass header.from=bank.example"),
-            Message("Unauthenticated", "someone@brand.example"));
+            Message("Unauthenticated", "someone@brand.example"),
+            .. Stamped()]);
 
         var list = await ListAsync(client, account);
         Assert.Equal("brand.example", Domain(list["Verified"]));
@@ -83,17 +89,40 @@ public sealed class BimiTests(DovecotFixture dovecot) : IDisposable
     public async Task SyncFillsInRowsCachedBeforeBimi()
     {
         var (client, account) = await SetUpAsync(
-            Message("Verified", "news@brand.example", "mx.local.test; dmarc=pass header.from=brand.example"));
+            [Message("Verified", "news@brand.example", "mx.local.test; dmarc=pass header.from=brand.example"), .. Stamped()]);
         await ListAsync(client, account);
 
         // As the migration leaves rows cached by an earlier version.
         await using (var scope = _app.Services.CreateAsyncScope())
         {
-            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<MailDbContext>().Messages.IgnoreQueryFilters()
+            Assert.Equal(1 + AuthServIds.MinMessages, await scope.ServiceProvider.GetRequiredService<MailDbContext>().Messages.IgnoreQueryFilters()
                 .ExecuteUpdateAsync(s => s.SetProperty(m => m.BimiDomain, (string?)null), Ct));
         }
 
         // The sync before the page is read fills it in.
         Assert.Equal("brand.example", Domain((await ListAsync(client, account))["Verified"]));
+    }
+
+    [Fact]
+    public async Task The_accounts_server_is_learnt_from_its_inbox()
+    {
+        var (client, account) = await SetUpAsync([.. Stamped()]);
+        await ListAsync(client, account);
+
+        await using var scope = _app.Services.CreateAsyncScope();
+        var stored = await scope.ServiceProvider.GetRequiredService<MailDbContext>().Accounts.IgnoreQueryFilters().SingleAsync(a => a.Id == account, Ct);
+        Assert.Equal("local.test", stored.AuthServId);
+    }
+
+    [Fact]
+    public async Task A_server_that_stamps_nothing_leaves_every_claim_unbelieved()
+    {
+        // Each sender writes its own header; they agree on nothing, so no logo shows, not even a claimed pass.
+        var (client, account) = await SetUpAsync(
+            [Message("Claimed", "ceo@bank.example", "mx.bank.example; dmarc=pass header.from=bank.example"),
+            .. Enumerable.Range(0, 6).Select(i => Message($"Other {i}", $"x@sender{i}.example", $"mx.sender{i}.example; dmarc=pass header.from=sender{i}.example"))]);
+
+        var list = await ListAsync(client, account);
+        Assert.All(list.Values, message => Assert.Null(Domain(message)));
     }
 }

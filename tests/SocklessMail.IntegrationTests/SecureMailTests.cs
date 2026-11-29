@@ -25,7 +25,7 @@ public sealed class SecureMailTests(GreenMailFixture mail) : IAsyncLifetime
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
 
     private readonly PgpSecretKeyRing _key = OpenPgpKeys.Generate(new MailboxAddress("Secure", Address), Passphrase, DateTimeOffset.UtcNow.AddMinutes(-1), null);
-    private readonly MailApp _app = new();
+    private readonly MailApp _app = new(settings: new Dictionary<string, string> { ["SOCKLESS_MAIL_BIMI_AUTHSERV_IDS"] = "mx.local.test" });
     private HttpClient _client = null!;
     private Guid _accountId;
     private CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -274,7 +274,15 @@ public sealed class SecureMailTests(GreenMailFixture mail) : IAsyncLifetime
             message.From.Add(MailboxAddress.Parse("bob@example.org"));
             message.To.Add(MailboxAddress.Parse(Address));
             message.Headers.Add("Autocrypt", $"addr=bob@example.org; keydata={Convert.ToBase64String(OpenPgpKeys.PublicRingOf(bob).GetEncoded())}");
+            message.Headers.Insert(0, new Header("Authentication-Results", "mx.local.test; dkim=pass header.d=example.org"));
             await imap.Inbox.AppendAsync(message, cancellationToken: Ct);
+
+            // Anyone can write any From: without the server's word for it, the first key for an address is not taken.
+            var forged = new MimeMessage { Subject = subject + " forged", Body = new TextPart("plain") { Text = "Use my new key." } };
+            forged.From.Add(MailboxAddress.Parse("dave@example.org"));
+            forged.To.Add(MailboxAddress.Parse(Address));
+            forged.Headers.Add("Autocrypt", $"addr=dave@example.org; keydata={Convert.ToBase64String(OpenPgpKeys.PublicRingOf(carol).GetEncoded())}");
+            await imap.Inbox.AppendAsync(forged, cancellationToken: Ct);
         }
 
         var id = await MessageIdAsync(subject);
@@ -282,6 +290,9 @@ public sealed class SecureMailTests(GreenMailFixture mail) : IAsyncLifetime
         var keys = await Json(await _client.GetAsync("/api/crypto/keys", Ct));
         var kept = keys.EnumerateArray().Single(k => k.GetProperty("addresses")[0].GetString() == "bob@example.org");
         Assert.Equal("autocrypt", kept.GetProperty("source").GetString());
+        await _client.GetAsync($"{Inbox}/messages/{await MessageIdAsync(subject + " forged")}", Ct);
+        Assert.DoesNotContain((await Json(await _client.GetAsync("/api/crypto/keys", Ct))).EnumerateArray(),
+            k => k.GetProperty("addresses")[0].GetString() == "dave@example.org");
 
         var partId = opened.GetProperty("attachments")[0].GetProperty("partId").GetString();
         var imported = await Json(await _client.PostAsync($"{Inbox}/messages/{id}/parts/{partId}/import-key", null, Ct));

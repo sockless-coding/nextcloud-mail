@@ -65,7 +65,19 @@ public sealed class PolicySocketConnector(ServerAddressPolicy policy)
 /// <summary>HTTP clients that fetch from sender-chosen URLs (remote images, BIMI logos) through <see cref="PolicySocketConnector"/>.</summary>
 public static class PolicyHttp
 {
-    public static SocketsHttpHandler CreateHandler(IServiceProvider services) => new()
+    private static readonly PolicySocketConnector PublicConnector = new(ServerAddressPolicy.PublicOnly);
+
+    /// <summary>For what the user configured (key directories of their correspondents): the admin's address policy.</summary>
+    public static SocketsHttpHandler CreateHandler(IServiceProvider services) =>
+        Create(services.GetRequiredService<PolicySocketConnector>());
+
+    /// <summary>
+    /// For what a message names (remote images, BIMI logos, RDAP): public addresses only, even
+    /// when local mail servers are allowed, so a message cannot make the server fetch from its own network.
+    /// </summary>
+    public static SocketsHttpHandler CreatePublicHandler(IServiceProvider services) => Create(PublicConnector);
+
+    private static SocketsHttpHandler Create(PolicySocketConnector connector) => new()
     {
         AllowAutoRedirect = true,
         MaxAutomaticRedirections = 3,
@@ -75,8 +87,7 @@ public static class PolicyHttp
         AutomaticDecompression = DecompressionMethods.All,
         ConnectCallback = async (context, ct) =>
         {
-            var socket = await services.GetRequiredService<PolicySocketConnector>()
-                .ConnectAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, ct);
+            var socket = await connector.ConnectAsync(context.DnsEndPoint.Host, context.DnsEndPoint.Port, ct);
             return new NetworkStream(socket, ownsSocket: true);
         },
     };

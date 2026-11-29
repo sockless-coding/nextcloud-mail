@@ -1,3 +1,4 @@
+using System.Net;
 using MailKit;
 using MailKit.Net.Imap;
 using MailKit.Search;
@@ -164,7 +165,7 @@ public sealed partial class MailboxService(
                 var page = matches.Take(limit).ToList();
                 var summaries = page.Count == 0 ? [] : await folder.FetchAsync(page, FolderCache.ListRequest(), token);
                 return new SearchPage(
-                    summaries.OrderByDescending(s => s.UniqueId.Id).Select(s => ToSummaryDto(folder.UidValidity, s)).ToList(),
+                    summaries.OrderByDescending(s => s.UniqueId.Id).Select(s => ToSummaryDto(account, folder.UidValidity, s)).ToList(),
                     matches.Count > limit ? page[^1].Id : null,
                     matches.Count,
                     folder.UidValidity);
@@ -185,7 +186,7 @@ public sealed partial class MailboxService(
             var withAttachments = kept.Count == 0 ? [] : await folder.FetchAsync(kept.Select(s => s.UniqueId).ToList(), FolderCache.ListRequest(), token);
             var more = read < matches.Count;
             return new SearchPage(
-                withAttachments.OrderByDescending(s => s.UniqueId.Id).Select(s => ToSummaryDto(folder.UidValidity, s)).ToList(),
+                withAttachments.OrderByDescending(s => s.UniqueId.Id).Select(s => ToSummaryDto(account, folder.UidValidity, s)).ToList(),
                 more ? matches[read - 1].Id : null,
                 // Counted only when the first page checked every candidate; later pages leave the count as it was.
                 more || before is not null ? null : kept.Count,
@@ -310,11 +311,12 @@ public sealed partial class MailboxService(
         MailboxIds.FolderFullName(folderId) is { } name ? FolderCache.Key(name) : throw new MailboxNotFoundException("The folder");
 
     /// <param name="allowRemote">The user asked for the images. Otherwise they load only for a sender on
-    /// the user's <see cref="ImageSenders"/> list, and only when nothing says the sender is forged.</param>
+    /// the user's <see cref="ImageSenders"/> list, and only when the account's server vouches for the sender
+    /// (<see cref="BimiSenders.Authenticated"/>) and nothing says it is forged.</param>
     public async Task<MessageDto> GetMessageAsync(MailAccount account, string folderId, string messageId, bool allowRemote, CancellationToken ct)
     {
         HashSet<string> listed = allowRemote ? [] : [.. await imageSenders.ListAsync(ct)];
-        var (message, dmarcFailed, links, autocrypt, listedHtml) = await Run(account, async (client, token) =>
+        var (message, dmarcFailed, authenticated, links, autocrypt, listedHtml) = await Run(account, async (client, token) =>
         {
             var (folder, uid) = await OpenMessageAsync(client, folderId, messageId, token);
             // The view shows the text itself, not a preview of it.
@@ -352,18 +354,15 @@ public sealed partial class MailboxService(
                 BodyPartText? bodyPart = summary.HtmlBody ?? summary.TextBody;
                 if (bodyPart is not null && await FetchPartAsync(folder, uid, bodyPart, token) is TextPart text)
                 {
+                    InlineOpened? opened = null;
                     if (text.IsPlain && MessageSecurity.HasInlinePgp(text.Text))
                     {
                         var from = summary.Envelope?.From.Mailboxes.Select(m => m.Address) ?? [];
-                        var (opened, inlineSecurity) = await security.OpenInlineAsync(account.OwnerUserId, text.Text, from, token);
-                        if (inlineSecurity is not null)
-                        {
-                            securityResult = inlineSecurity;
-                            text = new TextPart(text.ContentType.MediaSubtype) { Text = opened };
-                        }
+                        opened = await security.OpenInlineAsync(account.OwnerUserId, text.Text, from, token);
+                        securityResult = opened.Security;
                     }
 
-                    html = text.IsHtml ? text.Text : PlainTextToHtml(text);
+                    html = text.IsHtml ? text.Text : opened?.Security is not null ? InlineToHtml(text, opened) : PlainTextToHtml(text);
                 }
 
                 inline = LeafParts(summary.Body)
@@ -376,18 +375,21 @@ public sealed partial class MailboxService(
                     .ToArray();
             }
 
+            html = Shown(html);
             string? ResolveContentId(string cid) => inline.TryGetValue(cid, out var partId) ? PartPath(partId) : null;
             string ProxyRemote(string url) => $"image-proxy?token={proxyTokens.Create(account.OwnerUserId, url)}";
             var sanitized = MessageHtmlSanitizer.Sanitize(html, ResolveContentId, allowRemote ? ProxyRemote : null);
 
             var envelope = summary.Envelope ?? new Envelope();
-            var dmarc = bimi.FailedDmarc(envelope.From, summary.Headers);
+            var dmarc = bimi.FailedDmarc(account.AuthServId, envelope.From, summary.Headers);
+            // Acting on the sender's name (their listed images, their Autocrypt key) takes their server's word for it.
+            var authenticated = !dmarc && bimi.Authenticated(account.AuthServId, envelope.From, summary.Headers);
             var sender = sanitized.HasRemoteContent ? ImageSenders.Describe(envelope.From.Mailboxes.FirstOrDefault()?.Address) : null;
             (string Entry, string? Html)? fromList = null;
             if (sender is not null && ImageSenders.Match(listed, sender.Address) is { } entry)
             {
                 // Sanitized again with the proxy; used only if the sender checks below find nothing.
-                fromList = (entry, dmarc ? null : MessageHtmlSanitizer.Sanitize(html, ResolveContentId, ProxyRemote).Html);
+                fromList = (entry, authenticated ? MessageHtmlSanitizer.Sanitize(html, ResolveContentId, ProxyRemote).Html : null);
             }
 
             return (new MessageDto(
@@ -404,13 +406,13 @@ public sealed partial class MailboxService(
                 sanitized.HasRemoteContent,
                 allowRemote,
                 attachments,
-                bimi.Find(summary),
+                bimi.Find(account, summary),
                 calendarParts,
                 null,
                 Tags.Keywords.ForClient(summary.Keywords),
                 securityResult,
                 sender,
-                Sync.ConversationHeaders.Clean(envelope.MessageId)), dmarc, sanitized.LinkMismatches, summary.Headers?[KeySharing.AutocryptHeader], fromList);
+                Sync.ConversationHeaders.Clean(envelope.MessageId)), dmarc, authenticated, sanitized.LinkMismatches, summary.Headers?[KeySharing.AutocryptHeader], fromList);
         }, ct);
 
         if ((await tagIndex.StorageAsync(account.Id, ct)).IsAppKept()
@@ -423,7 +425,7 @@ public sealed partial class MailboxService(
         try
         {
             // The sender's key, for answering encrypted (Autocrypt; only a first key per address).
-            await keySharing.TakeAutocryptAsync(account.OwnerUserId, autocrypt, InternetAddressList.TryParse(string.Join(", ", message.From.Select(f => f.Address)), out var from) ? from : null, dmarcFailed, ct);
+            await keySharing.TakeAutocryptAsync(account.OwnerUserId, autocrypt, InternetAddressList.TryParse(string.Join(", ", message.From.Select(f => f.Address)), out var from) ? from : null, authenticated, ct);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -442,6 +444,9 @@ public sealed partial class MailboxService(
         return message;
     }
 
+    /// <summary>A calendar part's text, and whom the message names as its sender (From, Sender and Reply-To).</summary>
+    public sealed record CalendarMessage(string Text, IReadOnlyList<string> Senders);
+
     /// <summary>Calendar data travels as text/calendar (iMIP), sometimes as application/ics or just an .ics file.</summary>
     private static bool IsCalendarPart(BodyPartBasic part) => IsCalendarPart(part.ContentType, part.FileName);
 
@@ -450,7 +455,7 @@ public sealed partial class MailboxService(
         || (fileName ?? type.Name ?? "").EndsWith(".ics", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The text of a calendar part (at most <see cref="MaxCalendarBytes"/>).</summary>
-    public async Task<string> GetCalendarTextAsync(MailAccount account, string folderId, string messageId, string partId, CancellationToken ct)
+    public async Task<CalendarMessage> GetCalendarTextAsync(MailAccount account, string folderId, string messageId, string partId, CancellationToken ct)
     {
         if (IsSecurePartId(partId))
         {
@@ -460,13 +465,19 @@ public sealed partial class MailboxService(
                 throw new MailboxNotFoundException("The calendar part");
             }
 
-            return await CalendarTextAsync(calendar, ct);
+            var text = await CalendarTextAsync(calendar, ct);
+            var senders = await Run(account, async (client, token) =>
+            {
+                var (folder, uid) = await OpenMessageAsync(client, folderId, messageId, token);
+                return SendersOf((await FetchOneAsync(folder, uid, MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope, token)).Envelope);
+            }, ct);
+            return new CalendarMessage(text, senders);
         }
 
         return await Run(account, async (client, token) =>
         {
             var (folder, uid) = await OpenMessageAsync(client, folderId, messageId, token);
-            var summary = await FetchOneAsync(folder, uid, MessageSummaryItems.UniqueId | MessageSummaryItems.BodyStructure, token);
+            var summary = await FetchOneAsync(folder, uid, MessageSummaryItems.UniqueId | MessageSummaryItems.BodyStructure | MessageSummaryItems.Envelope, token);
             var specifier = MailboxIds.PartSpecifier(partId);
             var part = LeafParts(summary.Body).FirstOrDefault(p => p.PartSpecifier == specifier && IsCalendarPart(p))
                        ?? throw new MailboxNotFoundException("The calendar part");
@@ -480,9 +491,16 @@ public sealed partial class MailboxService(
                 throw new MailboxNotFoundException("The calendar part");
             }
 
-            return await CalendarTextAsync(mime, token);
+            return new CalendarMessage(await CalendarTextAsync(mime, token), SendersOf(summary.Envelope));
         }, ct);
     }
+
+    /// <summary>Whom a message names as its sender: From, Sender and Reply-To, lower case.</summary>
+    private static string[] SendersOf(Envelope? envelope) =>
+        envelope is null
+            ? []
+            : [.. envelope.From.Mailboxes.Concat(envelope.Sender.Mailboxes).Concat(envelope.ReplyTo.Mailboxes)
+                .Select(m => m.Address.ToLowerInvariant()).Distinct()];
 
     private static async Task<string> CalendarTextAsync(MimePart mime, CancellationToken ct)
     {
@@ -640,12 +658,69 @@ public sealed partial class MailboxService(
         _ => [],
     };
 
-    internal static string PlainTextToHtml(TextPart text)
+    /// <summary>
+    /// How much of a message's HTML the view sanitizes and shows, in characters. Real mail stays far
+    /// below it; beyond it a message costs the server seconds of work and the browser a long
+    /// stall each time it is opened.
+    /// </summary>
+    internal const int MaxShownChars = 2 * 1024 * 1024;
+
+    /// <summary>The HTML to show: cut at <see cref="MaxShownChars"/>, with a note saying so.</summary>
+    internal static string Shown(string html)
+    {
+        if (html.Length <= MaxShownChars)
+        {
+            return html;
+        }
+
+        var end = char.IsHighSurrogate(html[MaxShownChars - 1]) ? MaxShownChars - 1 : MaxShownChars;
+        var note = WebUtility.HtmlEncode(L.T("This message is too long to show in full. Download it to read the rest."));
+        // The note is a sibling of whatever was cut open, since the sanitizer closes it.
+        return $"{html[..end]}<hr><p><em>{note}</em></p>";
+    }
+
+    /// <summary>
+    /// An opened inline PGP text as HTML. Text outside the protected block goes in a dashed box
+    /// that says so; the message's own text is escaped, so it cannot draw such a box itself or
+    /// hide one.
+    /// </summary>
+    internal static string InlineToHtml(TextPart part, InlineOpened opened)
+    {
+        if (!opened.Partial)
+        {
+            return PlainTextToHtml(part, opened.Text);
+        }
+
+        var html = new System.Text.StringBuilder();
+        foreach (var segment in opened.Segments.Where(s => s.Meaningful))
+        {
+            if (segment.Outside is null)
+            {
+                html.Append(PlainTextToHtml(part, segment.Text));
+                continue;
+            }
+
+            var label = segment.Outside == InlineSegment.OutsideEncrypted
+                ? L.T("Not part of the encrypted message: anyone could have added this text.")
+                : L.T("Not part of the signed message: anyone could have added this text.");
+            html.Append("<div style=\"border: 1px dashed #c9302c; border-radius: 4px; padding: 4px 8px; margin: 8px 0;\">")
+                .Append("<p style=\"margin: 0 0 4px; color: #c9302c; font-size: 12px;\">").Append(WebUtility.HtmlEncode(label)).Append("</p>")
+                .Append(PlainTextToHtml(part, segment.Text))
+                .Append("</div>");
+        }
+
+        return html.ToString();
+    }
+
+    internal static string PlainTextToHtml(TextPart text) => PlainTextToHtml(text, text.Text);
+
+    /// <summary><paramref name="content"/> as HTML, read as plain text of the kind <paramref name="text"/> is (flowed or not).</summary>
+    internal static string PlainTextToHtml(TextPart text, string content)
     {
         TextConverter converter = text.IsFlowed
             ? new FlowedToHtml { DeleteSpace = text.ContentType.Parameters["delsp"]?.Equals("yes", StringComparison.OrdinalIgnoreCase) ?? false }
             : new TextToHtml();
-        return converter.Convert(text.Text);
+        return converter.Convert(content);
     }
 
     private static string FileNameOf(BodyPartBasic part) =>
@@ -658,15 +733,16 @@ public sealed partial class MailboxService(
             name = isMessage ? "message.eml" : $"part-{partId}";
         }
 
-        // Never trust a sender's file name as a path.
-        return string.Concat(name.Where(c => !char.IsControl(c) && c is not ('/' or '\\'))).Trim();
+        // Never trust a sender's file name as a path, nor let it hide its extension.
+        var cleaned = string.Concat(name.Where(c => !char.IsControl(c) && !BidiControls.Is(c) && c is not ('/' or '\\'))).Trim();
+        return cleaned.Length > 0 ? cleaned : isMessage ? "message.eml" : $"part-{partId}";
     }
 
     private static DateTimeOffset MessageDate(IMessageSummary s) => s.Envelope?.Date ?? s.InternalDate ?? DateTimeOffset.UnixEpoch;
 
     internal static bool IsInbox(string fullName) => fullName.Equals("INBOX", StringComparison.OrdinalIgnoreCase);
 
-    private MessageSummaryDto ToSummaryDto(uint uidValidity, IMessageSummary s) => new(
+    private MessageSummaryDto ToSummaryDto(MailAccount account, uint uidValidity, IMessageSummary s) => new(
         MailboxIds.MessageId(uidValidity, s.UniqueId.Id),
         s.Envelope?.Subject ?? "",
         AddressDto.From(s.Envelope?.From),
@@ -678,7 +754,7 @@ public sealed partial class MailboxService(
         Crypto.SecurityParts.HasAttachments(s),
         (long)(s.Size ?? 0),
         MessagePreview.Normalize(s.PreviewText),
-        bimi.Find(s),
+        bimi.Find(account, s),
         Tags.Keywords.ForClient(s.Keywords),
         Security: Crypto.SecurityParts.ForClient(Crypto.SecurityParts.Kind(s)),
         MessageIdHeader: Sync.ConversationHeaders.Clean(s.Envelope?.MessageId));

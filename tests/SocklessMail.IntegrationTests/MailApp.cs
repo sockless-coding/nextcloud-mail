@@ -18,8 +18,9 @@ namespace SocklessMail.IntegrationTests;
 /// <summary>
 /// The real app on the test server, allowed to reach the local mail containers. IDLE watchers are
 /// off unless <paramref name="services"/> turns them on, so tests control every IMAP round trip.
+/// <paramref name="settings"/> are configuration values on top, such as environment variables an admin sets.
 /// </summary>
-public sealed class MailApp(Action<IServiceCollection>? services = null) : WebApplicationFactory<Program>
+public sealed class MailApp(Action<IServiceCollection>? services = null, IReadOnlyDictionary<string, string>? settings = null) : WebApplicationFactory<Program>
 {
     public const string Secret = "integration-secret-0123456789abcdefghij";
 
@@ -36,6 +37,11 @@ public sealed class MailApp(Action<IServiceCollection>? services = null) : WebAp
         builder.UseSetting("APP_PORT", "9080");
         builder.UseSetting("APP_PERSISTENT_STORAGE", _storage);
         builder.UseSetting("SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS", "true");
+        foreach (var (key, value) in settings ?? new Dictionary<string, string>())
+        {
+            builder.UseSetting(key, value);
+        }
+
         builder.ConfigureTestServices(collection =>
         {
             collection.AddSingleton(new WatcherOptions { MaxWatchers = 0 });

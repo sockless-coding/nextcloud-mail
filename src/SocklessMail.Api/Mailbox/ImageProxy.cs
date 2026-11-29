@@ -36,14 +36,17 @@ public sealed record ProxiedImage(byte[] Content, string ContentType);
 
 /// <summary>
 /// Fetches remote images on the user's behalf, so the sender sees the server, not the user's
-/// browser, and Nextcloud's CSP (img-src 'self') is satisfied. Connections go through
-/// <see cref="PolicySocketConnector"/>, so neither the URL nor a redirect can reach internal
-/// addresses. Only raster images up to <see cref="MaxBytes"/> are passed on; SVG is refused,
+/// browser, and Nextcloud's CSP (img-src 'self') is satisfied. Connections for what a message
+/// names go through <see cref="PolicyHttp.CreatePublicHandler"/>, so neither the URL nor a redirect
+/// can reach internal addresses; images of content the user pasted follow the admin's policy. Only raster images up to <see cref="MaxBytes"/> are passed on; SVG is refused,
 /// because it is active content when opened directly on our origin.
 /// </summary>
 public sealed class ImageProxy(IHttpClientFactory httpClients, ILogger<ImageProxy> logger)
 {
     public const string HttpClientName = "image-proxy";
+
+    /// <summary>For images of web content the user pasted into the composer: the admin's address policy, so intranet pages work where local servers are allowed.</summary>
+    public const string PastedClientName = "image-import";
     public const int MaxBytes = 5 * 1024 * 1024;
 
     private static readonly HashSet<string> AllowedTypes =
@@ -51,17 +54,20 @@ public sealed class ImageProxy(IHttpClientFactory httpClients, ILogger<ImageProx
 
     public static void ConfigureServices(IServiceCollection services)
     {
-        services.AddHttpClient(HttpClientName, client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(15);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; SocklessMail-ImageProxy)");
-                client.DefaultRequestHeaders.Accept.ParseAdd("image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.9,*/*;q=0.1");
-            })
-            .ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreateHandler);
+        static void Configure(HttpClient client)
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; SocklessMail-ImageProxy)");
+            client.DefaultRequestHeaders.Accept.ParseAdd("image/avif,image/webp,image/png,image/jpeg,image/gif;q=0.9,*/*;q=0.1");
+        }
+
+        services.AddHttpClient(HttpClientName, Configure).ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreatePublicHandler);
+        services.AddHttpClient(PastedClientName, Configure).ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreateHandler);
     }
 
+    /// <param name="pasted">The URL is from web content the user pasted, not from a message.</param>
     /// <returns>The image, or null when it cannot or must not be delivered.</returns>
-    public async Task<ProxiedImage?> FetchAsync(string url, CancellationToken ct)
+    public async Task<ProxiedImage?> FetchAsync(string url, CancellationToken ct, bool pasted = false)
     {
         if (!Uri.TryCreate(url.StartsWith("//", StringComparison.Ordinal) ? "https:" + url : url, UriKind.Absolute, out var uri)
             || uri.Scheme is not ("http" or "https"))
@@ -71,7 +77,7 @@ public sealed class ImageProxy(IHttpClientFactory httpClients, ILogger<ImageProx
 
         try
         {
-            using var response = await httpClients.CreateClient(HttpClientName)
+            using var response = await httpClients.CreateClient(pasted ? PastedClientName : HttpClientName)
                 .GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
             var contentType = response.Content.Headers.ContentType?.MediaType;
             if (!response.IsSuccessStatusCode || contentType is null || !AllowedTypes.Contains(contentType)

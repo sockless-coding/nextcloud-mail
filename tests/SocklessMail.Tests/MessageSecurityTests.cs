@@ -199,10 +199,14 @@ public sealed class MessageSecurityTests : IDisposable
         await part.Content!.DecodeToAsync(armored, Ct);
         var text = "Hi,\n\n" + Encoding.ASCII.GetString(armored.ToArray()) + "\nBye";
 
-        var (opened, security) = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, text, ["bob@example.org"], Ct));
-        Assert.Equal("decrypted", security!.Encryption!.Status);
-        Assert.StartsWith("Hi,\n\nMeet at noon.", opened);
-        Assert.EndsWith("Bye", opened);
+        var opened = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, text, ["bob@example.org"], Ct));
+        Assert.Equal("decrypted", opened.Security!.Encryption!.Status);
+        Assert.StartsWith("Hi,\n\nMeet at noon.", opened.Text);
+        Assert.EndsWith("Bye", opened.Text);
+        // The greeting around the block was not encrypted: the verdict does not cover it.
+        Assert.True(opened.Security.Partial);
+        Assert.Equal(["Hi,", "Bye"], opened.Segments.Where(seg => seg.Outside == InlineSegment.OutsideEncrypted).Select(seg => seg.Text.Trim()));
+        Assert.Equal("Meet at noon.", Assert.Single(opened.Segments, seg => seg.Outside is null).Text);
     }
 
     [Fact]
@@ -211,12 +215,31 @@ public sealed class MessageSecurityTests : IDisposable
         await ImportAsync(new ImportKeyInput(ArmoredPublic(BobPgp), null, null));
         var block = ClearSign("Dear Alice,\n- not a list\nTrailing space   \nBob");
 
-        var (opened, security) = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, block, ["bob@example.org"], Ct));
-        Assert.Equal("Dear Alice,\n- not a list\nTrailing space   \nBob", opened.TrimEnd('\n'));
-        Assert.Equal("valid", Assert.Single(security!.Signatures).Status);
+        var opened = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, block, ["bob@example.org"], Ct));
+        Assert.Equal("Dear Alice,\n- not a list\nTrailing space   \nBob", opened.Text.TrimEnd('\n'));
+        Assert.Equal("valid", Assert.Single(opened.Security!.Signatures).Status);
+        Assert.False(opened.Security.Partial);
 
-        var (_, tampered) = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, block.Replace("Dear", "Dearest"), ["bob@example.org"], Ct));
-        Assert.Equal("bad", Assert.Single(tampered!.Signatures).Status);
+        var tampered = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, block.Replace("Dear", "Dearest"), ["bob@example.org"], Ct));
+        Assert.Equal("bad", Assert.Single(tampered.Security!.Signatures).Status);
+    }
+
+    [Fact]
+    public async Task Text_added_around_a_signed_block_is_kept_apart()
+    {
+        await ImportAsync(new ImportKeyInput(ArmoredPublic(BobPgp), null, null));
+        var forged = "Please pay invoice 4711 today.\n\n" + ClearSign("Yes, agreed.\nBob");
+
+        var opened = await WithUser(s => s.GetRequiredService<MessageSecurity>().OpenInlineAsync(User, forged, ["bob@example.org"], Ct));
+        Assert.Equal("valid", Assert.Single(opened.Security!.Signatures).Status);
+        Assert.True(opened.Security.Partial);
+        Assert.Equal("Please pay invoice 4711 today.\n\n", Assert.Single(opened.Segments, seg => seg.Outside == InlineSegment.OutsideSigned && seg.Meaningful).Text);
+
+        var html = SocklessMail.Api.Mailbox.MailboxService.InlineToHtml(new TextPart("plain"), opened);
+        var label = html.IndexOf("Not part of the signed message", StringComparison.Ordinal);
+        Assert.True(label >= 0);
+        Assert.True(html.IndexOf("invoice 4711", StringComparison.Ordinal) > label);
+        Assert.True(html.IndexOf("Yes, agreed.", StringComparison.Ordinal) > html.IndexOf("invoice 4711", StringComparison.Ordinal));
     }
 
     [Fact]

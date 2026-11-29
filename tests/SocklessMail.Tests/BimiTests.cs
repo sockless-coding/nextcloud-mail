@@ -100,8 +100,9 @@ public sealed class BimiSendersTests
         return (InternetAddressList.Parse(from), list);
     }
 
-    private static BimiDto? Find(BimiSenders senders, (InternetAddressList From, HeaderList Headers) message) =>
-        senders.Find(message.From, message.Headers);
+    /// <param name="learnt">The account's receiving server, as <see cref="AuthServIds"/> learns it.</param>
+    private static BimiDto? Find(BimiSenders senders, (InternetAddressList From, HeaderList Headers) message, string? learnt = "local.test") =>
+        senders.Find(learnt, message.From, message.Headers);
 
     [Fact]
     public void DmarcPassShowsTheFromDomain()
@@ -135,7 +136,7 @@ public sealed class BimiSendersTests
     {
         // As amavis at Loopia writes it.
         var sender = Find(Any, Message("MxToolBox Ping <abuse@mxtoolbox.com>",
-            "Authentication-Results: s474.loopia.se (amavis); dkim=pass (1024-bit key)\r\n    header.d=mxtoolbox.com"));
+            "Authentication-Results: s474.loopia.se (amavis); dkim=pass (1024-bit key)\r\n    header.d=mxtoolbox.com"), learnt: "loopia.se");
         Assert.Equal(new BimiDto("mxtoolbox.com", null), sender);
         Assert.NotNull(Find(Any, Message("news@mail.brand.example", "Authentication-Results: mx.local.test; dkim=pass header.d=brand.example")));
         Assert.NotNull(Find(Any, Message("news@brand.example", "Authentication-Results: mx.local.test; spf=pass smtp.mailfrom=bounce@brand.example")));
@@ -164,7 +165,35 @@ public sealed class BimiSendersTests
     {
         var (from, headers) = Message("news@brand.example", $"Authentication-Results: {results}",
             "Authentication-Results: forged.example; dmarc=fail header.from=brand.example");
-        Assert.Equal(failed, Any.FailedDmarc(from, headers));
+        Assert.Equal(failed, Any.FailedDmarc("local.test", from, headers));
+        // Until the account's server is known, the topmost header still counts for the warning.
+        Assert.Equal(failed, Any.FailedDmarc(null, from, headers));
+    }
+
+    [Fact]
+    public void Nothing_passes_until_the_accounts_server_is_known()
+    {
+        // A server that adds no header leaves the sender's own on top.
+        var (from, headers) = Message("ceo@bank.example", "Authentication-Results: mx.bank.example; dmarc=pass header.from=bank.example");
+        Assert.Null(Find(Any, (from, headers), learnt: null));
+        Assert.False(Any.Authenticated(null, from, headers));
+        Assert.True(Any.Authenticated("bank.example", from, headers));
+    }
+
+    [Fact]
+    public void Only_the_learnt_servers_header_counts()
+    {
+        var (from, headers) = Message("ceo@bank.example",
+            "Authentication-Results: mx.evil.example; dmarc=pass header.from=bank.example",
+            "Authentication-Results: mx3.local.test; dmarc=fail header.from=bank.example");
+        Assert.Null(Find(Any, (from, headers)));
+        Assert.True(Any.FailedDmarc("local.test", from, headers));
+
+        // Microsoft 365 writes no authserv-id; learnt as "".
+        var office = Message("news@brand.example",
+            "Authentication-Results: spf=pass (sender IP is 192.0.2.1) smtp.mailfrom=brand.example; dkim=pass (signature was verified) header.d=brand.example; dmarc=pass action=none header.from=brand.example;");
+        Assert.NotNull(Find(Any, office, learnt: ""));
+        Assert.Null(Find(Any, office, learnt: "local.test"));
     }
 
     [Fact]
@@ -192,6 +221,60 @@ public sealed class BimiSendersTests
     {
         Assert.Null(Find(Any, Message("a@brand.example, b@brand.example",
             "Authentication-Results: mx.local.test; dmarc=pass header.from=brand.example")));
+    }
+}
+
+public sealed class AuthServIdTests
+{
+    private static HeaderList Stamped(params string[] results)
+    {
+        var headers = new HeaderList();
+        foreach (var r in results)
+        {
+            headers.Add("Authentication-Results", r);
+        }
+
+        return headers;
+    }
+
+    private static IEnumerable<HeaderList?> Inbox(int count, Func<int, string> results) =>
+        Enumerable.Range(0, count).Select(i => (HeaderList?)Stamped(results(i)));
+
+    [Theory]
+    [InlineData("mx.google.com", "google.com")]
+    [InlineData("mx3.messagingengine.com", "messagingengine.com")]
+    [InlineData("MX.Example.CO.UK.", "example.co.uk")]
+    [InlineData("localhost", "localhost")]
+    [InlineData(null, "")]
+    public void Keys_are_the_servers_domain(string? id, string key)
+    {
+        Assert.Equal(key, AuthServIds.KeyOf(id));
+    }
+
+    [Fact]
+    public void The_server_on_top_of_most_messages_is_learnt()
+    {
+        // mx0 to mx5 are one provider; one message has only a sender's own header, one none.
+        var inbox = Inbox(10, i => $"mx{i % 6}.messagingengine.com; dmarc=pass header.from=a.example")
+            .Append(Stamped("forged.example; dmarc=pass header.from=bank.example"))
+            .Append(null);
+        Assert.Equal("messagingengine.com", AuthServIds.Learn(inbox, null));
+    }
+
+    [Fact]
+    public void Too_few_or_disagreeing_messages_teach_nothing()
+    {
+        Assert.Null(AuthServIds.Learn(Inbox(4, _ => "mx.google.com; dmarc=pass"), null));
+        // A server that stamps nothing: the senders' headers on top disagree.
+        Assert.Null(AuthServIds.Learn(Inbox(30, i => $"mx.sender{i % 3}.example; dkim=pass"), null));
+        Assert.Equal("", AuthServIds.Learn(Inbox(6, _ => "spf=pass smtp.mailfrom=x.example; dmarc=pass header.from=x.example"), null));
+    }
+
+    [Fact]
+    public void Changing_what_was_learnt_takes_more_messages()
+    {
+        Assert.Equal("google.com", AuthServIds.Learn(Inbox(10, _ => "mx.other.example; dmarc=pass"), "google.com"));
+        Assert.Equal("other.example", AuthServIds.Learn(Inbox(AuthServIds.MinMessagesToChange, _ => "mx.other.example; dmarc=pass"), "google.com"));
     }
 }
 

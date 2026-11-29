@@ -107,7 +107,7 @@ public sealed partial class MailboxService
             }
 
             await tagIndex.RecordAsync(account, fullName, uidValidity,
-                summaries.Select(s => (s, keywords[s.UniqueId.Id], bimi.Find(s))), ct);
+                summaries.Select(s => (s, keywords[s.UniqueId.Id], bimi.Find(account, s))), ct);
         }
 
         await UpdateCacheAsync(account, fullName, () =>

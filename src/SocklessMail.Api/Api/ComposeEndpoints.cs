@@ -58,11 +58,11 @@ public static class ComposeEndpoints
             return Results.Stream(uploads.OpenRead(userId, upload), upload.ContentType);
         });
 
-        // An image of pasted web content, fetched by the server (as the image proxy does: never
-        // from internal addresses) so it can be sent as part of the message.
+        // An image of pasted web content, fetched by the server so it can be sent as part of the
+        // message; internal addresses only where the admin allows local servers.
         api.MapPost("/uploads/import", async (ImageImportInput input, ClaimsPrincipal user, AttachmentUploads uploads, ImageProxy proxy, CancellationToken ct) =>
             {
-                if (await proxy.FetchAsync(input.Url ?? "", ct) is not { } image || !OutgoingHtml.InlineImageTypes.Contains(image.ContentType))
+                if (await proxy.FetchAsync(input.Url ?? "", ct, pasted: true) is not { } image || !OutgoingHtml.InlineImageTypes.Contains(image.ContentType))
                 {
                     return Results.Json(new { error = "image_unavailable", message = L.T("The image could not be fetched.") }, statusCode: StatusCodes.Status422UnprocessableEntity);
                 }

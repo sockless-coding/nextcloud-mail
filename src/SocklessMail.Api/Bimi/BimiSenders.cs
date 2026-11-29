@@ -1,6 +1,7 @@
 using MailKit;
 using MimeKit;
 using MimeKit.Cryptography;
+using SocklessMail.Api.Accounts;
 
 namespace SocklessMail.Api.Bimi;
 
@@ -10,12 +11,12 @@ public sealed record BimiDto(string Domain, string? Selector);
 /// <summary>
 /// Decides from a message's headers whether it may show its sender's BIMI logo: only when the
 /// receiving mail server says it passed DMARC for the From domain, or, when it states no DMARC
-/// result, that it verified a DKIM signature or SPF aligned with that domain. That verdict is read from the
-/// topmost Authentication-Results header, which the server closest to the mailbox adds, so a
-/// sender's own forged header further down is never read. A server that adds none would leave a
-/// forged header on top; <see cref="SocklessMailOptions.BimiAuthServIds"/> closes that gap by
-/// naming the servers whose headers count. The logo itself is looked up later (<see cref="BimiResolver"/>),
-/// which also checks that the domain enforces DMARC.
+/// result, that it verified a DKIM signature or SPF aligned with that domain. Only the receiving
+/// server's Authentication-Results header counts: the one by an authserv-id the admin named
+/// (<see cref="SocklessMailOptions.BimiAuthServIds"/>), or else by the one learnt for the account
+/// (<see cref="AuthServIds"/>), the first such from the top, so a sender's own forged header
+/// further down is never read. Until one is known, nothing passes. The logo itself is looked up
+/// later (<see cref="BimiResolver"/>), which also checks that the domain enforces DMARC.
 /// </summary>
 public sealed class BimiSenders(SocklessMailOptions options)
 {
@@ -23,47 +24,57 @@ public sealed class BimiSenders(SocklessMailOptions options)
     public static readonly string[] Headers = ["Authentication-Results", "BIMI-Selector"];
 
     /// <returns>The sender, or null when the message must not show a logo.</returns>
-    public BimiDto? Find(IMessageSummary summary) => Find(summary.Envelope?.From, summary.Headers);
+    public BimiDto? Find(MailAccount account, IMessageSummary summary) => Find(account.AuthServId, summary.Envelope?.From, summary.Headers);
 
-    public BimiDto? Find(InternetAddressList? from, HeaderList? headers)
+    /// <param name="learnt">The account's <see cref="MailAccount.AuthServId"/>.</param>
+    public BimiDto? Find(string? learnt, InternetAddressList? from, HeaderList? headers)
     {
-        // DMARC is undefined for several authors, and the logo would claim only one of them.
-        if (from?.Mailboxes.ToList() is not [var author] || BimiNames.DomainOf(author.Address) is not { } domain || headers is null)
+        if (!Authenticated(learnt, from, headers))
         {
             return null;
         }
 
-        if (TrustedResults(headers) is not { } results || !PassedDmarc(results, domain))
-        {
-            return null;
-        }
-
-        var selector = BimiRecords.ParseSelectorHeader(headers[Headers[1]]);
+        var domain = BimiNames.DomainOf(from!.Mailboxes.Single().Address)!;
+        var selector = BimiRecords.ParseSelectorHeader(headers![Headers[1]]);
         return new BimiDto(domain, selector is null or BimiNames.DefaultSelector ? null : selector);
     }
 
     /// <summary>
-    /// Whether the same trusted header says the message failed DMARC for its From domain: the domain
-    /// publishes a policy and the message is not one of its own. For the suspicious-sender warning.
+    /// Whether the receiving server vouches for the single From address's domain (DMARC pass, or
+    /// an aligned DKIM or SPF pass). What lets a message act on its sender's name: show their logo,
+    /// load images for a listed sender, hand over an Autocrypt key.
     /// </summary>
-    public bool FailedDmarc(InternetAddressList? from, HeaderList? headers) =>
+    public bool Authenticated(string? learnt, InternetAddressList? from, HeaderList? headers) =>
+        // DMARC is undefined for several authors, and the logo would claim only one of them.
+        from?.Mailboxes.ToList() is [var author] && BimiNames.DomainOf(author.Address) is { } domain && headers is not null
+        && TrustedResults(headers, learnt, topmostUntilKnown: false) is { } results && PassedDmarc(results, domain);
+
+    /// <summary>
+    /// Whether the trusted header says the message failed DMARC for its From domain: the domain
+    /// publishes a policy and the message is not one of its own. For the suspicious-sender warning;
+    /// a warning is no favour to a forger, so until the account's server is known the topmost header counts.
+    /// </summary>
+    public bool FailedDmarc(string? learnt, InternetAddressList? from, HeaderList? headers) =>
         from?.Mailboxes.FirstOrDefault() is { } author && BimiNames.DomainOf(author.Address) is { } domain
-        && headers is not null && TrustedResults(headers) is { } results
+        && headers is not null && TrustedResults(headers, learnt, topmostUntilKnown: true) is { } results
         && results.Results.Any(r => Is(r.Method, "dmarc") && Is(r.Result, "fail")
             && r.Properties.Where(p => Is(p.PropertyType, "header") && Is(p.Property, "from")).All(p => BimiNames.NormalizeDomain(p.Value) == domain));
 
-    private AuthenticationResults? TrustedResults(HeaderList headers)
+    private AuthenticationResults? TrustedResults(HeaderList headers, string? learnt, bool topmostUntilKnown)
     {
+        Func<AuthenticationResults, bool>? trusted = options.BimiAuthServIds.Count > 0
+            ? r => r.AuthenticationServiceIdentifier is { } id && options.BimiAuthServIds.Contains(id)
+            : learnt is not null ? r => AuthServIds.Matches(r.AuthenticationServiceIdentifier, learnt) : null;
         foreach (var header in headers.Where(h => h.Id == HeaderId.AuthenticationResults))
         {
             var parsed = AuthenticationResults.TryParse(header.RawValue, out var results);
-            if (options.BimiAuthServIds.Count == 0)
+            if (trusted is null)
             {
                 // Only the topmost header: skipping one that does not parse would reach the sender's.
-                return parsed ? results : null;
+                return topmostUntilKnown && parsed ? results : null;
             }
 
-            if (parsed && results!.AuthenticationServiceIdentifier is { } id && options.BimiAuthServIds.Contains(id))
+            if (parsed && trusted(results!))
             {
                 return results;
             }

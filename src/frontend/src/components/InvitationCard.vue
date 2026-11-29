@@ -59,6 +59,14 @@
 						{{ t('sockless_mail', 'Not in your calendar') }}
 					</template>
 				</p>
+				<NcNoteCard v-if="invitation.existing?.organizerDiffers"
+					type="warning"
+					:text="invitation.method === 'REPLY'
+						? t('sockless_mail', 'This answer is about an event you do not organize, so it cannot change the event in your calendar.')
+						: t('sockless_mail', 'This message does not come from the organizer of the event in your calendar, so it cannot change it.')" />
+				<NcNoteCard v-else-if="!invitation.sentByOrganizer"
+					type="warning"
+					:text="senderWarning" />
 				<NcNoteCard v-if="invitation.existing?.outdated"
 					type="info"
 					:text="t('sockless_mail', 'Your calendar has a newer version of this event than this message.')" />
@@ -204,10 +212,19 @@ const title = computed(() => {
 
 const kindIcon = computed(() => (cancelled.value ? mdiCalendarRemove : invitation.value?.method === 'REPLY' ? mdiCalendarCheck : mdiCalendarClock))
 
+/** The message names someone else as its sender than whom it speaks for. */
+const senderWarning = computed(() => {
+	const i = invitation.value
+	const sender = i?.senders?.[0] ?? t('sockless_mail', 'an unknown sender')
+	return i?.method === 'REPLY'
+		? t('sockless_mail', 'This answer was sent by {sender}, not by {attendee}, the attendee it speaks for. Anyone can write an answer in someone else\'s name.', { sender, attendee: i.replier?.address ?? '' }, undefined, { escape: false, sanitize: false })
+		: t('sockless_mail', 'This message was sent by {sender}, not by the organizer {organizer}. Anyone can send an invitation in someone else\'s name; check it before you act on it.', { sender, organizer: i?.organizer?.address ?? '' }, undefined, { escape: false, sanitize: false })
+})
+
 /** What the card offers: respond, import, cancel, reply or nothing. */
 const actions = computed(() => {
 	const i = invitation.value
-	if (!i) {
+	if (!i || i.existing?.organizerDiffers) {
 		return null
 	}
 	if (i.method === 'REQUEST') {

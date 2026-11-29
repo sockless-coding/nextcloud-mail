@@ -123,6 +123,7 @@ public sealed class ReaderMailbox(GreenMailFixture mail) : IAsyncLifetime
         var message = new MimeMessage { Subject = "Newsletter", Date = new DateTimeOffset(2026, 3, 1, 0, 0, 0, TimeSpan.Zero), Body = builder.ToMessageBody() };
         message.From.Add(new MailboxAddress("News", "news@example.test"));
         message.To.Add(MailboxAddress.Parse(GreenMailFixture.ReaderAddress));
+        message.Headers.Insert(0, new Header("Authentication-Results", "mx.local.test; dkim=pass header.d=example.test"));
         return message;
     }
 }
@@ -130,7 +131,8 @@ public sealed class ReaderMailbox(GreenMailFixture mail) : IAsyncLifetime
 public sealed class MailboxApiTests : IClassFixture<ReaderMailbox>, IAsyncLifetime
 {
     private readonly ReaderMailbox _mailbox;
-    private readonly MailApp _app = new();
+    // The fixture's few stamped messages are too few to learn the server from.
+    private readonly MailApp _app = new(settings: new Dictionary<string, string> { ["SOCKLESS_MAIL_BIMI_AUTHSERV_IDS"] = "mx.local.test" });
     private readonly HttpClient _client;
     private Guid _accountId;
     private CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -268,7 +270,7 @@ public sealed class MailboxApiTests : IClassFixture<ReaderMailbox>, IAsyncLifeti
     }
 
     [Fact]
-    public async Task Images_from_a_listed_sender_load_unless_it_failed_DMARC()
+    public async Task Images_from_a_listed_sender_load_only_when_its_server_vouches_for_it()
     {
         var id = await MessageIdAsync("Newsletter");
         var inbox = await FolderIdAsync("INBOX");

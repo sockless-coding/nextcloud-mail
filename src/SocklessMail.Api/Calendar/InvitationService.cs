@@ -6,13 +6,18 @@ using SocklessMail.Api.Mailbox;
 namespace SocklessMail.Api.Calendar;
 
 /// <summary>The event as it is in the user's calendar.</summary>
+/// <param name="OrganizerDiffers">The message may not change this event: its organizer is not the one
+/// the message names (for a reply: the event is not the user's own). Anyone who knows an event's UID,
+/// such as every attendee, could otherwise cancel or rewrite it.</param>
 public sealed record ExistingDto(
     string CalendarId, string CalendarName, string? Color, bool Writable,
-    string? MyStatus, int Sequence, bool Outdated, string? ReplierStatus);
+    string? MyStatus, int Sequence, bool Outdated, string? ReplierStatus, bool OrganizerDiffers = false);
 
 /// <summary>
 /// A message's calendar data and what the user can do with it. <see cref="Event"/> describes
-/// the first event (of <see cref="EventCount"/> in a plain .ics file).
+/// the first event (of <see cref="EventCount"/> in a plain .ics file). <see cref="SentByOrganizer"/>:
+/// the message names as its sender (<see cref="Senders"/>: From, Sender, Reply-To) whoever it should
+/// come from, the organizer or, for a reply, the attendee replying; mail that does not is worth a warning.
 /// </summary>
 public sealed record InvitationDto(
     string Method,
@@ -24,7 +29,9 @@ public sealed record InvitationDto(
     PersonDto? Me,
     bool Rsvp,
     PersonDto? Replier,
-    ExistingDto? Existing);
+    ExistingDto? Existing,
+    bool SentByOrganizer = true,
+    IReadOnlyList<string>? Senders = null);
 
 public sealed record RespondInput(string? Response, string? CalendarId, bool? SendReply, string? Comment);
 
@@ -50,7 +57,7 @@ public sealed class InvitationService(
         ["declined"] = "DECLINED",
     };
 
-    private sealed record Loaded(Invitation Invitation, IReadOnlyList<CalendarInfo> Calendars);
+    private sealed record Loaded(Invitation Invitation, IReadOnlyList<CalendarInfo> Calendars, IReadOnlyList<string> Senders);
 
     public Task<IReadOnlyList<CalendarInfo>> ListCalendarsAsync(string userId, CancellationToken ct) => calendars.ListAsync(userId, ct);
 
@@ -87,6 +94,10 @@ public sealed class InvitationService(
         var me = Invitation.Attendee(main, addresses);
         var address = me?.Address ?? account.EmailAddress;
         var existing = await calendars.FindAsync(userId, loaded.Calendars, uid, ct);
+        if (existing is not null && OrganizerDiffers(invitation, main, existing, addresses))
+        {
+            throw OrganizerMismatch();
+        }
 
         // A declined invitation is not added; one already in the calendar keeps the answer.
         string? stored = null;
@@ -141,7 +152,8 @@ public sealed class InvitationService(
         foreach (var uid in invitation.Uids)
         {
             var existing = await calendars.FindAsync(userId, loaded.Calendars, uid, ct);
-            if (existing is { Calendar.Writable: false })
+            if (existing is { Calendar.Writable: false }
+                || (existing is not null && OrganizerDiffers(invitation, Invitation.MainEvent(EventsOf(invitation, uid))!, existing, Addresses(account))))
             {
                 skipped++;
                 continue;
@@ -182,6 +194,11 @@ public sealed class InvitationService(
         if (!existing.Calendar.Writable)
         {
             throw new CalendarException("read_only", L.T("This calendar is read-only."), StatusCodes.Status403Forbidden);
+        }
+
+        if (OrganizerDiffers(invitation, Invitation.MainEvent(events)!, existing, Addresses(account)))
+        {
+            throw OrganizerMismatch();
         }
 
         var current = ICalComponent.Parse(existing.Text);
@@ -236,7 +253,7 @@ public sealed class InvitationService(
 
     private async Task<Loaded> LoadAsync(string userId, MailAccount account, string folderId, string messageId, string partId, CancellationToken ct)
     {
-        var text = await mailbox.GetCalendarTextAsync(account, folderId, messageId, partId, ct);
+        var (text, senders) = await mailbox.GetCalendarTextAsync(account, folderId, messageId, partId, ct);
         Invitation invitation;
         try
         {
@@ -247,7 +264,7 @@ public sealed class InvitationService(
             throw new CalendarException("invalid_data", L.T("The calendar data in this message cannot be read: {error}", ("error", e.Message)), StatusCodes.Status422UnprocessableEntity);
         }
 
-        return new Loaded(invitation, await calendars.ListAsync(userId, ct));
+        return new Loaded(invitation, await calendars.ListAsync(userId, ct), senders);
     }
 
     private async Task<InvitationDto> DescribeAsync(string userId, MailAccount account, Loaded loaded, CancellationToken ct)
@@ -277,8 +294,13 @@ public sealed class InvitationService(
                 match is null ? null : Invitation.Attendee(match, addresses)?.Parameter("PARTSTAT")?.ToUpperInvariant(),
                 sequence,
                 invitation.Method is "REQUEST" or "CANCEL" && Invitation.Sequence(main) < sequence,
-                replier is null || match is null ? null : Invitation.Attendee(match, [replier.Address])?.Parameter("PARTSTAT")?.ToUpperInvariant());
+                replier is null || match is null ? null : Invitation.Attendee(match, [replier.Address])?.Parameter("PARTSTAT")?.ToUpperInvariant(),
+                OrganizerDiffers(invitation, main, existing, addresses));
         }
+
+        // Who the message should come from: the attendee answering, or the organizer.
+        var expected = invitation.Method is "REPLY" or "COUNTER" or "REFRESH" ? replier?.Address : organizer?.Address;
+        var sentByOrganizer = expected is null || loaded.Senders.Contains(expected, StringComparer.OrdinalIgnoreCase);
 
         return new InvitationDto(
             invitation.Method,
@@ -290,8 +312,30 @@ public sealed class InvitationService(
             me is null ? null : new PersonDto(me.Address!, me.Parameter("CN"), me.Parameter("PARTSTAT")?.ToUpperInvariant()),
             me is null || !string.Equals(me.Parameter("RSVP"), "FALSE", StringComparison.OrdinalIgnoreCase),
             replier,
-            existingDto);
+            existingDto,
+            sentByOrganizer,
+            loaded.Senders);
     }
+
+    /// <summary>
+    /// Whether the message must not change the event in the calendar: a reply only counts for the
+    /// user's own events, anything else only when it names the event's organizer (or neither has one).
+    /// </summary>
+    private static bool OrganizerDiffers(Invitation invitation, ICalComponent main, StoredObject existing, IReadOnlyCollection<string> addresses)
+    {
+        var stored = Invitation.MainEvent(ICalComponent.Parse(existing.Text).ChildrenNamed("VEVENT").ToList());
+        var storedOrganizer = stored is null ? null : Invitation.Organizer(stored)?.Address;
+        if (invitation.Method is "REPLY" or "COUNTER" or "REFRESH")
+        {
+            return storedOrganizer is null || !addresses.Contains(storedOrganizer, StringComparer.OrdinalIgnoreCase);
+        }
+
+        return !string.Equals(storedOrganizer, Invitation.Organizer(main)?.Address, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static CalendarException OrganizerMismatch() => new("organizer_mismatch",
+        L.T("This message may not change the event in your calendar: it does not come from the event's organizer."),
+        StatusCodes.Status409Conflict);
 
     private static CalendarInfo WritableCalendar(Loaded loaded, string? calendarId) =>
         loaded.Calendars.FirstOrDefault(c => c.Id == calendarId && c.Writable)

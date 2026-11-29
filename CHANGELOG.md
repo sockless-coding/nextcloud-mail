@@ -7,6 +7,35 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-11-29
+
+### Security
+- Only the account's own mail server is believed about who sent a message. The app learns from
+  the INBOX which server stamps its mail with `Authentication-Results` (an admin can still name
+  it with `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS`); a header a sender wrote no longer counts when the
+  server adds none. Until the server is known, or on servers that stamp nothing, sender logos do
+  not show and the two checks below do not pass. Logo verdicts already cached are made again.
+- Images from listed image senders load only when the server vouches for the sender (DMARC pass,
+  or aligned DKIM or SPF), not merely when nothing says the message failed DMARC.
+- Autocrypt keys are taken only from messages the server vouches for, and signatures by such a
+  key are shown as "not checked", with a hint to compare the fingerprint.
+- Inline PGP: text around a signed or encrypted block is shown in a marked box as not part of it,
+  and the banner says only part of the message is protected. Before, a forger could put their own
+  text above someone else's signed "Yes" under the "Signed by" verdict.
+- Remote images, sender logos and domain age lookups never reach private or local addresses, even
+  with `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS=true`, which now applies only to mail servers, key
+  directories and pasted web images. IPv6 forms that carry an IPv4 address (NAT64, 6to4,
+  IPv4-compatible) are judged by that address, and Teredo is refused.
+- Calendar: a message can change or cancel an event in the calendar only when it names that
+  event's organizer, and a reply only counts for the user's own events. Invitations not sent by
+  their organizer (or replies not sent by the attendee) say so.
+- Attachment names lose Unicode direction controls, so `invoice[U+202E]fdp.exe` no longer shows as
+  `invoiceexe.pdf`, in the message and when saved to Files.
+- Messages with more than 2 million characters of HTML are shown cut, with a note, instead of
+  costing seconds of server work and a stalled browser on every open.
+- Frontend dependencies updated for advisories in `fast-xml-parser`, `minimatch` and others
+  (non-breaking fixes only).
+
 ## [0.60.0] - 2026-11-29
 
 ### Added
