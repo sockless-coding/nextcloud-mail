@@ -4,15 +4,16 @@
 	<id>socklessmail</id>
 	<!-- Also the name of the installed web app: Nextcloud's manifest for this page takes it from here. -->
 	<name>Sockless Mail</name>
-	<summary>Companion to Sockless Mail: a short web address and an installable browser app with an unread count</summary>
+	<summary>Companion to Sockless Mail: a short web address, an installable browser app with an unread count, and importing accounts from Nextcloud Mail</summary>
 	<description><![CDATA[**Optional companion to the Sockless Mail External App** (app id `sockless_mail`). Install Sockless Mail first; this app adds nothing on its own.
 
 - **A short address**: the mail page opens at `/apps/socklessmail/` instead of AppAPI's `/apps/app_api/embedded/sockless_mail/sockless_mail`, and the Sockless Mail entry of the app menu points there. AppAPI's address keeps working.
 - **An installable browser app**: from that address the browser can install Sockless Mail as an app, named and pictured like it, which shows the unread count on its icon.
+- **Import from Nextcloud Mail**: users can bring their Nextcloud Mail accounts over with the stored passwords. Mail keeps them encrypted with Nextcloud's secret, so only an app inside Nextcloud can read them; this app hands them to the Sockless Mail External App alone, never to a browser. Nextcloud Mail is not changed.
 
 Everything else, including the mail page itself, still comes from the External App.]]></description>
 	<!-- Same version as the External App (appinfo/info.xml at the repository root). -->
-	<version>0.59.0</version>
+	<version>0.60.0</version>
 	<licence>MIT</licence>
 	<author>Jimmy Everling</author>
 	<namespace>SocklessMail</namespace>

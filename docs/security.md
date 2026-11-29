@@ -46,7 +46,8 @@ How Sockless Mail authenticates requests, keeps users apart, stores credentials 
 
 Mail passwords are encrypted with ASP.NET Core Data Protection (AES-256-CBC + HMAC-SHA256). The
 protector purpose includes the account id, so a ciphertext copied into another account's row does
-not decrypt. The API never returns credentials.
+not decrypt. A separate SMTP login keeps its password under a purpose of its own, so the IMAP and
+SMTP ciphertexts cannot stand in for each other. The API never returns credentials.
 
 The Data Protection **key ring** lives in `keys/` on the same volume as the database. Unprotected,
 anyone holding a copy of the volume, such as a backup or snapshot, could decrypt every password.
@@ -69,6 +70,20 @@ and refreshed shortly before they expire; when a provider rotates the refresh to
 saved. A refused refresh token (revoked, password changed) shows as `oauth_signin_required`, and
 the account settings offer "Sign in again". The admins' client secrets are encrypted with the same
 key ring (purpose bound to the provider) and never returned by the API.
+
+### Importing from Nextcloud Mail
+
+Nextcloud Mail encrypts its stored passwords with Nextcloud's secret, so the import reads them
+through the companion app, which runs inside Nextcloud. Its OCS routes
+(`/ocs/v2.php/apps/socklessmail/api/v1/mail-accounts`, and `.../{id}/credentials` for one
+account's decrypted passwords) answer only requests that Nextcloud logged in through AppAPI for
+the ExApp `sockless_mail`: AppAPI checks the ExApp's secret for the `EX-APP-ID` header and marks
+the session with `app_api` (`AppAPIService::finalizeRequestToNC`), and the controller requires both
+that flag and `EX-APP-ID: sockless_mail`. A browser session, an app password, another ExApp or a
+forged header gets 403 (or 401), so the passwords travel only between Nextcloud and the ExApp
+and are never sent to a browser. Each read of an account's passwords is logged by the companion. They are
+read only when that account is imported; listing does not decrypt anything. The ExApp encrypts
+them with its key ring at once and does not keep them otherwise. Nothing is written to Mail.
 
 Messages scheduled to be sent later are encrypted with the same key ring (purpose bound to the
 scheduled message), as files under `scheduled/`. One that can no longer be decrypted is not sent:

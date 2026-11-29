@@ -31,9 +31,14 @@
 					<NcIconSvgWrapper :path="mdiEmailOutline" />
 				</template>
 				<template #action>
-					<NcButton variant="primary" @click="dialogs.accountForm = { account: null }">
-						{{ t('sockless_mail', 'Add account') }}
-					</NcButton>
+					<div class="sm-shell__actions">
+						<NcButton variant="primary" @click="dialogs.accountForm = { account: null }">
+							{{ t('sockless_mail', 'Add account') }}
+						</NcButton>
+						<NcButton @click="dialogs.mailImport = true">
+							{{ t('sockless_mail', 'Import from Nextcloud Mail') }}
+						</NcButton>
+					</div>
 				</template>
 			</NcEmptyContent>
 
@@ -109,7 +114,12 @@
 		<AccountDialog v-if="dialogs.accountForm"
 			:account="dialogs.accountForm.account"
 			@saved="accountSaved"
+			@import="dialogs.accountForm = null; dialogs.mailImport = true"
 			@close="dialogs.accountForm = null" />
+
+		<MailImportDialog v-if="dialogs.mailImport"
+			@imported="accountSaved"
+			@close="dialogs.mailImport = false" />
 
 		<OAuthSettingsDialog v-if="dialogs.oauthSettings" @close="dialogs.oauthSettings = false" />
 
@@ -194,6 +204,7 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AccountAppearanceDialog from './components/AccountAppearanceDialog.vue'
 import AccountDialog from './components/AccountDialog.vue'
+import MailImportDialog from './components/MailImportDialog.vue'
 import AddContactDialog from './components/AddContactDialog.vue'
 import AccountRail from './components/AccountRail.vue'
 import CommandBar from './components/CommandBar.vue'
@@ -564,6 +575,13 @@ onBeforeUnmount(() => {
 
 .sm-shell__window .message-view {
 	margin-inline: auto;
+}
+
+.sm-shell__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
 }
 
 .sm-shell__state {

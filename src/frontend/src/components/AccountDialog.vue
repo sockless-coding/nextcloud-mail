@@ -4,9 +4,18 @@
 	<NcDialog :name="account ? t('sockless_mail', 'Edit account') : t('sockless_mail', 'Add mail account')"
 		size="normal"
 		:buttons="buttons"
-		:open="true"
+		:open="open"
 		@update:open="(open) => !open && emit('close')">
 		<div class="account-dialog">
+			<NcButton v-if="!account"
+				variant="tertiary"
+				:disabled="!!signingIn"
+				@click="switchToImport">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiImport" />
+				</template>
+				{{ t('sockless_mail', 'Import from Nextcloud Mail') }}
+			</NcButton>
 			<div v-if="!account && oauthState.providers.length" class="account-dialog__providers">
 				<NcButton v-for="provider in oauthState.providers"
 					:key="provider.id"
@@ -106,7 +115,7 @@
 </template>
 
 <script setup>
-import { mdiLogin } from '@mdi/js'
+import { mdiImport, mdiLogin } from '@mdi/js'
 import { t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
@@ -126,7 +135,16 @@ const props = defineProps({
 	/** The account to edit; null to add a new one. */
 	account: { type: Object, default: null },
 })
-const emit = defineEmits(['close', 'saved'])
+const emit = defineEmits(['close', 'saved', 'import'])
+
+/** False hides the modal (releasing its focus trap) before this component goes, as NcDialog's own buttons do. */
+const open = ref(true)
+
+/** Hands over to the import dialog once this one has left (NcDialog waits as long for its buttons). */
+function switchToImport() {
+	open.value = false
+	window.setTimeout(() => emit('import'), 300)
+}
 
 const isOAuth = computed(() => props.account?.authMethod === 'oAuth2')
 /** The provider id (new account) or true (signing in again) while a sign-in runs. */

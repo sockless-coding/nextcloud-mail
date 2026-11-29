@@ -20,6 +20,8 @@ export const dialogs = reactive({
 	folderName: null,
 	/** Account form: { account } (account null for a new one). */
 	accountForm: null,
+	/** Importing accounts from Nextcloud Mail. */
+	mailImport: false,
 	/** Account waiting for confirmation to be removed. */
 	accountToDelete: null,
 	oauthSettings: false,
