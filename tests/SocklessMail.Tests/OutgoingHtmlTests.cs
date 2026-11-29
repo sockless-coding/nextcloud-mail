@@ -81,18 +81,19 @@ public sealed class OutgoingHtmlTests
     }
 
     [Fact]
-    public void Quotes_escape_the_header_and_drop_images()
+    public void Quotes_escape_the_header_and_drop_images_that_do_not_go_along()
     {
         var from = InternetAddressList.Parse("\"A <B>\" <a@example.test>");
         var reply = OutgoingHtml.Quote(ReplyMode.Reply, DateTimeOffset.UnixEpoch, from, null, null, "S", "<p>x<img src=\"cid:1\"></p>");
         Assert.StartsWith("<p></p>", reply);
-        Assert.Contains("&quot;A &lt;B&gt;&quot;", reply);
-        Assert.Contains("<blockquote><p>x</p></blockquote>", reply);
+        Assert.Contains("\"A &lt;B&gt;\"", reply);
+        Assert.Contains("<blockquote data-sockless-quote=\"reply\"><p>x</p></blockquote>", reply);
 
         var forward = OutgoingHtml.Quote(ReplyMode.Forward, DateTimeOffset.UnixEpoch, from, from, null, "S & T", "<p>x</p>");
         Assert.Contains("---------- Forwarded message ----------", forward);
         Assert.Contains("Subject: S &amp; T", forward);
-        Assert.DoesNotContain("<blockquote>", forward);
+        Assert.DoesNotContain("<blockquote", forward);
+        Assert.Contains("<div data-sockless-quote=\"forward\"><p>x</p></div>", forward);
     }
 
     [Fact]
@@ -119,13 +120,77 @@ public sealed class OutgoingHtmlTests
     }
 
     [Fact]
-    public void A_quote_keeps_the_images_that_go_along()
+    public void A_quote_keeps_the_images_that_go_along_and_remote_ones()
     {
         var reply = OutgoingHtml.Quote(ReplyMode.Reply, DateTimeOffset.UnixEpoch, null, null, null, "S",
-            "<p><img src=\"cid:own@x\"><img src=\"cid:missing@x\"><img src=\"https://tracker.example/t.gif\"></p>",
+            "<p><img src=\"cid:own@x\"><img src=\"cid:missing@x\"><img src=\"https://news.example/hero.png\" srcset=\"https://news.example/2x.png 2x\">"
+            + "<img src=\"//news.example/logo.png\"><img src=\"data:image/png;base64,AAAA\"><img src=\"file:///etc/passwd\"></p>",
             new HashSet<string> { "own@x" });
         Assert.Equal(["own@x"], OutgoingHtml.ContentIds(reply));
-        Assert.DoesNotContain("tracker.example", reply);
+        Assert.Contains("src=\"https://news.example/hero.png\"", reply);
+        Assert.Contains("src=\"https://news.example/logo.png\"", reply);
+        Assert.DoesNotContain("srcset", reply);
+        Assert.DoesNotContain("data:", reply);
+        Assert.DoesNotContain("file:", reply);
+        Assert.Equal(["https://news.example/hero.png", "https://news.example/logo.png"], OutgoingHtml.RemoteImages(reply));
+    }
+
+    [Fact]
+    public void A_quote_keeps_its_layout_with_its_stylesheet_inlined()
+    {
+        var reply = OutgoingHtml.Quote(ReplyMode.Reply, DateTimeOffset.UnixEpoch, null, null, null, "S",
+            "<html><head><link rel=\"stylesheet\" href=\"https://news.example/s.css\">"
+            + "<style>@import url(https://news.example/i.css); .title { color: #c00; font-weight: bold } td.cell { padding: 8px }</style></head>"
+            + "<body bgcolor=\"#eeeeee\"><table width=\"600\" cellpadding=\"0\" style=\"border-collapse:collapse\"><tr>"
+            + "<td class=\"cell\" bgcolor=\"#ffffff\" style=\"background:url(https://news.example/bg.png)\"><p class=\"title\" id=\"t\">News</p></td>"
+            + "</tr></table><script>x()</script><form><input></form></body></html>");
+        Assert.Contains("<table width=\"600\" cellpadding=\"0\"", reply);
+        Assert.Contains("bgcolor=\"#ffffff\"", reply);
+        Assert.Matches("<div style=\"background-color: ?(#eeeeee|rgba\\(238, 238, 238, 1\\))", reply);
+        Assert.Matches("<p style=\"[^\"]*color: ?(#c00|rgba?\\(204, 0, 0(, 1)?\\))", reply);
+        Assert.Matches("<td [^>]*padding: ?8px", reply);
+        Assert.DoesNotContain("class=", reply);
+        Assert.DoesNotContain("id=\"t\"", reply);
+        Assert.DoesNotContain("<style", reply);
+        Assert.DoesNotContain("news.example", reply);
+        Assert.DoesNotContain("<script", reply);
+        Assert.DoesNotContain("<form", reply);
+    }
+
+    [Fact]
+    public void The_editor_text_around_a_quote_stays_strict_and_the_quote_keeps_its_own_rules()
+    {
+        var html = OutgoingHtml.SanitizeWithImages(
+            "<p>Mine <img src=\"https://tracker.example/me.gif\"></p>"
+            + "<blockquote data-sockless-quote=\"reply\"><table><tr><td style=\"color:red\"><img src=\"https://news.example/a.png\" onerror=\"x()\">"
+            + "<img src=\"cid:part@x\"><a href=\"javascript:x()\">bad</a><script>x()</script></td></tr></table>"
+            + "<blockquote data-sockless-quote=\"forward\"><p>inner</p></blockquote></blockquote>"
+            + "<p>sockless-quote-0</p>");
+        Assert.DoesNotContain("tracker.example", html);
+        Assert.Contains("<blockquote data-sockless-quote=\"reply\"><table>", html);
+        Assert.Matches("<td style=\"color: ?(red|rgba\\(255, 0, 0, 1\\))\">", html);
+        Assert.Contains("src=\"https://news.example/a.png\"", html);
+        Assert.DoesNotContain("x()", html);
+        Assert.DoesNotContain("<script", html);
+        // A quote inside the quote is just part of it.
+        Assert.Contains("<blockquote><p>inner</p></blockquote>", html);
+        Assert.Contains("<p>sockless-quote-0</p>", html);
+        Assert.Equal(["part@x"], OutgoingHtml.ContentIds(html));
+
+        var kept = OutgoingHtml.KeepImages(html, new HashSet<string>());
+        Assert.Contains("news.example/a.png", kept);
+        Assert.DoesNotContain("cid:", kept);
+    }
+
+    [Fact]
+    public void The_sent_document_leaves_the_quote_looking_as_it_did()
+    {
+        var document = OutgoingHtml.Document(
+            "<p>Mine</p><blockquote data-sockless-quote=\"reply\"><p style=\"margin:12px\">Theirs</p><blockquote><p>Older</p></blockquote></blockquote>");
+        Assert.Contains("<p style=\"margin:0\">Mine</p>", document);
+        Assert.Contains("<blockquote data-sockless-quote=\"reply\" style=\"margin:0 0 0 0.8ex;", document);
+        Assert.Contains("<p style=\"margin:12px\">Theirs</p>", document);
+        Assert.Contains("<blockquote><p>Older</p>", document);
     }
 
     [Fact]

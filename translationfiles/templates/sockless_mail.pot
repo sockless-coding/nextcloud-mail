@@ -169,8 +169,8 @@ msgstr ""
 #: src/frontend/src/App.vue:332
 #: src/frontend/src/components/AssistantComposeDialog.vue:225
 #: src/frontend/src/components/Composer.vue:47
-#: src/frontend/src/components/Composer.vue:558
 #: src/frontend/src/components/Composer.vue:560
+#: src/frontend/src/components/Composer.vue:562
 #: src/frontend/src/components/OAuthSettingsDialog.vue:6
 msgid "Close"
 msgstr ""
@@ -515,17 +515,17 @@ msgid "Change the tone"
 msgstr ""
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:145
-#: src/frontend/src/components/Composer.vue:428
+#: src/frontend/src/components/Composer.vue:430
 msgid "Fix spelling and grammar"
 msgstr ""
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:146
-#: src/frontend/src/components/Composer.vue:429
+#: src/frontend/src/components/Composer.vue:431
 msgid "Make it shorter"
 msgstr ""
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:147
-#: src/frontend/src/components/Composer.vue:430
+#: src/frontend/src/components/Composer.vue:432
 msgid "Make it clearer"
 msgstr ""
 
@@ -678,7 +678,7 @@ msgid "Show folders"
 msgstr ""
 
 #: src/frontend/src/components/CommandBar.vue:15
-#: src/frontend/src/components/Composer.vue:372
+#: src/frontend/src/components/Composer.vue:374
 #: src/frontend/src/store/shortcuts.js:16
 #: src/frontend/src/store/windows.js:163
 msgid "New message"
@@ -793,7 +793,7 @@ msgid "Keyboard shortcuts"
 msgstr ""
 
 #: src/frontend/src/components/CommandBar.vue:189
-#: src/frontend/src/components/Composer.vue:368
+#: src/frontend/src/components/Composer.vue:370
 #: src/frontend/src/components/MessageCard.vue:399
 #: src/frontend/src/components/MessageMenu.vue:128
 #: src/frontend/src/components/ReplyGuardDialog.vue:65
@@ -809,7 +809,7 @@ msgid "Reply all"
 msgstr ""
 
 #: src/frontend/src/components/CommandBar.vue:191
-#: src/frontend/src/components/Composer.vue:370
+#: src/frontend/src/components/Composer.vue:372
 #: src/frontend/src/components/MessageCard.vue:401
 #: src/frontend/src/components/MessageMenu.vue:130
 #: src/frontend/src/store/shortcuts.js:19
@@ -928,263 +928,263 @@ msgstr ""
 msgid "Subject"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:92
-#: src/frontend/src/components/Composer.vue:95
+#: src/frontend/src/components/Composer.vue:94
+#: src/frontend/src/components/Composer.vue:97
 msgid "Message"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:93
-#: src/frontend/src/components/Composer.vue:100
+#: src/frontend/src/components/Composer.vue:95
+#: src/frontend/src/components/Composer.vue:102
 msgid "Write your message"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:106
+#: src/frontend/src/components/Composer.vue:108
 #: src/frontend/src/components/MessageList.vue:242
 #: src/frontend/src/components/ScheduledView.vue:94
 #: src/frontend/src/store/rules.js:114
 msgid "Attachments"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:112
+#: src/frontend/src/components/Composer.vue:114
 msgid "Do not forward {name}"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:112
+#: src/frontend/src/components/Composer.vue:114
 msgid "Forward {name}"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:127
+#: src/frontend/src/components/Composer.vue:129
 msgid "Share link instead"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:131
+#: src/frontend/src/components/Composer.vue:133
 #: src/frontend/src/components/RecipientInput.vue:13
 msgid "Remove {name}"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:147
+#: src/frontend/src/components/Composer.vue:149
 msgid "Send (Ctrl+Enter)"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:153
+#: src/frontend/src/components/Composer.vue:155
 msgid "Uploading…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:153
+#: src/frontend/src/components/Composer.vue:155
 msgid "Send"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:157
-#: src/frontend/src/components/Composer.vue:158
+#: src/frontend/src/components/Composer.vue:159
+#: src/frontend/src/components/Composer.vue:160
 #: src/frontend/src/components/SendLaterDialog.vue:3
 msgid "Send later"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:177
+#: src/frontend/src/components/Composer.vue:179
 #: src/frontend/src/components/ScheduledView.vue:73
 msgid "Pick date and time…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:183
+#: src/frontend/src/components/Composer.vue:185
 msgid "Manage presets…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:192
+#: src/frontend/src/components/Composer.vue:194
 msgid "Attach"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:193
+#: src/frontend/src/components/Composer.vue:195
 msgid "Attach files"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:201
+#: src/frontend/src/components/Composer.vue:203
 msgid "Upload from this device"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:207
+#: src/frontend/src/components/Composer.vue:209
 #: src/frontend/src/store/files.js:73
 msgid "Attach from Files"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:213
+#: src/frontend/src/components/Composer.vue:215
 #: src/frontend/src/store/files.js:169
 msgid "Share link from Files"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:220
+#: src/frontend/src/components/Composer.vue:222
 msgid "Encryption and signature"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:225
+#: src/frontend/src/components/Composer.vue:227
 msgid "Encrypt"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:228
+#: src/frontend/src/components/Composer.vue:230
 msgid "Sign"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:239
+#: src/frontend/src/components/Composer.vue:241
 msgid "Attach my public key"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:245
-#: src/frontend/src/components/Composer.vue:246
+#: src/frontend/src/components/Composer.vue:247
+#: src/frontend/src/components/Composer.vue:248
 #: src/frontend/src/components/MessageCard.vue:56
 #: src/frontend/src/components/MessageCard.vue:57
 #: src/frontend/src/components/OAuthSettingsDialog.vue:21
 msgid "Assistant"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:254
+#: src/frontend/src/components/Composer.vue:256
 msgid "Write the reply…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:254
+#: src/frontend/src/components/Composer.vue:256
 msgid "Write the message…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:269
+#: src/frontend/src/components/Composer.vue:271
 msgid "Write in plain text, without formatting"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:269
+#: src/frontend/src/components/Composer.vue:271
 msgid "Write with formatting"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:274
+#: src/frontend/src/components/Composer.vue:276
 #: src/frontend/src/components/SettingsDialog.vue:263
 msgid "Plain text"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:274
+#: src/frontend/src/components/Composer.vue:276
 #: src/frontend/src/components/SettingsDialog.vue:262
 msgid "Rich text"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:281
-#: src/frontend/src/components/Composer.vue:282
-#: src/frontend/src/components/Composer.vue:599
-#: src/frontend/src/components/Composer.vue:694
+#: src/frontend/src/components/Composer.vue:283
+#: src/frontend/src/components/Composer.vue:284
+#: src/frontend/src/components/Composer.vue:601
+#: src/frontend/src/components/Composer.vue:696
 msgid "Discard"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:305
+#: src/frontend/src/components/Composer.vue:307
 msgid "Switch to plain text?"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:306
+#: src/frontend/src/components/Composer.vue:308
 msgid "The images in the message are removed, and so is its formatting."
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:312
+#: src/frontend/src/components/Composer.vue:314
 msgid "Discard this message?"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:313
+#: src/frontend/src/components/Composer.vue:315
 msgid "What you wrote and attached will be lost, and the saved draft is deleted."
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:313
+#: src/frontend/src/components/Composer.vue:315
 msgid "What you wrote and attached will be lost."
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:319
+#: src/frontend/src/components/Composer.vue:321
 msgid "Save this message as a draft?"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:320
+#: src/frontend/src/components/Composer.vue:322
 msgid "Keep it in Drafts to continue later, or discard what you wrote and attached."
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:369
+#: src/frontend/src/components/Composer.vue:371
 msgid "Reply to all"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:371
+#: src/frontend/src/components/Composer.vue:373
 msgid "Draft"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:377
+#: src/frontend/src/components/Composer.vue:379
 msgid "Saving…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:378
+#: src/frontend/src/components/Composer.vue:380
 msgid "Draft saved {time}"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:379
+#: src/frontend/src/components/Composer.vue:381
 msgid "Could not save the draft"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:391
+#: src/frontend/src/components/Composer.vue:393
 msgid "Encrypted and signed ({kind})"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:394
+#: src/frontend/src/components/Composer.vue:396
 msgid "Encrypted ({kind})"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:396
+#: src/frontend/src/components/Composer.vue:398
 msgid "Signed ({kind})"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:396
+#: src/frontend/src/components/Composer.vue:398
 msgid "Not encrypted"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:406
+#: src/frontend/src/components/Composer.vue:408
 msgid "The message you are answering was encrypted, and yours quotes it. Send it unencrypted anyway?"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:427
+#: src/frontend/src/components/Composer.vue:429
 msgid "Change the tone…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:431
+#: src/frontend/src/components/Composer.vue:433
 msgid "Translate…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:432
+#: src/frontend/src/components/Composer.vue:434
 msgid "Rewrite with your own instruction…"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:474
+#: src/frontend/src/components/Composer.vue:476
 msgid "Write or select some text first."
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:537
+#: src/frontend/src/components/Composer.vue:539
 msgid "Keep rich text"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:538
+#: src/frontend/src/components/Composer.vue:540
 msgid "Switch to plain text"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:552
+#: src/frontend/src/components/Composer.vue:554
 msgid "The draft could not be saved: {error}"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:557
+#: src/frontend/src/components/Composer.vue:559
 msgid "Close and keep the draft"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:559
+#: src/frontend/src/components/Composer.vue:561
 msgid "Close and discard the message"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:598
-#: src/frontend/src/components/Composer.vue:693
+#: src/frontend/src/components/Composer.vue:600
+#: src/frontend/src/components/Composer.vue:695
 msgid "Keep writing"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:600
+#: src/frontend/src/components/Composer.vue:602
 msgid "Save draft"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:701
-#: src/frontend/src/components/Composer.vue:716
+#: src/frontend/src/components/Composer.vue:703
+#: src/frontend/src/components/Composer.vue:718
 #: src/frontend/src/components/MessageCard.vue:532
-#: src/frontend/src/components/RichEditor.vue:648
+#: src/frontend/src/components/RichEditor.vue:657
 msgid "Could not open Files: {error}"
 msgstr ""
 
@@ -2213,6 +2213,7 @@ msgid "Remote images are blocked to protect your privacy."
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:229
+#: src/frontend/src/quotedOriginal.js:223
 msgid "Show images"
 msgstr ""
 
@@ -2913,142 +2914,142 @@ msgstr ""
 msgid "Remove image"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:254
+#: src/frontend/src/components/RichEditor.vue:261
 msgid "Default font"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:263
+#: src/frontend/src/components/RichEditor.vue:270
 msgid "Black"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:264
-#: src/frontend/src/components/RichEditor.vue:277
+#: src/frontend/src/components/RichEditor.vue:271
+#: src/frontend/src/components/RichEditor.vue:284
 msgid "Grey"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:265
+#: src/frontend/src/components/RichEditor.vue:272
 msgid "Red"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:266
+#: src/frontend/src/components/RichEditor.vue:273
 msgid "Orange"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:267
 #: src/frontend/src/components/RichEditor.vue:274
+#: src/frontend/src/components/RichEditor.vue:281
 msgid "Green"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:268
+#: src/frontend/src/components/RichEditor.vue:275
 msgid "Teal"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:269
-#: src/frontend/src/components/RichEditor.vue:275
+#: src/frontend/src/components/RichEditor.vue:276
+#: src/frontend/src/components/RichEditor.vue:282
 msgid "Blue"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:270
+#: src/frontend/src/components/RichEditor.vue:277
 msgid "Purple"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:273
+#: src/frontend/src/components/RichEditor.vue:280
 msgid "Yellow"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:276
+#: src/frontend/src/components/RichEditor.vue:283
 msgid "Pink"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:371
+#: src/frontend/src/components/RichEditor.vue:380
 msgid "Bold"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:372
+#: src/frontend/src/components/RichEditor.vue:381
 msgid "Italic"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:373
+#: src/frontend/src/components/RichEditor.vue:382
 msgid "Underline"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:374
+#: src/frontend/src/components/RichEditor.vue:383
 msgid "Strikethrough"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:378
+#: src/frontend/src/components/RichEditor.vue:387
 msgid "Bulleted list"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:379
+#: src/frontend/src/components/RichEditor.vue:388
 msgid "Numbered list"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:380
+#: src/frontend/src/components/RichEditor.vue:389
 msgid "Quote"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:381
+#: src/frontend/src/components/RichEditor.vue:390
 msgid "Align left"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:382
+#: src/frontend/src/components/RichEditor.vue:391
 msgid "Center"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:383
+#: src/frontend/src/components/RichEditor.vue:392
 msgid "Align right"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:559
-#: src/frontend/src/components/RichEditor.vue:759
+#: src/frontend/src/components/RichEditor.vue:568
+#: src/frontend/src/components/RichEditor.vue:768
 msgid "Could not upload {name}: {error}"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:638
+#: src/frontend/src/components/RichEditor.vue:647
 msgid "{count} image of the pasted content could not be added."
 msgid_plural "{count} images of the pasted content could not be added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/RichEditor.vue:674
-#: src/frontend/src/components/RichEditor.vue:686
+#: src/frontend/src/components/RichEditor.vue:683
+#: src/frontend/src/components/RichEditor.vue:695
 msgid "Could not add {name}: {error}"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:676
+#: src/frontend/src/components/RichEditor.vue:685
 msgid "it cannot be shown in a message"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:734
+#: src/frontend/src/components/RichEditor.vue:743
 msgid "Small"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:734
+#: src/frontend/src/components/RichEditor.vue:743
 msgid "200 pixels wide"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:735
+#: src/frontend/src/components/RichEditor.vue:744
 msgid "Medium"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:735
+#: src/frontend/src/components/RichEditor.vue:744
 msgid "400 pixels wide"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:736
+#: src/frontend/src/components/RichEditor.vue:745
 msgid "Large"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:736
+#: src/frontend/src/components/RichEditor.vue:745
 msgid "640 pixels wide"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:737
+#: src/frontend/src/components/RichEditor.vue:746
 msgid "Fit"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:737
+#: src/frontend/src/components/RichEditor.vue:746
 msgid "As large as it is, at most as wide as the message"
 msgstr ""
 
@@ -3860,6 +3861,34 @@ msgstr ""
 msgid "Could not change the order: {error}"
 msgstr ""
 
+#: src/frontend/src/quotedOriginal.js:224
+msgid "Load the quoted message's images through this server"
+msgstr ""
+
+#: src/frontend/src/quotedOriginal.js:225
+msgid "Edit quote"
+msgstr ""
+
+#: src/frontend/src/quotedOriginal.js:226
+msgid "Turn the quote into text you can edit. Layout the editor cannot keep (tables, columns, remote images) is lost."
+msgstr ""
+
+#: src/frontend/src/quotedOriginal.js:228
+msgid "Remove quote"
+msgstr ""
+
+#: src/frontend/src/quotedOriginal.js:228
+msgid "Send without the quoted message"
+msgstr ""
+
+#: src/frontend/src/quotedOriginal.js:246
+msgid "Forwarded message"
+msgstr ""
+
+#: src/frontend/src/quotedOriginal.js:246
+msgid "Quoted message"
+msgstr ""
+
 #: src/frontend/src/store/actions.js:55
 msgid "{action} failed: {error}"
 msgstr ""
@@ -3962,41 +3991,41 @@ msgstr ""
 msgid "The Assistant task no longer exists."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:52
+#: src/frontend/src/store/compose.js:53
 msgid "Send or discard the message you are writing first."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:174
+#: src/frontend/src/store/compose.js:183
 msgid "The message you are answering is encrypted. Unlock your key to quote it."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:228
+#: src/frontend/src/store/compose.js:239
 msgid "This draft is encrypted. Unlock your key to continue it."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:537
+#: src/frontend/src/store/compose.js:565
 msgid "Draft saved in Drafts"
 msgstr ""
 
-#: src/frontend/src/store/compose.js:569
+#: src/frontend/src/store/compose.js:597
 #: src/frontend/src/store/scheduled.js:143
 msgid "Message sent"
 msgstr ""
 
-#: src/frontend/src/store/compose.js:587
+#: src/frontend/src/store/compose.js:615
 msgid "Wait until all attachments and images are uploaded."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:595
+#: src/frontend/src/store/compose.js:623
 msgid "You have sent many messages in a short time. Wait a few minutes and try again."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:599
+#: src/frontend/src/store/compose.js:627
 #: src/SocklessMail.Api/Crypto/OutgoingSecurity.cs:172
 msgid "Unlock your key to sign this message."
 msgstr ""
 
-#: src/frontend/src/store/compose.js:611
+#: src/frontend/src/store/compose.js:639
 #: src/frontend/src/store/scheduled.js:156
 msgid "Scheduled for {time}"
 msgstr ""
@@ -4994,84 +5023,84 @@ msgstr ""
 msgid "This name is reserved."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:115
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:123
 msgid "Unlock your key to read the message you are answering."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:116
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:124
 msgid "The encrypted message cannot be decrypted with your keys."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:299
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:307
 msgid "A Drafts folder could not be created."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:336
 msgid "Add at least one recipient."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:333
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:341
 msgid "At most {max} recipients per message."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:339
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:347
 msgid "The subject is too long."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:346
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:354
 msgid "The message is too long."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:355
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:363
 msgid "At most {max} attachments per message."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:361
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:369
 msgid "At most {max} images per message."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:368
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:376
 msgid "An attachment has expired or was removed. Attach it again."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:390
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:398
 msgid "An image in the message has expired or was removed. Insert it again."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:478
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
 msgid "Attachments and images may total at most {megabytes} MB."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:494
 msgid "Attachments and images of an encrypted message can only be sent or saved encrypted. Turn on Encrypt, or remove them."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:539
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
 msgid "The server refused the recipient {address}."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:543
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:551
 msgid "The server does not accept {address} as the sender."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:555
 msgid "The server refused the message (it may be too large)."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:552
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:560
 msgid "The connection broke while sending. Check Sent before trying again."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:580
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:588
 msgid "The message was sent, but this account has no Sent folder to keep a copy in."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:595
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:603
 msgid "The message was sent, but the copy could not be saved to Sent."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:641
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:693
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:649
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:701
 msgid "An attachment of the forwarded message no longer exists."
 msgstr ""
 

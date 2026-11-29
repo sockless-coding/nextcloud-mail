@@ -87,6 +87,8 @@
 				ref="editor"
 				v-model="draft.html"
 				class="composer__editor"
+				:quote="draft.quote"
+				@show-quote-images="draft.quote.shown = true"
 				@normalized="onNormalized"
 				@attach="(files) => files.forEach(attach)"
 				:label="t('sockless_mail', 'Message')"

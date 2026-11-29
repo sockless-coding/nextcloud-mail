@@ -27,7 +27,8 @@ public sealed record DraftSource(string FolderId, string MessageId, ReplyMode Mo
 /// </summary>
 public sealed record DraftDto(
     string To, string Cc, string Bcc, string Subject, string Text, string Html, AttachmentDto[] ForwardedAttachments, DraftSource Source,
-    InlineImageDto[] InlineImages, SecurityInput? Security = null, bool SourceIsHtml = false);
+    InlineImageDto[] InlineImages, SecurityInput? Security = null, bool SourceIsHtml = false,
+    IReadOnlyDictionary<string, string>? RemoteImages = null);
 
 /// <summary>An image in a draft's HTML (<c>src="cid:ContentId"</c>) and the part of the source holding it.</summary>
 public sealed record InlineImageDto(string ContentId, string PartId);

@@ -232,6 +232,7 @@ import { BubbleMenu } from '@tiptap/vue-3/menus'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { apiBase, apiGetBlob } from '../api.js'
 import { dataUrlFile, INLINE_IMAGE_TYPES, placeholderUrl, prepareImage } from '../images.js'
+import { htmlOf, QuotedOriginal, quotesHaveImages, unmarkQuotes } from '../quotedOriginal.js'
 import { adoptImage, discardImage, imageJob, importImage, objectUrl, uploadContentUrl, uploadImage } from '../store/compose.js'
 import { copyFromFiles, pickImages } from '../store/files.js'
 
@@ -243,12 +244,18 @@ const props = defineProps({
 	modelValue: { type: String, default: '' },
 	label: { type: String, required: true },
 	placeholder: { type: String, default: '' },
+	/** The quoted original's images: what QuotedOriginal's context() gives (see compose.js). */
+	quote: { type: Object, default: null },
 })
 /**
  * normalized: the loaded content as the editor writes it (see Composer.vue).
  * attach: files dropped or pasted that are not images, for the composer to attach.
  */
-const emit = defineEmits(['update:modelValue', 'normalized', 'attach'])
+const emit = defineEmits(['update:modelValue', 'normalized', 'attach', 'showQuoteImages'])
+
+/** The quotes' node views, redrawn when their images may load. */
+const quoteViews = new Set()
+watch(() => props.quote?.shown, () => quoteViews.forEach((view) => view.render()))
 
 const FONTS = [
 	{ label: t('sockless_mail', 'Default font'), value: '' },
@@ -323,6 +330,7 @@ const editor = useEditor({
 		TextAlign.configure({ types: ['heading', 'paragraph'] }),
 		Placeholder.configure({ placeholder: () => props.placeholder }),
 		MailImage,
+		QuotedOriginal.configure({ context: () => props.quote ?? {}, onShowImages: () => emit('showQuoteImages'), views: quoteViews }),
 	],
 	editorProps: {
 		attributes: { 'aria-label': props.label, role: 'textbox', 'aria-multiline': 'true', spellcheck: 'true' },
@@ -333,6 +341,7 @@ const editor = useEditor({
 		// until then a placeholder shows, so the browser does not load them from elsewhere.
 		transformPastedHTML: (html) => {
 			const document = new DOMParser().parseFromString(html, 'text/html')
+			unmarkQuotes(document)
 			for (const img of document.querySelectorAll('img:not([data-cid])')) {
 				const source = importable(img.getAttribute('src') ?? '')
 				if (source) {
@@ -346,18 +355,18 @@ const editor = useEditor({
 		},
 	},
 	onUpdate: ({ editor: e, transaction }) => {
-		emit('update:modelValue', e.isEmpty ? '' : e.getHTML())
+		emit('update:modelValue', e.isEmpty ? '' : htmlOf(e))
 		if (['paste', 'drop'].includes(transaction.getMeta('uiEvent'))) {
 			window.setTimeout(startImports)
 		}
 	},
 	// After the first tick, so plugins that adjust the loaded document (a trailing paragraph) are done.
-	onCreate: ({ editor: e }) => window.setTimeout(() => emit('normalized', e.isEmpty ? '' : e.getHTML())),
+	onCreate: ({ editor: e }) => window.setTimeout(() => emit('normalized', e.isEmpty ? '' : htmlOf(e))),
 })
 
 // Changes from outside (switching from plain text) replace the content.
 watch(() => props.modelValue, (value) => {
-	const current = editor.value?.isEmpty ? '' : editor.value?.getHTML()
+	const current = !editor.value || editor.value.isEmpty ? '' : htmlOf(editor.value)
 	if (editor.value && value !== current) {
 		editor.value.commands.setContent(value, { emitUpdate: false })
 	}
@@ -781,7 +790,7 @@ watch(() => imageAttrs.value.cid, () => { editingAlt.value = false })
 
 /** Whether the text has images (lost when switching to plain text). */
 function hasImages() {
-	return findImages(() => true).length > 0
+	return findImages(() => true).length > 0 || quotesHaveImages(editor.value)
 }
 
 /**
@@ -797,7 +806,8 @@ function ownEnd() {
 	doc.forEach((node, position, index) => nodes.push({ node, position, index }))
 	for (const { node, position, index } of nodes) {
 		const text = node.textContent
-		if ((/wrote:\s*$/.test(text) && doc.maybeChild(index + 1)?.type.name === 'blockquote') || text.startsWith('---------- Forwarded message')) {
+		const next = doc.maybeChild(index + 1)?.type.name
+		if ((/wrote:\s*$/.test(text) && ['blockquote', 'quotedOriginal'].includes(next)) || text.startsWith('---------- Forwarded message') || node.type.name === 'quotedOriginal') {
 			end = position
 			break
 		}
@@ -1169,5 +1179,60 @@ defineExpose({ getText, focus, insertLinks, insertImages, hasImages, assistantTa
 	height: 0;
 	color: var(--color-text-maxcontrast);
 	pointer-events: none;
+}
+/* The quoted original (quotedOriginal.js): shown as it is sent, on white like a mail program shows it. */
+.rich-editor__content :deep(.quoted-original) {
+	margin: 4px 0;
+	border-radius: var(--border-radius-large);
+	border: 1px solid var(--color-border);
+	overflow: hidden;
+}
+
+.rich-editor__content :deep(.quoted-original--reply .quoted-original__content) {
+	border-left: 3px solid var(--color-border-dark);
+}
+
+.rich-editor__content :deep(.quoted-original.ProseMirror-selectednode) {
+	outline: 2px solid var(--color-primary-element);
+}
+
+.rich-editor__content :deep(.quoted-original__bar) {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 4px 2px 10px;
+	background: var(--color-background-dark);
+	font-size: 0.9em;
+	user-select: none;
+}
+
+.rich-editor__content :deep(.quoted-original__label) {
+	flex: 1;
+	color: var(--color-text-maxcontrast);
+}
+
+.rich-editor__content :deep(.quoted-original__button) {
+	min-height: 28px;
+	padding: 0 8px;
+	border: none;
+	border-radius: var(--border-radius-element);
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: inherit;
+	cursor: pointer;
+}
+
+.rich-editor__content :deep(.quoted-original__button:hover),
+.rich-editor__content :deep(.quoted-original__button:focus-visible) {
+	background: var(--color-background-hover);
+}
+
+.rich-editor__content :deep(.quoted-original__button[hidden]) {
+	display: none;
+}
+
+.rich-editor__content :deep(.quoted-original__content) {
+	padding: 8px 10px;
+	background: #fff;
 }
 </style>

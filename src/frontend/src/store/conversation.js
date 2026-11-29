@@ -271,7 +271,13 @@ export async function replyFrom(mode, where = openLocation(), messageId = mailbo
 		conversationState.guard = guard
 		return
 	}
-	await composeReply(mode, where, messageId)
+	await composeReply(mode, where, messageId, { imagesShown: imagesShownFor(messageId) })
+}
+
+/** Whether a message of the conversation is shown with its remote images; undefined when not loaded here. */
+function imagesShownFor(messageId) {
+	const entry = conversationState.entries.find((e) => e.message.id === messageId)
+	return entry?.full ? !!entry.full.remoteContentAllowed : undefined
 }
 
 /**
@@ -287,7 +293,7 @@ export async function answerGuard(guard, target, addDropped) {
 		return
 	}
 	const addCc = addDropped && guard.mode === 'replyAll' ? droppedBy(entry) : []
-	await composeReply(guard.mode, entry.where, entry.message.id, { addCc })
+	await composeReply(guard.mode, entry.where, entry.message.id, { addCc, imagesShown: imagesShownFor(entry.message.id) })
 }
 
 /** "Show them": brings the newer messages the guard named into sight. */

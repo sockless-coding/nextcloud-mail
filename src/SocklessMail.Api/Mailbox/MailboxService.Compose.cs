@@ -78,36 +78,44 @@ public sealed partial class MailboxService
                 .ToArray();
             var shown = images.Select(i => i.ContentId).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+            // A quote's remote images stay as they are; the composer may show them through the proxy.
+            Dictionary<string, string> Proxied(string fragment) => OutgoingHtml.RemoteImages(fragment)
+                .ToDictionary(url => url, url => $"image-proxy?token={proxyTokens.Create(account.OwnerUserId, url)}", StringComparer.Ordinal);
+
             if (mode == ReplyMode.Edit)
             {
+                var saved = OutgoingHtml.KeepImages(OutgoingHtml.SanitizeWithImages(html), shown);
                 return new DraftDto(
                     envelope.To?.ToString() ?? "",
                     envelope.Cc?.ToString() ?? "",
                     envelope.Bcc?.ToString() ?? "",
                     envelope.Subject ?? "",
                     text,
-                    OutgoingHtml.KeepImages(OutgoingHtml.SanitizeWithImages(html), shown),
+                    saved,
                     attachments,
                     new DraftSource(folderId, messageId, mode),
                     images,
                     OutgoingSecurity.FromHeader(summary.Headers?[OutgoingSecurity.DraftHeader]) ?? security,
-                    sourceIsHtml);
+                    sourceIsHtml,
+                    Proxied(saved));
             }
 
             var (to, cc) = ReplyBuilder.Recipients(mode, envelope.From, envelope.ReplyTo, envelope.To, envelope.Cc, account.EmailAddress);
             var date = MessageDate(summary);
+            var quoted = OutgoingHtml.Quote(mode, date, envelope.From, envelope.To, envelope.Cc, subjectOfSource, html, shown);
             return new DraftDto(
                 to.ToString(),
                 cc.ToString(),
                 "",
                 ReplyBuilder.Subject(mode, subjectOfSource),
                 ReplyBuilder.QuotedText(mode, date, envelope.From, envelope.To, envelope.Cc, subjectOfSource, text),
-                OutgoingHtml.Quote(mode, date, envelope.From, envelope.To, envelope.Cc, subjectOfSource, html, shown),
+                quoted,
                 mode == ReplyMode.Forward ? attachments : [],
                 new DraftSource(folderId, messageId, mode),
                 images,
                 security,
-                sourceIsHtml);
+                sourceIsHtml,
+                Proxied(quoted));
         }, ct);
 
     /// <summary>Why an encrypted message could not be opened to answer it: a locked key (to unlock), or no key at all.</summary>
