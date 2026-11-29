@@ -36,6 +36,9 @@ app (`socklessmail`) share version numbers, so this file covers both.
 - Frontend dependencies updated for advisories in `fast-xml-parser`, `minimatch` and others
   (non-breaking fixes only).
 
+### Fixed
+- Companion app: its App Store summary was longer than the 128 characters the store allows.
+
 ## [0.60.0] - 2026-11-29
 
 ### Added

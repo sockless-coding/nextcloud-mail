@@ -4,7 +4,7 @@
 	<id>socklessmail</id>
 	<!-- Also the name of the installed web app: Nextcloud's manifest for this page takes it from here. -->
 	<name>Sockless Mail</name>
-	<summary>Companion to Sockless Mail: a short web address, an installable browser app with an unread count, and importing accounts from Nextcloud Mail</summary>
+	<summary>Companion to Sockless Mail: a short web address, an installable app with an unread count, and import from Nextcloud Mail</summary>
 	<description><![CDATA[**Optional companion to the Sockless Mail External App** (app id `sockless_mail`). Install Sockless Mail first; this app adds nothing on its own.
 
 - **A short address**: the mail page opens at `/apps/socklessmail/` instead of AppAPI's `/apps/app_api/embedded/sockless_mail/sockless_mail`, and the Sockless Mail entry of the app menu points there. AppAPI's address keeps working.
