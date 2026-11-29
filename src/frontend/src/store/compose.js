@@ -4,6 +4,7 @@ import { reactive } from 'vue'
 import { apiBase, apiGet, apiGetBlob, apiSend, apiUpload } from '../api.js'
 import { accountsState } from './accounts.js'
 import { UnlockCancelled, withUnlockedKey } from './crypto.js'
+import { QUOTE_ATTRIBUTE } from '../quotedOriginal.js'
 import { layout } from './layout.js'
 import { ActionError, deleteMessages, loadFolders, mailboxState, messagesById, openLocation, partUrl, refreshMessages } from './mailbox.js'
 import { searchState } from './search.js'
@@ -113,6 +114,11 @@ function emptyDraft(accountId) {
 		security: { encrypt: false, sign: false, kind: 'openpgp', attachKey: false },
 		/** Answering encrypted mail: turning encryption off asks first. */
 		sourceEncrypted: false,
+		/**
+		 * The quoted original's images (see quotedOriginal.js): object URLs of its parts by
+		 * Content-ID, proxy paths of its remote ones by URL, and whether those may load.
+		 */
+		quote: { images: {}, remote: {}, shown: false },
 	}
 }
 
@@ -148,6 +154,7 @@ function fromServer(accountId, draft, extra = {}) {
 		text: draft.text,
 		initialText: draft.text,
 		source: draft.source,
+		quote: { images: draft.quoteImages ?? {}, remote: draft.remoteImages ?? {}, shown: false },
 		forwarded: draft.forwardedAttachments.map((a) => ({ ...a, include: true })),
 		security: { encrypt: false, sign: false, kind: 'openpgp', attachKey: false, ...(draft.security ?? {}) },
 		sourceEncrypted: !!draft.security?.encrypt && draft.source?.mode !== 'edit',
@@ -162,10 +169,12 @@ function fromServer(accountId, draft, extra = {}) {
  * @param {'reply'|'replyAll'|'forward'} mode what to do
  * @param {{accountId: string, folderId: string}} where the message's folder
  * @param {string} messageId the message
- * @param {{addCc?: {name: string|null, address: string}[]}} options people to add to Cc (a reply all
- *     that brings back those an earlier reply left out)
+ * @param {{addCc?: {name: string|null, address: string}[], imagesShown?: boolean}} options addCc: people
+ *     to add to Cc (a reply all that brings back those an earlier reply left out); imagesShown:
+ *     the message is shown with its remote images, so the quote shows them too (by default:
+ *     whether the open message is)
  */
-export async function composeReply(mode, where = openLocation(), messageId = mailboxState.open.id, { addCc = [] } = {}) {
+export async function composeReply(mode, where = openLocation(), messageId = mailboxState.open.id, { addCc = [], imagesShown } = {}) {
 	if (composeInWindow({ mode, account: where.accountId, folder: where.folderId, message: messageId }) || busy()) {
 		return
 	}
@@ -176,8 +185,10 @@ export async function composeReply(mode, where = openLocation(), messageId = mai
 		return
 	}
 	// The quoted original's own images go along.
-	const html = await withImages(draft.html, draft.inlineImages, (partId) => partUrl(accountId, folderId, messageId, partId))
-	show(fromServer(accountId, { ...draft, html, cc: withCc(draft, addCc) }))
+	const { html, quoteImages } = await withImages(draft.html, draft.inlineImages, (partId) => partUrl(accountId, folderId, messageId, partId))
+	const prefilled = fromServer(accountId, { ...draft, html, quoteImages, cc: withCc(draft, addCc) })
+	prefilled.quote.shown = imagesShown ?? (mailboxState.open.id === messageId && !!mailboxState.open.message?.remoteContentAllowed)
+	show(prefilled)
 }
 
 /**
@@ -229,8 +240,8 @@ export async function composeEdit(where = openLocation(), messageId = mailboxSta
 	if (!draft) {
 		return
 	}
-	const html = await withImages(draft.html, draft.inlineImages, (partId) => partUrl(accountId, folderId, messageId, partId))
-	show(fromServer(accountId, { ...draft, html }, { saved: { folderId, messageId } }))
+	const { html, quoteImages } = await withImages(draft.html, draft.inlineImages, (partId) => partUrl(accountId, folderId, messageId, partId))
+	show(fromServer(accountId, { ...draft, html, quoteImages }, { saved: { folderId, messageId } }))
 }
 
 /**
@@ -247,7 +258,7 @@ export async function handOverDraft() {
 	}
 	const draft = JSON.parse(JSON.stringify(composer.draft))
 	const blobs = new Map()
-	for (const url of new Set(`${draft.html}${draft.initialHtml}`.match(/blob:[^"'\s)]+/g) ?? [])) {
+	for (const url of new Set(`${draft.html}${draft.initialHtml}${JSON.stringify(draft.quote ?? {})}`.match(/blob:[^"'\s)]+/g) ?? [])) {
 		// One this module did not make is shown broken there; the image itself is kept by its Content-ID.
 		if (objectUrls.has(url)) {
 			blobs.set(url, objectUrls.get(url))
@@ -268,6 +279,11 @@ export async function adoptDraft({ draft, blobs }) {
 		const local = objectUrl(new Blob([await blob.arrayBuffer()], { type: blob.type }))
 		draft.html = draft.html.replaceAll(url, local)
 		draft.initialHtml = draft.initialHtml.replaceAll(url, local)
+		for (const [cid, src] of Object.entries(draft.quote?.images ?? {})) {
+			if (src === url) {
+				draft.quote.images[cid] = local
+			}
+		}
 	}
 	show({ ...draft, imageJobs: 0 })
 	if (draft.saved) {
@@ -296,10 +312,14 @@ export function objectUrl(blob) {
  * The draft's HTML with its images (src="cid:…", parts of the draft) shown from object URLs:
  * fetched once, so they still show once the draft they came from has been replaced.
  * An image that cannot be fetched keeps its Content-ID, and so stays in the message.
+ * A quoted original's images keep their cid: (its HTML stays as it is, see quotedOriginal.js);
+ * quoteImages are their object URLs, by Content-ID in lower case.
+ *
+ * @return {Promise<{html: string, quoteImages: Record<string, string>}>}
  */
 async function withImages(html, images, urlOf) {
 	if (!images?.length) {
-		return html
+		return { html, quoteImages: {} }
 	}
 	const sources = new Map(await Promise.all(images.map(async (image) => {
 		try {
@@ -309,7 +329,15 @@ async function withImages(html, images, urlOf) {
 		}
 	})))
 	const document = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
+	const quoteImages = {}
 	for (const img of document.body.querySelectorAll('img[src^="cid:"]')) {
+		if (img.closest(`[${QUOTE_ATTRIBUTE}]`)) {
+			const key = img.getAttribute('src').slice(4).toLowerCase()
+			if (sources.get(key)) {
+				quoteImages[key] = sources.get(key)
+			}
+			continue
+		}
 		const contentId = img.getAttribute('src').slice(4)
 		img.setAttribute('data-cid', contentId)
 		const src = sources.get(contentId.toLowerCase())
@@ -317,7 +345,7 @@ async function withImages(html, images, urlOf) {
 			img.setAttribute('src', src)
 		}
 	}
-	return document.body.innerHTML
+	return { html: document.body.innerHTML, quoteImages }
 }
 
 /** The Content-ID of an image that is an upload (OutgoingHtml.UploadContentId on the server). */

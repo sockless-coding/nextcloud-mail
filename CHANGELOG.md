@@ -7,6 +7,16 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.56.1] - 2026-11-29
+
+### Fixed
+- Replying to or forwarding HTML mail no longer turns the original into unformatted text. The
+  quoted original keeps its layout (tables, colours, fonts; its stylesheet is moved into the
+  elements) and its images, and shows in the composer as one block that can be removed or turned
+  into ordinary text to edit it. Its remote images are sent as the original had them; the composer
+  loads them through the image proxy only when the message was shown with images, or after
+  "Show images".
+
 ## [0.56.0] - 2026-11-28
 
 ### Added
@@ -126,7 +136,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.0...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.1...HEAD
+[0.56.1]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.0...v0.56.1
 [0.56.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.53.0...v0.54.0

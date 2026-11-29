@@ -300,8 +300,9 @@ public sealed class DraftTests(GreenMailFixture mail) : IAsyncLifetime
         var draft = await Json(await _client.GetAsync($"{Base}/folders/{MailboxIds.FolderId("INBOX")}/messages/{id}/draft?mode=reply", Ct));
         var html = draft.GetProperty("html").GetString()!;
         Assert.StartsWith("<p></p>", html);
-        Assert.Contains("<blockquote><div>The <b>plan</b></div></blockquote>", html);
-        Assert.Contains("&quot;Olga &lt;Original&gt;&quot;", html);
+        // Marked as the quoted original, which the editor keeps as it is.
+        Assert.Contains("<blockquote data-sockless-quote=\"reply\"><div>The <b>plan</b></div></blockquote>", html);
+        Assert.Contains("\"Olga &lt;Original&gt;\"", html);
         Assert.Contains("> The plan", draft.GetProperty("text").GetString());
         Assert.Equal("", draft.GetProperty("bcc").GetString());
         // The composer opens in rich text for it, whatever its default.
@@ -311,7 +312,7 @@ public sealed class DraftTests(GreenMailFixture mail) : IAsyncLifetime
     [Theory]
     [InlineData("reply")]
     [InlineData("forward")]
-    public async Task Quoted_originals_keep_their_inline_images(string mode)
+    public async Task Quoted_originals_keep_their_inline_and_remote_images(string mode)
     {
         var subject = Unique($"Pictured {mode}");
         var original = new MimeMessage { Subject = subject };
@@ -334,8 +335,11 @@ public sealed class DraftTests(GreenMailFixture mail) : IAsyncLifetime
         var inbox = MailboxIds.FolderId("INBOX");
         var draft = await Json(await _client.GetAsync($"{Base}/folders/{inbox}/messages/{id}/draft?mode={mode}", Ct));
         var html = draft.GetProperty("html").GetString()!;
-        Assert.Contains("<img alt=\"Logo\" src=\"cid:logo@olga.example\">", html);
-        Assert.DoesNotContain("tracker.example", html);
+        Assert.Contains("<img src=\"cid:logo@olga.example\" alt=\"Logo\">", html);
+        Assert.Contains("<img src=\"https://tracker.example/t.gif\">", html);
+        // The composer may show it, through the proxy only.
+        var proxied = draft.GetProperty("remoteImages").GetProperty("https://tracker.example/t.gif").GetString()!;
+        Assert.StartsWith("image-proxy?token=", proxied);
         var image = Assert.Single(draft.GetProperty("inlineImages").EnumerateArray());
         Assert.Equal("logo@olga.example", image.GetProperty("contentId").GetString());
         // Not offered as an attachment to forward: it goes along as part of the text.
@@ -350,6 +354,9 @@ public sealed class DraftTests(GreenMailFixture mail) : IAsyncLifetime
         }, Ct));
         var (sent, _) = Assert.Single(await FindAsync(Recipient, "INBOX", subject));
         Assert.Contains("src=\"cid:logo@olga.example\"", sent.HtmlBody);
+        // As the original had it: the recipient's mail program decides whether to load it.
+        Assert.Contains("src=\"https://tracker.example/t.gif\"", sent.HtmlBody);
+        Assert.Contains("data-sockless-quote=", sent.HtmlBody);
         InlineImage(sent, "logo@olga.example");
     }
 

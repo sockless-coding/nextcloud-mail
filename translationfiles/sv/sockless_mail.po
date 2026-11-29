@@ -179,8 +179,8 @@ msgstr "Ta bort {name}? Det går inte att ångra."
 #: src/frontend/src/App.vue:332
 #: src/frontend/src/components/AssistantComposeDialog.vue:225
 #: src/frontend/src/components/Composer.vue:47
-#: src/frontend/src/components/Composer.vue:558
 #: src/frontend/src/components/Composer.vue:560
+#: src/frontend/src/components/Composer.vue:562
 #: src/frontend/src/components/OAuthSettingsDialog.vue:6
 msgid "Close"
 msgstr "Stäng"
@@ -525,17 +525,17 @@ msgid "Change the tone"
 msgstr "Ändra tonen"
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:145
-#: src/frontend/src/components/Composer.vue:428
+#: src/frontend/src/components/Composer.vue:430
 msgid "Fix spelling and grammar"
 msgstr "Rätta stavning och grammatik"
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:146
-#: src/frontend/src/components/Composer.vue:429
+#: src/frontend/src/components/Composer.vue:431
 msgid "Make it shorter"
 msgstr "Gör det kortare"
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:147
-#: src/frontend/src/components/Composer.vue:430
+#: src/frontend/src/components/Composer.vue:432
 msgid "Make it clearer"
 msgstr "Gör det tydligare"
 
@@ -688,7 +688,7 @@ msgid "Show folders"
 msgstr "Visa mappar"
 
 #: src/frontend/src/components/CommandBar.vue:15
-#: src/frontend/src/components/Composer.vue:372
+#: src/frontend/src/components/Composer.vue:374
 #: src/frontend/src/store/shortcuts.js:16
 #: src/frontend/src/store/windows.js:163
 msgid "New message"
@@ -803,7 +803,7 @@ msgid "Keyboard shortcuts"
 msgstr "Kortkommandon"
 
 #: src/frontend/src/components/CommandBar.vue:189
-#: src/frontend/src/components/Composer.vue:368
+#: src/frontend/src/components/Composer.vue:370
 #: src/frontend/src/components/MessageCard.vue:399
 #: src/frontend/src/components/MessageMenu.vue:128
 #: src/frontend/src/components/ReplyGuardDialog.vue:65
@@ -819,7 +819,7 @@ msgid "Reply all"
 msgstr "Svara alla"
 
 #: src/frontend/src/components/CommandBar.vue:191
-#: src/frontend/src/components/Composer.vue:370
+#: src/frontend/src/components/Composer.vue:372
 #: src/frontend/src/components/MessageCard.vue:401
 #: src/frontend/src/components/MessageMenu.vue:130
 #: src/frontend/src/store/shortcuts.js:19
@@ -938,263 +938,263 @@ msgstr "Dold kopia"
 msgid "Subject"
 msgstr "Ämne"
 
-#: src/frontend/src/components/Composer.vue:92
-#: src/frontend/src/components/Composer.vue:95
+#: src/frontend/src/components/Composer.vue:94
+#: src/frontend/src/components/Composer.vue:97
 msgid "Message"
 msgstr "Meddelande"
 
-#: src/frontend/src/components/Composer.vue:93
-#: src/frontend/src/components/Composer.vue:100
+#: src/frontend/src/components/Composer.vue:95
+#: src/frontend/src/components/Composer.vue:102
 msgid "Write your message"
 msgstr "Skriv ditt meddelande"
 
-#: src/frontend/src/components/Composer.vue:106
+#: src/frontend/src/components/Composer.vue:108
 #: src/frontend/src/components/MessageList.vue:242
 #: src/frontend/src/components/ScheduledView.vue:94
 #: src/frontend/src/store/rules.js:114
 msgid "Attachments"
 msgstr "Bilagor"
 
-#: src/frontend/src/components/Composer.vue:112
+#: src/frontend/src/components/Composer.vue:114
 msgid "Do not forward {name}"
 msgstr "Vidarebefordra inte {name}"
 
-#: src/frontend/src/components/Composer.vue:112
+#: src/frontend/src/components/Composer.vue:114
 msgid "Forward {name}"
 msgstr "Vidarebefordra {name}"
 
-#: src/frontend/src/components/Composer.vue:127
+#: src/frontend/src/components/Composer.vue:129
 msgid "Share link instead"
 msgstr "Dela länk i stället"
 
-#: src/frontend/src/components/Composer.vue:131
+#: src/frontend/src/components/Composer.vue:133
 #: src/frontend/src/components/RecipientInput.vue:13
 msgid "Remove {name}"
 msgstr "Ta bort {name}"
 
-#: src/frontend/src/components/Composer.vue:147
+#: src/frontend/src/components/Composer.vue:149
 msgid "Send (Ctrl+Enter)"
 msgstr "Skicka (Ctrl+Enter)"
 
-#: src/frontend/src/components/Composer.vue:153
+#: src/frontend/src/components/Composer.vue:155
 msgid "Uploading…"
 msgstr "Laddar upp …"
 
-#: src/frontend/src/components/Composer.vue:153
+#: src/frontend/src/components/Composer.vue:155
 msgid "Send"
 msgstr "Skicka"
 
-#: src/frontend/src/components/Composer.vue:157
-#: src/frontend/src/components/Composer.vue:158
+#: src/frontend/src/components/Composer.vue:159
+#: src/frontend/src/components/Composer.vue:160
 #: src/frontend/src/components/SendLaterDialog.vue:3
 msgid "Send later"
 msgstr "Skicka senare"
 
-#: src/frontend/src/components/Composer.vue:177
+#: src/frontend/src/components/Composer.vue:179
 #: src/frontend/src/components/ScheduledView.vue:73
 msgid "Pick date and time…"
 msgstr "Välj datum och tid …"
 
-#: src/frontend/src/components/Composer.vue:183
+#: src/frontend/src/components/Composer.vue:185
 msgid "Manage presets…"
 msgstr "Hantera förval …"
 
-#: src/frontend/src/components/Composer.vue:192
+#: src/frontend/src/components/Composer.vue:194
 msgid "Attach"
 msgstr "Bifoga"
 
-#: src/frontend/src/components/Composer.vue:193
+#: src/frontend/src/components/Composer.vue:195
 msgid "Attach files"
 msgstr "Bifoga filer"
 
-#: src/frontend/src/components/Composer.vue:201
+#: src/frontend/src/components/Composer.vue:203
 msgid "Upload from this device"
 msgstr "Ladda upp från den här enheten"
 
-#: src/frontend/src/components/Composer.vue:207
+#: src/frontend/src/components/Composer.vue:209
 #: src/frontend/src/store/files.js:73
 msgid "Attach from Files"
 msgstr "Bifoga från Filer"
 
-#: src/frontend/src/components/Composer.vue:213
+#: src/frontend/src/components/Composer.vue:215
 #: src/frontend/src/store/files.js:169
 msgid "Share link from Files"
 msgstr "Dela länk från Filer"
 
-#: src/frontend/src/components/Composer.vue:220
+#: src/frontend/src/components/Composer.vue:222
 msgid "Encryption and signature"
 msgstr "Kryptering och signatur"
 
-#: src/frontend/src/components/Composer.vue:225
+#: src/frontend/src/components/Composer.vue:227
 msgid "Encrypt"
 msgstr "Kryptera"
 
-#: src/frontend/src/components/Composer.vue:228
+#: src/frontend/src/components/Composer.vue:230
 msgid "Sign"
 msgstr "Signera"
 
-#: src/frontend/src/components/Composer.vue:239
+#: src/frontend/src/components/Composer.vue:241
 msgid "Attach my public key"
 msgstr "Bifoga min publika nyckel"
 
-#: src/frontend/src/components/Composer.vue:245
-#: src/frontend/src/components/Composer.vue:246
+#: src/frontend/src/components/Composer.vue:247
+#: src/frontend/src/components/Composer.vue:248
 #: src/frontend/src/components/MessageCard.vue:56
 #: src/frontend/src/components/MessageCard.vue:57
 #: src/frontend/src/components/OAuthSettingsDialog.vue:21
 msgid "Assistant"
 msgstr "Assistent"
 
-#: src/frontend/src/components/Composer.vue:254
+#: src/frontend/src/components/Composer.vue:256
 msgid "Write the reply…"
 msgstr "Skriv svaret …"
 
-#: src/frontend/src/components/Composer.vue:254
+#: src/frontend/src/components/Composer.vue:256
 msgid "Write the message…"
 msgstr "Skriv meddelandet …"
 
-#: src/frontend/src/components/Composer.vue:269
+#: src/frontend/src/components/Composer.vue:271
 msgid "Write in plain text, without formatting"
 msgstr "Skriv i oformaterad text"
 
-#: src/frontend/src/components/Composer.vue:269
+#: src/frontend/src/components/Composer.vue:271
 msgid "Write with formatting"
 msgstr "Skriv med formatering"
 
-#: src/frontend/src/components/Composer.vue:274
+#: src/frontend/src/components/Composer.vue:276
 #: src/frontend/src/components/SettingsDialog.vue:263
 msgid "Plain text"
 msgstr "Oformaterad text"
 
-#: src/frontend/src/components/Composer.vue:274
+#: src/frontend/src/components/Composer.vue:276
 #: src/frontend/src/components/SettingsDialog.vue:262
 msgid "Rich text"
 msgstr "Formaterad text"
 
-#: src/frontend/src/components/Composer.vue:281
-#: src/frontend/src/components/Composer.vue:282
-#: src/frontend/src/components/Composer.vue:599
-#: src/frontend/src/components/Composer.vue:694
+#: src/frontend/src/components/Composer.vue:283
+#: src/frontend/src/components/Composer.vue:284
+#: src/frontend/src/components/Composer.vue:601
+#: src/frontend/src/components/Composer.vue:696
 msgid "Discard"
 msgstr "Kasta"
 
-#: src/frontend/src/components/Composer.vue:305
+#: src/frontend/src/components/Composer.vue:307
 msgid "Switch to plain text?"
 msgstr "Byta till oformaterad text?"
 
-#: src/frontend/src/components/Composer.vue:306
+#: src/frontend/src/components/Composer.vue:308
 msgid "The images in the message are removed, and so is its formatting."
 msgstr "Bilderna i meddelandet tas bort, och likaså formateringen."
 
-#: src/frontend/src/components/Composer.vue:312
+#: src/frontend/src/components/Composer.vue:314
 msgid "Discard this message?"
 msgstr "Kasta det här meddelandet?"
 
-#: src/frontend/src/components/Composer.vue:313
+#: src/frontend/src/components/Composer.vue:315
 msgid "What you wrote and attached will be lost, and the saved draft is deleted."
 msgstr "Det du har skrivit och bifogat försvinner, och det sparade utkastet tas bort."
 
-#: src/frontend/src/components/Composer.vue:313
+#: src/frontend/src/components/Composer.vue:315
 msgid "What you wrote and attached will be lost."
 msgstr "Det du har skrivit och bifogat försvinner."
 
-#: src/frontend/src/components/Composer.vue:319
+#: src/frontend/src/components/Composer.vue:321
 msgid "Save this message as a draft?"
 msgstr "Spara meddelandet som utkast?"
 
-#: src/frontend/src/components/Composer.vue:320
+#: src/frontend/src/components/Composer.vue:322
 msgid "Keep it in Drafts to continue later, or discard what you wrote and attached."
 msgstr "Behåll det i Utkast för att fortsätta senare, eller kasta det du har skrivit och bifogat."
 
-#: src/frontend/src/components/Composer.vue:369
+#: src/frontend/src/components/Composer.vue:371
 msgid "Reply to all"
 msgstr "Svara alla"
 
-#: src/frontend/src/components/Composer.vue:371
+#: src/frontend/src/components/Composer.vue:373
 msgid "Draft"
 msgstr "Utkast"
 
-#: src/frontend/src/components/Composer.vue:377
+#: src/frontend/src/components/Composer.vue:379
 msgid "Saving…"
 msgstr "Sparar …"
 
-#: src/frontend/src/components/Composer.vue:378
+#: src/frontend/src/components/Composer.vue:380
 msgid "Draft saved {time}"
 msgstr "Utkastet sparades {time}"
 
-#: src/frontend/src/components/Composer.vue:379
+#: src/frontend/src/components/Composer.vue:381
 msgid "Could not save the draft"
 msgstr "Det gick inte att spara utkastet"
 
-#: src/frontend/src/components/Composer.vue:391
+#: src/frontend/src/components/Composer.vue:393
 msgid "Encrypted and signed ({kind})"
 msgstr "Krypterat och signerat ({kind})"
 
-#: src/frontend/src/components/Composer.vue:394
+#: src/frontend/src/components/Composer.vue:396
 msgid "Encrypted ({kind})"
 msgstr "Krypterat ({kind})"
 
-#: src/frontend/src/components/Composer.vue:396
+#: src/frontend/src/components/Composer.vue:398
 msgid "Signed ({kind})"
 msgstr "Signerat ({kind})"
 
-#: src/frontend/src/components/Composer.vue:396
+#: src/frontend/src/components/Composer.vue:398
 msgid "Not encrypted"
 msgstr "Inte krypterat"
 
-#: src/frontend/src/components/Composer.vue:406
+#: src/frontend/src/components/Composer.vue:408
 msgid "The message you are answering was encrypted, and yours quotes it. Send it unencrypted anyway?"
 msgstr "Meddelandet du svarar på var krypterat, och ditt svar citerar det. Vill du ändå skicka okrypterat?"
 
-#: src/frontend/src/components/Composer.vue:427
+#: src/frontend/src/components/Composer.vue:429
 msgid "Change the tone…"
 msgstr "Ändra tonen …"
 
-#: src/frontend/src/components/Composer.vue:431
+#: src/frontend/src/components/Composer.vue:433
 msgid "Translate…"
 msgstr "Översätt …"
 
-#: src/frontend/src/components/Composer.vue:432
+#: src/frontend/src/components/Composer.vue:434
 msgid "Rewrite with your own instruction…"
 msgstr "Skriv om med egen instruktion …"
 
-#: src/frontend/src/components/Composer.vue:474
+#: src/frontend/src/components/Composer.vue:476
 msgid "Write or select some text first."
 msgstr "Skriv eller markera lite text först."
 
-#: src/frontend/src/components/Composer.vue:537
+#: src/frontend/src/components/Composer.vue:539
 msgid "Keep rich text"
 msgstr "Behåll formaterad text"
 
-#: src/frontend/src/components/Composer.vue:538
+#: src/frontend/src/components/Composer.vue:540
 msgid "Switch to plain text"
 msgstr "Byt till oformaterad text"
 
-#: src/frontend/src/components/Composer.vue:552
+#: src/frontend/src/components/Composer.vue:554
 msgid "The draft could not be saved: {error}"
 msgstr "Det gick inte att spara utkastet: {error}"
 
-#: src/frontend/src/components/Composer.vue:557
+#: src/frontend/src/components/Composer.vue:559
 msgid "Close and keep the draft"
 msgstr "Stäng och behåll utkastet"
 
-#: src/frontend/src/components/Composer.vue:559
+#: src/frontend/src/components/Composer.vue:561
 msgid "Close and discard the message"
 msgstr "Stäng och kasta meddelandet"
 
-#: src/frontend/src/components/Composer.vue:598
-#: src/frontend/src/components/Composer.vue:693
+#: src/frontend/src/components/Composer.vue:600
+#: src/frontend/src/components/Composer.vue:695
 msgid "Keep writing"
 msgstr "Fortsätt skriva"
 
-#: src/frontend/src/components/Composer.vue:600
+#: src/frontend/src/components/Composer.vue:602
 msgid "Save draft"
 msgstr "Spara utkast"
 
-#: src/frontend/src/components/Composer.vue:701
-#: src/frontend/src/components/Composer.vue:716
+#: src/frontend/src/components/Composer.vue:703
+#: src/frontend/src/components/Composer.vue:718
 #: src/frontend/src/components/MessageCard.vue:532
-#: src/frontend/src/components/RichEditor.vue:648
+#: src/frontend/src/components/RichEditor.vue:657
 msgid "Could not open Files: {error}"
 msgstr "Det gick inte att öppna Filer: {error}"
 
@@ -2223,6 +2223,7 @@ msgid "Remote images are blocked to protect your privacy."
 msgstr "Fjärrbilder blockeras för att skydda din integritet."
 
 #: src/frontend/src/components/MessageCard.vue:229
+#: src/frontend/src/quotedOriginal.js:223
 msgid "Show images"
 msgstr "Visa bilder"
 
@@ -2923,142 +2924,142 @@ msgstr "Alternativtext"
 msgid "Remove image"
 msgstr "Ta bort bild"
 
-#: src/frontend/src/components/RichEditor.vue:254
+#: src/frontend/src/components/RichEditor.vue:261
 msgid "Default font"
 msgstr "Standardtypsnitt"
 
-#: src/frontend/src/components/RichEditor.vue:263
+#: src/frontend/src/components/RichEditor.vue:270
 msgid "Black"
 msgstr "Svart"
 
-#: src/frontend/src/components/RichEditor.vue:264
-#: src/frontend/src/components/RichEditor.vue:277
+#: src/frontend/src/components/RichEditor.vue:271
+#: src/frontend/src/components/RichEditor.vue:284
 msgid "Grey"
 msgstr "Grå"
 
-#: src/frontend/src/components/RichEditor.vue:265
+#: src/frontend/src/components/RichEditor.vue:272
 msgid "Red"
 msgstr "Röd"
 
-#: src/frontend/src/components/RichEditor.vue:266
+#: src/frontend/src/components/RichEditor.vue:273
 msgid "Orange"
 msgstr "Orange"
 
-#: src/frontend/src/components/RichEditor.vue:267
 #: src/frontend/src/components/RichEditor.vue:274
+#: src/frontend/src/components/RichEditor.vue:281
 msgid "Green"
 msgstr "Grön"
 
-#: src/frontend/src/components/RichEditor.vue:268
+#: src/frontend/src/components/RichEditor.vue:275
 msgid "Teal"
 msgstr "Blågrön"
 
-#: src/frontend/src/components/RichEditor.vue:269
-#: src/frontend/src/components/RichEditor.vue:275
+#: src/frontend/src/components/RichEditor.vue:276
+#: src/frontend/src/components/RichEditor.vue:282
 msgid "Blue"
 msgstr "Blå"
 
-#: src/frontend/src/components/RichEditor.vue:270
+#: src/frontend/src/components/RichEditor.vue:277
 msgid "Purple"
 msgstr "Lila"
 
-#: src/frontend/src/components/RichEditor.vue:273
+#: src/frontend/src/components/RichEditor.vue:280
 msgid "Yellow"
 msgstr "Gul"
 
-#: src/frontend/src/components/RichEditor.vue:276
+#: src/frontend/src/components/RichEditor.vue:283
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/frontend/src/components/RichEditor.vue:371
+#: src/frontend/src/components/RichEditor.vue:380
 msgid "Bold"
 msgstr "Fetstil"
 
-#: src/frontend/src/components/RichEditor.vue:372
+#: src/frontend/src/components/RichEditor.vue:381
 msgid "Italic"
 msgstr "Kursiv"
 
-#: src/frontend/src/components/RichEditor.vue:373
+#: src/frontend/src/components/RichEditor.vue:382
 msgid "Underline"
 msgstr "Understrykning"
 
-#: src/frontend/src/components/RichEditor.vue:374
+#: src/frontend/src/components/RichEditor.vue:383
 msgid "Strikethrough"
 msgstr "Genomstrykning"
 
-#: src/frontend/src/components/RichEditor.vue:378
+#: src/frontend/src/components/RichEditor.vue:387
 msgid "Bulleted list"
 msgstr "Punktlista"
 
-#: src/frontend/src/components/RichEditor.vue:379
+#: src/frontend/src/components/RichEditor.vue:388
 msgid "Numbered list"
 msgstr "Numrerad lista"
 
-#: src/frontend/src/components/RichEditor.vue:380
+#: src/frontend/src/components/RichEditor.vue:389
 msgid "Quote"
 msgstr "Citat"
 
-#: src/frontend/src/components/RichEditor.vue:381
+#: src/frontend/src/components/RichEditor.vue:390
 msgid "Align left"
 msgstr "Vänsterjustera"
 
-#: src/frontend/src/components/RichEditor.vue:382
+#: src/frontend/src/components/RichEditor.vue:391
 msgid "Center"
 msgstr "Centrera"
 
-#: src/frontend/src/components/RichEditor.vue:383
+#: src/frontend/src/components/RichEditor.vue:392
 msgid "Align right"
 msgstr "Högerjustera"
 
-#: src/frontend/src/components/RichEditor.vue:559
-#: src/frontend/src/components/RichEditor.vue:759
+#: src/frontend/src/components/RichEditor.vue:568
+#: src/frontend/src/components/RichEditor.vue:768
 msgid "Could not upload {name}: {error}"
 msgstr "Det gick inte att ladda upp {name}: {error}"
 
-#: src/frontend/src/components/RichEditor.vue:638
+#: src/frontend/src/components/RichEditor.vue:647
 msgid "{count} image of the pasted content could not be added."
 msgid_plural "{count} images of the pasted content could not be added."
 msgstr[0] "{count} bild i det inklistrade innehållet kunde inte läggas till."
 msgstr[1] "{count} bilder i det inklistrade innehållet kunde inte läggas till."
 
-#: src/frontend/src/components/RichEditor.vue:674
-#: src/frontend/src/components/RichEditor.vue:686
+#: src/frontend/src/components/RichEditor.vue:683
+#: src/frontend/src/components/RichEditor.vue:695
 msgid "Could not add {name}: {error}"
 msgstr "Det gick inte att lägga till {name}: {error}"
 
-#: src/frontend/src/components/RichEditor.vue:676
+#: src/frontend/src/components/RichEditor.vue:685
 msgid "it cannot be shown in a message"
 msgstr "den kan inte visas i ett meddelande"
 
-#: src/frontend/src/components/RichEditor.vue:734
+#: src/frontend/src/components/RichEditor.vue:743
 msgid "Small"
 msgstr "Liten"
 
-#: src/frontend/src/components/RichEditor.vue:734
+#: src/frontend/src/components/RichEditor.vue:743
 msgid "200 pixels wide"
 msgstr "200 pixlar bred"
 
-#: src/frontend/src/components/RichEditor.vue:735
+#: src/frontend/src/components/RichEditor.vue:744
 msgid "Medium"
 msgstr "Mellan"
 
-#: src/frontend/src/components/RichEditor.vue:735
+#: src/frontend/src/components/RichEditor.vue:744
 msgid "400 pixels wide"
 msgstr "400 pixlar bred"
 
-#: src/frontend/src/components/RichEditor.vue:736
+#: src/frontend/src/components/RichEditor.vue:745
 msgid "Large"
 msgstr "Stor"
 
-#: src/frontend/src/components/RichEditor.vue:736
+#: src/frontend/src/components/RichEditor.vue:745
 msgid "640 pixels wide"
 msgstr "640 pixlar bred"
 
-#: src/frontend/src/components/RichEditor.vue:737
+#: src/frontend/src/components/RichEditor.vue:746
 msgid "Fit"
 msgstr "Anpassa"
 
-#: src/frontend/src/components/RichEditor.vue:737
+#: src/frontend/src/components/RichEditor.vue:746
 msgid "As large as it is, at most as wide as the message"
 msgstr "Så stor som den är, högst lika bred som meddelandet"
 
@@ -3870,6 +3871,34 @@ msgstr "Lås upp din nyckel"
 msgid "Could not change the order: {error}"
 msgstr "Det gick inte att ändra ordningen: {error}"
 
+#: src/frontend/src/quotedOriginal.js:224
+msgid "Load the quoted message's images through this server"
+msgstr "Hämta bilderna i det citerade meddelandet via den här servern"
+
+#: src/frontend/src/quotedOriginal.js:225
+msgid "Edit quote"
+msgstr "Redigera citat"
+
+#: src/frontend/src/quotedOriginal.js:226
+msgid "Turn the quote into text you can edit. Layout the editor cannot keep (tables, columns, remote images) is lost."
+msgstr "Gör citatet till text som du kan redigera. Layout som redigeraren inte kan behålla (tabeller, kolumner, externa bilder) går förlorad."
+
+#: src/frontend/src/quotedOriginal.js:228
+msgid "Remove quote"
+msgstr "Ta bort citat"
+
+#: src/frontend/src/quotedOriginal.js:228
+msgid "Send without the quoted message"
+msgstr "Skicka utan det citerade meddelandet"
+
+#: src/frontend/src/quotedOriginal.js:246
+msgid "Forwarded message"
+msgstr "Vidarebefordrat meddelande"
+
+#: src/frontend/src/quotedOriginal.js:246
+msgid "Quoted message"
+msgstr "Citerat meddelande"
+
 #: src/frontend/src/store/actions.js:55
 msgid "{action} failed: {error}"
 msgstr "{action} misslyckades: {error}"
@@ -3972,41 +4001,41 @@ msgstr "Entusiastisk"
 msgid "The Assistant task no longer exists."
 msgstr "Assistentens uppgift finns inte längre."
 
-#: src/frontend/src/store/compose.js:52
+#: src/frontend/src/store/compose.js:53
 msgid "Send or discard the message you are writing first."
 msgstr "Skicka eller kasta meddelandet du skriver först."
 
-#: src/frontend/src/store/compose.js:174
+#: src/frontend/src/store/compose.js:183
 msgid "The message you are answering is encrypted. Unlock your key to quote it."
 msgstr "Meddelandet du svarar på är krypterat. Lås upp din nyckel för att citera det."
 
-#: src/frontend/src/store/compose.js:228
+#: src/frontend/src/store/compose.js:239
 msgid "This draft is encrypted. Unlock your key to continue it."
 msgstr "Det här utkastet är krypterat. Lås upp din nyckel för att fortsätta med det."
 
-#: src/frontend/src/store/compose.js:537
+#: src/frontend/src/store/compose.js:565
 msgid "Draft saved in Drafts"
 msgstr "Utkastet sparades i Utkast"
 
-#: src/frontend/src/store/compose.js:569
+#: src/frontend/src/store/compose.js:597
 #: src/frontend/src/store/scheduled.js:143
 msgid "Message sent"
 msgstr "Meddelandet skickades"
 
-#: src/frontend/src/store/compose.js:587
+#: src/frontend/src/store/compose.js:615
 msgid "Wait until all attachments and images are uploaded."
 msgstr "Vänta tills alla bilagor och bilder har laddats upp."
 
-#: src/frontend/src/store/compose.js:595
+#: src/frontend/src/store/compose.js:623
 msgid "You have sent many messages in a short time. Wait a few minutes and try again."
 msgstr "Du har skickat många meddelanden på kort tid. Vänta några minuter och försök igen."
 
-#: src/frontend/src/store/compose.js:599
+#: src/frontend/src/store/compose.js:627
 #: src/SocklessMail.Api/Crypto/OutgoingSecurity.cs:172
 msgid "Unlock your key to sign this message."
 msgstr "Lås upp din nyckel för att signera det här meddelandet."
 
-#: src/frontend/src/store/compose.js:611
+#: src/frontend/src/store/compose.js:639
 #: src/frontend/src/store/scheduled.js:156
 msgid "Scheduled for {time}"
 msgstr "Schemalagt till {time}"
@@ -5004,84 +5033,84 @@ msgstr "Namnet får inte innehålla ”{separator}”, ”*” eller ”%”."
 msgid "This name is reserved."
 msgstr "Det här namnet är reserverat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:115
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:123
 msgid "Unlock your key to read the message you are answering."
 msgstr "Lås upp din nyckel för att läsa meddelandet du svarar på."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:116
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:124
 msgid "The encrypted message cannot be decrypted with your keys."
 msgstr "Det krypterade meddelandet kan inte dekrypteras med dina nycklar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:299
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:307
 msgid "A Drafts folder could not be created."
 msgstr "En utkastmapp kunde inte skapas."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:328
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:336
 msgid "Add at least one recipient."
 msgstr "Lägg till minst en mottagare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:333
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:341
 msgid "At most {max} recipients per message."
 msgstr "Högst {max} mottagare per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:339
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:347
 msgid "The subject is too long."
 msgstr "Ämnet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:346
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:354
 msgid "The message is too long."
 msgstr "Meddelandet är för långt."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:355
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:363
 msgid "At most {max} attachments per message."
 msgstr "Högst {max} bilagor per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:361
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:369
 msgid "At most {max} images per message."
 msgstr "Högst {max} bilder per meddelande."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:368
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:376
 msgid "An attachment has expired or was removed. Attach it again."
 msgstr "En bilaga har gått ut eller tagits bort. Bifoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:390
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:398
 msgid "An image in the message has expired or was removed. Insert it again."
 msgstr "En bild i meddelandet har gått ut eller tagits bort. Infoga den igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:478
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
 msgid "Attachments and images may total at most {megabytes} MB."
 msgstr "Bilagor och bilder får tillsammans vara högst {megabytes} MB."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:486
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:494
 msgid "Attachments and images of an encrypted message can only be sent or saved encrypted. Turn on Encrypt, or remove them."
 msgstr "Bilagor och bilder i ett krypterat meddelande kan bara skickas eller sparas krypterade. Slå på Kryptera, eller ta bort dem."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:539
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
 msgid "The server refused the recipient {address}."
 msgstr "Servern avvisade mottagaren {address}."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:543
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:551
 msgid "The server does not accept {address} as the sender."
 msgstr "Servern godtar inte {address} som avsändare."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:547
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:555
 msgid "The server refused the message (it may be too large)."
 msgstr "Servern avvisade meddelandet (det kan vara för stort)."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:552
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:560
 msgid "The connection broke while sending. Check Sent before trying again."
 msgstr "Anslutningen bröts under sändningen. Kontrollera Skickat innan du försöker igen."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:580
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:588
 msgid "The message was sent, but this account has no Sent folder to keep a copy in."
 msgstr "Meddelandet skickades, men det här kontot har ingen mapp för skickat att spara en kopia i."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:595
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:603
 msgid "The message was sent, but the copy could not be saved to Sent."
 msgstr "Meddelandet skickades, men kopian kunde inte sparas i Skickat."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:641
-#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:693
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:649
+#: src/SocklessMail.Api/Mailbox/MailboxService.Compose.cs:701
 msgid "An attachment of the forwarded message no longer exists."
 msgstr "En bilaga i det vidarebefordrade meddelandet finns inte längre."
 
@@ -5302,19 +5331,19 @@ msgstr "Välj en veckodag."
 msgid "Days of the week are 0 (Sunday) to 6 (Saturday)."
 msgstr "Veckodagarna är 0 (söndag) till 6 (lördag)."
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:106
+#: src/SocklessMail.Api/Tags/GraphClient.cs:145
 msgid "Microsoft Graph could not be reached."
 msgstr "Microsoft Graph kunde inte nås."
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:121
+#: src/SocklessMail.Api/Tags/GraphClient.cs:160
 msgid "Microsoft Graph asks to slow down. Try again in a minute."
 msgstr "Microsoft Graph ber om ett lugnare tempo. Försök igen om en minut."
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:122
+#: src/SocklessMail.Api/Tags/GraphClient.cs:161
 msgid "Microsoft Graph refused the change (HTTP {status})."
 msgstr "Microsoft Graph avvisade ändringen (HTTP {status})."
 
-#: src/SocklessMail.Api/Tags/GraphClient.cs:132
+#: src/SocklessMail.Api/Tags/GraphClient.cs:171
 msgid "Microsoft Graph answered something unexpected."
 msgstr "Microsoft Graph svarade något oväntat."
 
@@ -5346,20 +5375,20 @@ msgstr "Använd en färg som #1a2b3c."
 msgid "A tag with this name exists already."
 msgstr "Det finns redan en tagg med det här namnet."
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:126
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:182
 #: src/SocklessMail.Api/Tasks/TaskService.cs:232
 msgid "Choose when to be reminded."
 msgstr "Välj när du vill bli påmind."
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:146
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:203
 msgid "The task in Nextcloud could not be read."
 msgstr "Uppgiften i Nextcloud kunde inte läsas."
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:358
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:421
 msgid "The task no longer exists."
 msgstr "Uppgiften finns inte längre."
 
-#: src/SocklessMail.Api/Tasks/TaskLinks.cs:368
+#: src/SocklessMail.Api/Tasks/TaskLinks.cs:431
 msgid "The task was deleted in Tasks."
 msgstr "Uppgiften togs bort i Uppgifter."
 
