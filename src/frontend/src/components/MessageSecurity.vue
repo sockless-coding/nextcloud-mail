@@ -15,6 +15,14 @@
 			</div>
 		</div>
 
+		<div v-if="security.partial" class="message-security__row message-security__row--notice">
+			<NcIconSvgWrapper :path="mdiAlertOutline" :size="20" class="message-security__icon" />
+			<div class="message-security__text">
+				<strong>{{ t('sockless_mail', 'Only part of this message is protected') }}</strong>
+				<span>{{ t('sockless_mail', 'What is said below covers only the encrypted or signed part. The text around it, marked in the message, could have been added by anyone.') }}</span>
+			</div>
+		</div>
+
 		<div v-for="(signature, index) in security.signatures"
 			:key="index"
 			class="message-security__row"
@@ -100,12 +108,17 @@ function level(signature) {
 	if (signature.status === 'bad') {
 		return 'error'
 	}
-	return signature.status === 'valid' && signature.senderMatches ? 'ok' : 'notice'
+	return signature.status === 'valid' && signature.senderMatches && !firstSight(signature) ? 'ok' : 'notice'
+}
+
+/** A valid signature by a key that an earlier message's Autocrypt header brought: nobody checked whose it is. */
+function firstSight(signature) {
+	return signature.kind === 'openpgp' && signature.keySource === 'autocrypt'
 }
 
 function iconOf(signature) {
 	switch (signature.status) {
-	case 'valid': return signature.senderMatches ? mdiCheckDecagram : mdiAlertOutline
+	case 'valid': return signature.senderMatches && !firstSight(signature) ? mdiCheckDecagram : mdiAlertOutline
 	case 'bad': return mdiAlertOctagonOutline
 	case 'unknown_key': return mdiKeyOutline
 	default: return mdiAlertOutline
@@ -125,9 +138,11 @@ function signatureTitle(signature) {
 
 function signatureHint(signature) {
 	switch (signature.status) {
-	case 'valid': return signature.senderMatches
-		? t('sockless_mail', 'The message has not been changed since it was signed.')
-		: t('sockless_mail', 'The signature is intact, but the key does not belong to the sender\'s address.')
+	case 'valid': return !signature.senderMatches
+		? t('sockless_mail', 'The signature is intact, but the key does not belong to the sender\'s address.')
+		: firstSight(signature)
+			? t('sockless_mail', 'The message is unchanged and signed with the key an earlier message from this address introduced. Whether that key is really the sender\'s has not been checked: compare its fingerprint with them.')
+			: t('sockless_mail', 'The message has not been changed since it was signed.')
 	case 'untrusted': return signature.detail
 		? t('sockless_mail', 'The message is unchanged, but its certificate could not be checked: {reason}', { reason: signature.detail }, undefined, RAW)
 		: t('sockless_mail', 'The message is unchanged, but its certificate was not issued by an authority this server trusts.')

@@ -41,42 +41,44 @@ public sealed class InvitationFlowTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var builder = new BodyBuilder { TextBody = "Please come." };
-        var message = new MimeMessage { Subject = $"Invitation {_uid}" };
-        message.From.Add(MailboxAddress.Parse(Organizer));
-        message.To.Add(MailboxAddress.Parse(Attendee));
-        var calendar = new TextPart("calendar") { Text = Ics("REQUEST") };
-        calendar.ContentType.Parameters.Add("method", "REQUEST");
-        message.Body = new MultipartAlternative { new TextPart("plain") { Text = "Please come." }, calendar };
-        using (var smtp = new SmtpClient())
-        {
-            await smtp.ConnectAsync(_mail.Host, _mail.Smtp, SecureSocketOptions.None, Ct);
-            await smtp.SendAsync(message, Ct);
-        }
-
+        await SendAsync($"Invitation {_uid}", Organizer, "REQUEST", Organizer);
         _accountId = await AddAccountAsync(_client, _mail, Attendee, GreenMailFixture.ActionsPassword);
+    }
+
+    private async Task SendAsync(string subject, string from, string method, string organizer, string summary = "Planning")
+    {
+        var message = new MimeMessage { Subject = subject };
+        message.From.Add(MailboxAddress.Parse(from));
+        message.To.Add(MailboxAddress.Parse(Attendee));
+        var calendar = new TextPart("calendar") { Text = Ics(method, organizer, summary) };
+        calendar.ContentType.Parameters.Add("method", method);
+        message.Body = new MultipartAlternative { new TextPart("plain") { Text = "Please come." }, calendar };
+        using var smtp = new SmtpClient();
+        await smtp.ConnectAsync(_mail.Host, _mail.Smtp, SecureSocketOptions.None, Ct);
+        await smtp.SendAsync(message, Ct);
     }
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
-    private string Ics(string method) => string.Join("\r\n",
+    private string Ics(string method, string organizer = Organizer, string summary = "Planning") => string.Join("\r\n",
         "BEGIN:VCALENDAR", $"METHOD:{method}", "PRODID:-//test//EN", "VERSION:2.0",
         "BEGIN:VEVENT", $"UID:{_uid}", "DTSTAMP:20261029T100000Z", "SEQUENCE:1",
         "DTSTART;TZID=Europe/Berlin:20261110T090000", "DTEND;TZID=Europe/Berlin:20261110T100000",
-        "SUMMARY:Planning", "X-CUSTOM:kept",
-        $"ORGANIZER;CN=Olga:mailto:{Organizer}",
+        $"SUMMARY:{summary}", "X-CUSTOM:kept",
+        $"ORGANIZER;CN=Olga:mailto:{organizer}",
         $"ATTENDEE;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=Ivy:mailto:{Attendee}",
         "END:VEVENT", "END:VCALENDAR", "");
 
-    private async Task<string> InvitationPathAsync()
+    private async Task<string> InvitationPathAsync(string? subject = null, string method = "REQUEST")
     {
+        subject ??= $"Invitation {_uid}";
         var folders = (await Json(await _client.GetAsync($"/api/accounts/{_accountId}/folders", Ct))).EnumerateArray();
         var inbox = folders.First(f => f.GetProperty("fullName").GetString() == "INBOX").GetProperty("id").GetString();
         var messages = (await Json(await _client.GetAsync($"/api/accounts/{_accountId}/folders/{inbox}/messages?limit=20", Ct))).GetProperty("messages");
-        var id = messages.EnumerateArray().First(m => m.GetProperty("subject").GetString() == $"Invitation {_uid}").GetProperty("id").GetString();
+        var id = messages.EnumerateArray().First(m => m.GetProperty("subject").GetString() == subject).GetProperty("id").GetString();
         var message = await Json(await _client.GetAsync($"/api/accounts/{_accountId}/folders/{inbox}/messages/{id}", Ct));
         var part = Assert.Single(message.GetProperty("calendarParts").EnumerateArray());
-        Assert.Equal("REQUEST", part.GetProperty("method").GetString());
+        Assert.Equal(method, part.GetProperty("method").GetString());
         return $"/api/accounts/{_accountId}/folders/{inbox}/messages/{id}/invitations/{part.GetProperty("partId").GetString()}";
     }
 
@@ -146,6 +148,34 @@ public sealed class InvitationFlowTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Empty(_calendar.Puts);
+    }
+
+    [Fact]
+    public async Task Only_the_organizer_can_change_or_cancel_the_stored_event()
+    {
+        var path = await InvitationPathAsync();
+        Assert.True((await Json(await _client.GetAsync(path, Ct))).GetProperty("sentByOrganizer").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync($"{path}/respond", new { response = "accepted", calendarId = "personal", sendReply = false }, Ct)).StatusCode);
+        var stored = _calendar.Puts.Count;
+
+        // Another attendee knows the UID: a "new version" in their own name changes nothing.
+        await SendAsync($"Moved {_uid}", "mallory@example.test", "REQUEST", "mallory@example.test", "Planning (new link)");
+        var moved = await InvitationPathAsync($"Moved {_uid}");
+        var described = await Json(await _client.GetAsync(moved, Ct));
+        Assert.True(described.GetProperty("existing").GetProperty("organizerDiffers").GetBoolean());
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.PostAsJsonAsync($"{moved}/respond", new { response = "accepted", sendReply = false }, Ct)).StatusCode);
+
+        // Nor does a cancellation that names a different organizer.
+        await SendAsync($"Cancelled {_uid}", "mallory@example.test", "CANCEL", "mallory@example.test");
+        var cancel = await InvitationPathAsync($"Cancelled {_uid}", "CANCEL");
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.PostAsync($"{cancel}/apply", null, Ct)).StatusCode);
+        Assert.Equal(stored, _calendar.Puts.Count);
+
+        // One that names the real organizer but comes from someone else is flagged.
+        await SendAsync($"Spoofed {_uid}", "mallory@example.test", "CANCEL", Organizer);
+        var spoofed = await Json(await _client.GetAsync(await InvitationPathAsync($"Spoofed {_uid}", "CANCEL"), Ct));
+        Assert.False(spoofed.GetProperty("sentByOrganizer").GetBoolean());
+        Assert.Equal(["mallory@example.test"], spoofed.GetProperty("senders").EnumerateArray().Select(e => e.GetString()));
     }
 
     /// <summary>A calendar home with "personal" (writable) and "birthdays" (read-only); stores PUTs in memory.</summary>

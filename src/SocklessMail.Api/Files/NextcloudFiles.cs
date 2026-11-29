@@ -356,10 +356,13 @@ public sealed class NextcloudFiles(NextcloudClient nextcloud, ILogger<NextcloudF
         }
     }
 
-    /// <summary>A name Nextcloud accepts: no slashes, control characters or leading/trailing spaces, at most 250 characters.</summary>
+    /// <summary>
+    /// A name Nextcloud accepts: no slashes, control characters or leading/trailing spaces, at most
+    /// 250 characters; and no direction controls, which can hide a name's real extension.
+    /// </summary>
     public static string CleanFileName(string? name)
     {
-        var cleaned = string.Concat((name ?? "").Where(c => !char.IsControl(c) && c is not ('/' or '\\'))).Trim();
+        var cleaned = string.Concat((name ?? "").Where(c => !char.IsControl(c) && !Mail.BidiControls.Is(c) && c is not ('/' or '\\'))).Trim();
         if (cleaned.Length > 250)
         {
             var dot = cleaned.LastIndexOf('.');

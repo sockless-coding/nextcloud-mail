@@ -24,6 +24,17 @@ public sealed class FilesTests : IDisposable
 
     public void Dispose() => _app.Dispose();
 
+    [Theory]
+    [InlineData("invoice\u202Efdp.exe", "invoicefdp.exe")]
+    [InlineData("\u2067report\u2069.pdf", "report.pdf")]
+    [InlineData("a\u200Fb\u200E.txt", "ab.txt")]
+    [InlineData("../../etc/passwd", "....etcpasswd")]
+    [InlineData("\u202E", "attachment")]
+    public void Saved_names_lose_slashes_and_direction_controls(string name, string expected)
+    {
+        Assert.Equal(expected, NextcloudFiles.CleanFileName(name));
+    }
+
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
 

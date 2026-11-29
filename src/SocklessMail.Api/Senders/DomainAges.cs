@@ -86,7 +86,7 @@ public sealed class DomainAges(
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/rdap+json"));
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json", 0.5));
             })
-            .ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreateHandler);
+            .ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreatePublicHandler);
     }
 
     /// <summary>

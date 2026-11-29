@@ -112,6 +112,13 @@ imported. A signature is reported intact or not separately from whether its cert
 trusted. Whether the key belongs to the From address is reported separately too, so a valid
 signature from another address is not shown as the sender's.
 
+**Inline PGP** (an armored block in a plain-text message) covers only that block. Anyone can
+write text around a block someone else signed, or encrypt their own text around it, since anyone
+can encrypt to the user. So the text outside the protected block is shown in a dashed box that
+says it is not part of the signed or encrypted message, and the security banner says that only
+part of the message is protected. The message's own text is escaped, so it can neither draw such
+a box nor hide one. PGP/MIME and S/MIME protect the whole message structure and are not affected.
+
 The API never returns private keys. Exports contain only the public key or certificate.
 
 **Sending**: encrypted mail is encrypted to the sender's own key too, and encrypted drafts only
@@ -131,9 +138,14 @@ attachments and images of an encrypted message are refused in an unencrypted mes
 **Autocrypt** trusts on first use. A forged message can bring a key for an address the user has
 no key for yet, and from then on mail encrypted to that address would be readable by the forger.
 To limit that:
-- The key must name the From address, and the message must not have failed DMARC.
+- The key must name the From address, and the account's mail server must vouch for that
+  address's domain: DMARC pass, or a DKIM or SPF pass aligned with it, in its own
+  `Authentication-Results` header (see [Sender logos](#sender-logos-bimi) for which header counts).
+  A message without that never brings a key.
 - An Autocrypt key never replaces a key the user already has.
 - Kept keys are listed as "From an Autocrypt header", and can be compared (fingerprint) or deleted.
+- A signature by such a key is not shown as fully trusted: the banner says the key came from an
+  earlier message and has not been checked, and suggests comparing the fingerprint.
 
 **Publishing** on keys.openpgp.org happens only on the user's request. Only the public key is
 sent, and the key server publishes an address only after its owner opens the link it mails.
@@ -167,7 +179,9 @@ three layers of defence:
   needs no exception.
 - Proxy tokens are signed, user-bound and expire after 12 hours, so the proxy only fetches URLs it
   issued itself.
-- Fetches go through the same address policy as mail connections, also after redirects.
+- Fetches go through the address policy for public content (see
+  [Connections to mail servers](#connections-to-mail-servers)), also after redirects: never to
+  private or local addresses, even when local mail servers are allowed.
 - Only PNG, JPEG, GIF, WebP, AVIF, BMP and ICO up to 5 MB are passed on. SVG is refused, because
   it can carry script.
 - Remote CSS `url()` stays blocked even then.
@@ -175,15 +189,15 @@ three layers of defence:
 **Image senders** are addresses or domains (subdomains included) whose remote images the user
 chose to load without asking. The list is kept per user on the server. It only decides what
 **Show images** would otherwise do; the images still go through the proxy. Because anyone can put
-any address in `From`, the list is not used for a message that:
-- failed DMARC for its From domain, judged by the topmost `Authentication-Results` header (or the
-  one from a server in `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS`), or
-- carries a [suspicious-sender warning](#suspicious-senders) (look-alike domain, new domain,
+any address in `From`, the list is used only for a message that:
+- the account's mail server vouches for: DMARC pass for its From domain, or an aligned DKIM or SPF
+  pass, in the server's own `Authentication-Results` header (the same check as for
+  [sender logos](#sender-logos-bimi)), and
+- carries no [suspicious-sender warning](#suspicious-senders) (look-alike domain, new domain,
   misleading links).
 
-Such a message stays blocked and says why. A message without any `Authentication-Results` is
-treated as not failed, so small self-hosted servers that write none still work; there, a forged
-sender on the list can learn when the message was opened.
+Any other message stays blocked and says why. On a server that writes no
+`Authentication-Results` of its own, the list therefore does not apply; images load on request.
 
 **Attachments and inline parts** are served with:
 - `Content-Disposition: attachment`, except raster images referenced inline (`cid:`)
@@ -192,6 +206,13 @@ sender on the list can learn when the message was opened.
 - `Cache-Control: no-store`
 
 An HTML or SVG attachment therefore cannot run in the Nextcloud origin, even if opened directly.
+Attachment names lose slashes, control characters and Unicode direction controls (such as
+U+202E), which could otherwise make `invoice\u202Efdp.exe` read as `invoiceexe.pdf`; the same
+applies when an attachment is saved to Files.
+
+**Very long messages** are cut at 2 million characters of HTML before sanitizing, with a note that
+says so; the whole message can still be downloaded. Without a limit, one huge message would cost
+the server seconds of work and the browser a long stall every time it is opened.
 
 ## Sender logos (BIMI)
 
@@ -207,10 +228,17 @@ so it is shown only when every check passes:
   them. Then a `dkim=pass` whose `header.d`, or an `spf=pass` whose `smtp.mailfrom` domain, is
   the From domain or a parent of it counts as the DMARC pass, because that is the check DMARC
   itself makes. A subdomain never counts. An explicit `dmarc=` result always wins.
-- **That header comes from your server.** If your mail server adds no `Authentication-Results`
-  of its own, the topmost header could be one the sender wrote. Set
-  `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS` to your server's authserv-id to close that gap. Only headers
-  with those ids then count.
+- **That header comes from your server.** Anyone can write an `Authentication-Results` header
+  into a message; only the receiving server's is a verdict. The app learns, per account, which
+  server that is: the domain of the authserv-id on top of the INBOX's messages
+  (`mx3.messagingengine.com` counts as `messagingengine.com`; Microsoft 365 writes none, which is
+  learnt too), once at least 5 messages agree at 80 %. A sender cannot change which header is on
+  top where the server stamps every message. Only headers by that server count, the first from
+  the top. Until it is known, or where the server stamps nothing (the senders' headers on top
+  then disagree), no logo shows, the image-sender list does not apply and Autocrypt keys are not
+  taken; DMARC failure warnings still read the topmost header, as a warning is no favour to a
+  forger. Changing what was learnt takes 20 messages that agree. An admin can name the servers
+  instead with `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS` (exact authserv-ids); then only those count.
 - **The domain enforces DMARC.** Its policy must be `quarantine` or `reject` at 100 %, and must
   not be in test mode. The policy is found with the DMARCbis DNS tree walk.
 - **The BIMI record is checked.** It is read at `<selector>._bimi.<domain>`, or else at the
@@ -218,8 +246,8 @@ so it is shown only when every check passes:
   (`psd=y`), so a registry's logo does not appear on its customers' mail. The logo URL must be
   HTTPS.
 - **The logo is a static SVG of at most 32 KB.** It must have no scripts, event handlers, foreign
-  content, animation, DTD or references outside the document. It is fetched through the same
-  address policy as remote images.
+  content, animation, DTD or references outside the document. Like remote images, it is fetched
+  from public addresses only.
 
 Lookups are cached in the database and shared by all users, because they hold public DNS and
 web content. One lookup per domain and selector is kept:
@@ -291,8 +319,8 @@ known when it is opened. Answers are shared by all users in the `domain_ages` ta
 day, a failure (including HTTP 429) for an hour. An unknown age never causes a warning. The
 registries see which sender domains the instance receives mail from (not who receives it). An
 admin can turn the lookups off under **Administration** → **Suspicious senders** ("Warn about
-newly registered sender domains", on by default; `GET`/`PUT /api/admin/settings`). Requests go
-through the same address policy as BIMI and image proxy fetches.
+newly registered sender domains", on by default; `GET`/`PUT /api/admin/settings`). Like BIMI and
+image proxy fetches, requests go to public addresses only.
 
 **Deceptive links.** While sanitizing, the app compares each web link's visible text with its
 target (`Senders/LinkText.cs`). Only text that is itself an address counts: a web address, a
@@ -319,6 +347,13 @@ be a way to probe the network the app runs in (HaRP, Nextcloud, cloud metadata e
 - Link-local (incl. `169.254.169.254`), multicast and unspecified addresses are always refused.
   Private, loopback, unique-local and carrier-grade NAT addresses are refused unless
   `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS=true`.
+- IPv6 addresses that carry an IPv4 address (IPv4-mapped and -compatible, NAT64 `64:ff9b::/96`,
+  6to4 `2002::/16`) are judged by that IPv4 address. Local-use NAT64 (`64:ff9b:1::/48`) counts as
+  local, and Teredo is always refused.
+- `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` is for the user's own mail servers (and their key
+  directories, and images of web pages they paste into the composer). What a message names (remote images, BIMI logos, RDAP lookups) is fetched from
+  public addresses only, whatever it says, so a message cannot make the app fetch from its own
+  network.
 - Connection tests are rate-limited to 10 per minute per user, and every connection has a
   20-second timeout.
 - TLS certificates are validated strictly. Self-signed certificates are rejected with an

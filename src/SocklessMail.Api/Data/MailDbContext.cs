@@ -103,6 +103,7 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
             account.Property(a => a.SmtpHost).HasMaxLength(253);
             account.Property(a => a.Username).HasMaxLength(320);
             account.Property(a => a.SmtpUsername).HasMaxLength(320);
+            account.Property(a => a.AuthServId).HasMaxLength(253);
             account.Ignore(a => a.SmtpLoginName);
             account.Property(a => a.ImapSecurity).HasConversion<string>().HasMaxLength(16);
             account.Property(a => a.SmtpSecurity).HasConversion<string>().HasMaxLength(16);

@@ -64,12 +64,15 @@ public sealed class KeySharing(
 
     /// <summary>
     /// Keeps the key of an incoming Autocrypt header, trust on first use: only when its addr is
-    /// the single From address, the message did not fail DMARC, and the user has no OpenPGP key for
-    /// that address yet (a header never replaces a key the user has).
+    /// the single From address, the account's server vouches for that address's domain
+    /// (<paramref name="authenticated"/>, <see cref="Bimi.BimiSenders.Authenticated"/>: anyone can
+    /// write any From, and the first key for an address is the one kept), and the user has no
+    /// OpenPGP key for that address yet (a header never replaces a key the user has). Signatures
+    /// by a key kept this way are reported with its source, as not verified by the user.
     /// </summary>
-    public async Task<CryptoKey?> TakeAutocryptAsync(string userId, string? header, InternetAddressList? from, bool dmarcFailed, CancellationToken ct)
+    public async Task<CryptoKey?> TakeAutocryptAsync(string userId, string? header, InternetAddressList? from, bool authenticated, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(header) || dmarcFailed || from?.Mailboxes.Count() != 1)
+        if (string.IsNullOrWhiteSpace(header) || !authenticated || from?.Mailboxes.Count() != 1)
         {
             return null;
         }

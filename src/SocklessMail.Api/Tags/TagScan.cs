@@ -144,7 +144,7 @@ public sealed class TagScan(MailDbContext db, TagIndex index, OutlookCategories 
         foreach (var chunk in needed.Chunk(Chunk))
         {
             var full = await folder.FetchAsync(chunk.Select(u => new UniqueId(uidValidity, u)).ToList(), FolderCache.ListRequest(), ct);
-            await index.RecordAsync(account, key, uidValidity, full.Select(s => (s, Keywords.Format(s.Keywords), bimi.Find(s))), ct);
+            await index.RecordAsync(account, key, uidValidity, full.Select(s => (s, Keywords.Format(s.Keywords), bimi.Find(account, s))), ct);
             changed = true;
         }
 

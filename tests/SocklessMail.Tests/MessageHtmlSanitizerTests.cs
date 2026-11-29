@@ -12,6 +12,19 @@ public sealed class MessageHtmlSanitizerTests
 
     private static AngleSharp.Html.Dom.IHtmlDocument Dom(string html) => new HtmlParser().ParseDocument(html);
 
+    [Fact]
+    public void Very_long_messages_are_cut_with_a_note()
+    {
+        const string ordinary = "<p>hello</p>";
+        Assert.Same(ordinary, Api.Mailbox.MailboxService.Shown(ordinary));
+
+        var huge = "<div><p>" + new string('x', 2 * Api.Mailbox.MailboxService.MaxShownChars) + "</p></div>";
+        var shown = Api.Mailbox.MailboxService.Shown(huge);
+        Assert.True(shown.Length < huge.Length);
+        var cleaned = Clean(shown).Html;
+        Assert.Contains("too long to show in full", cleaned);
+    }
+
     [Theory]
     [InlineData("<script>alert(1)</script><p>hi</p>")]
     [InlineData("<p onclick=\"alert(1)\">hi</p>")]

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using MailKit;
 using MailKit.Net.Imap;
 using MailKit.Search;
@@ -52,6 +53,14 @@ public sealed class FolderCache(
 
     /// <summary>Cached rows without a BIMI verdict (from before BIMI was cached) filled in per sync.</summary>
     public const int BimiBackfill = 200;
+
+    /// <summary>How many of the newest INBOX messages are read to learn the account's authserv-id while none is known.</summary>
+    public const int AuthServSample = 50;
+
+    /// <summary>How long to wait before reading them again when they did not agree.</summary>
+    public static readonly TimeSpan AuthServRetry = TimeSpan.FromHours(6);
+
+    private static readonly ConcurrentDictionary<Guid, DateTimeOffset> AuthServTried = new();
 
     /// <summary>Cached rows without conversation headers filled in per sync, for accounts with conversations.</summary>
     public const int ConversationBackfill = 500;
@@ -139,14 +148,16 @@ public sealed class FolderCache(
         {
             plan.Wipe = state is not null;
             await LoadNewestAsync(folder, count, uidNext, initialWindow, plan, ct);
+            await LearnAuthServIdAsync(folder, null, account, plan, ct);
         }
         else
         {
             var serverKeywords = !(await tags.StorageAsync(account.Id, ct)).IsAppKept();
             await SyncWindowAsync(client, folder, state, modSeq, count, uidNext, serverKeywords, plan, ct);
             await FetchNewAsync(folder, state, count, uidNext, initialWindow, plan, ct);
+            await LearnAuthServIdAsync(folder, state, account, plan, ct);
             await FillPreviewsAsync(folder, state, plan, ct);
-            await FillBimiAsync(folder, state, plan, ct);
+            await FillBimiAsync(folder, account, state, plan, ct);
             await FillKeywordsAsync(folder, state, serverKeywords, plan, ct);
             if (account.Conversations)
             {
@@ -759,6 +770,51 @@ public sealed class FolderCache(
         plan.LastUid = Math.Max(state.LastUid, Math.Max(fresh.Count == 0 ? 0 : fresh.Max(u => u.Id), (uidNext ?? 1) - 1));
     }
 
+    /// <summary>
+    /// Learns or updates the account's <see cref="MailAccount.AuthServId"/> from INBOX messages:
+    /// the ones this sync brings, or, while none is known and they are too few, the newest cached
+    /// ones (<see cref="AuthServSample"/>, at most every <see cref="AuthServRetry"/>, since a server
+    /// that stamps nothing never gives an answer). A change makes every BIMI verdict of the account
+    /// be made again (<see cref="FillBimiAsync"/>).
+    /// </summary>
+    private async Task LearnAuthServIdAsync(IMailFolder folder, CachedFolder? state, MailAccount account, SyncPlan plan, CancellationToken ct)
+    {
+        if (!MailboxService.IsInbox(folder.FullName))
+        {
+            return;
+        }
+
+        var learnt = AuthServIds.Learn(plan.Inserts.Select(s => s.Headers), account.AuthServId);
+        var now = clock.GetUtcNow();
+        if (learnt is null && state is not null
+            && (!AuthServTried.TryGetValue(account.Id, out var tried) || now - tried > AuthServRetry))
+        {
+            AuthServTried[account.Id] = now;
+            var uids = await db.Messages.AsNoTracking()
+                .Where(m => m.FolderId == state.Id)
+                .OrderByDescending(m => m.Uid)
+                .Select(m => m.Uid)
+                .Take(AuthServSample)
+                .ToListAsync(ct);
+            if (uids.Count > 0)
+            {
+                var sample = await folder.FetchAsync(uids.Select(u => new UniqueId(state.UidValidity, u)).ToList(), ListRequest(MessageSummaryItems.UniqueId), ct);
+                learnt = AuthServIds.Learn(sample.Select(s => s.Headers), null);
+            }
+        }
+
+        if (learnt == account.AuthServId)
+        {
+            return;
+        }
+
+        account.AuthServId = learnt;
+        await db.Accounts.Where(a => a.Id == account.Id).ExecuteUpdateAsync(u => u.SetProperty(a => a.AuthServId, learnt), ct);
+        await db.Messages.Where(m => db.Folders.Any(f => f.Id == m.FolderId && f.AccountId == account.Id))
+            .ExecuteUpdateAsync(u => u.SetProperty(m => m.BimiDomain, (string?)null), ct);
+        logger.LogInformation("Learnt which server stamps the mail of account {AccountId}", account.Id);
+    }
+
     /// <summary>Previews for rows cached without one, newest first, <see cref="PreviewBackfill"/> per sync.</summary>
     private async Task FillPreviewsAsync(IMailFolder folder, CachedFolder state, SyncPlan plan, CancellationToken ct)
     {
@@ -790,7 +846,7 @@ public sealed class FolderCache(
     }
 
     /// <summary>BIMI verdicts for rows cached without one, newest first, <see cref="BimiBackfill"/> per sync.</summary>
-    private async Task FillBimiAsync(IMailFolder folder, CachedFolder state, SyncPlan plan, CancellationToken ct)
+    private async Task FillBimiAsync(IMailFolder folder, MailAccount account, CachedFolder state, SyncPlan plan, CancellationToken ct)
     {
         if (plan.Wipe)
         {
@@ -814,7 +870,7 @@ public sealed class FolderCache(
             ListRequest(MessageSummaryItems.UniqueId | MessageSummaryItems.Envelope), ct);
         foreach (var summary in summaries)
         {
-            plan.Bimi[summary.UniqueId.Id] = bimi.Find(summary);
+            plan.Bimi[summary.UniqueId.Id] = bimi.Find(account, summary);
         }
     }
 
@@ -985,7 +1041,7 @@ public sealed class FolderCache(
         var conversationIds = assignment.Ids;
         plan.Merged = assignment.ChangedHere;
         var added = inserts.Select((s, i) =>
-            ToCachedMessage(state, s, bimi.Find(s), localKeywords.GetValueOrDefault(s.UniqueId.Id), headers[i], conversationIds[i], seq)).ToList();
+            ToCachedMessage(state, s, bimi.Find(account, s), localKeywords.GetValueOrDefault(s.UniqueId.Id), headers[i], conversationIds[i], seq)).ToList();
         db.Messages.AddRange(added);
         foreach (var ((uid, filled), i) in fills.Select((f, i) => (f, i)))
         {

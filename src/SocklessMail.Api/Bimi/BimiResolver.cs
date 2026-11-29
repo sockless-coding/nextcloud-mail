@@ -74,7 +74,7 @@ public sealed class BimiResolver(IServiceScopeFactory scopes, IBimiDns dns, IHtt
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; SocklessMail-BIMI)");
                 client.DefaultRequestHeaders.Accept.ParseAdd("image/svg+xml,*/*;q=0.1");
             })
-            .ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreateHandler);
+            .ConfigurePrimaryHttpMessageHandler(PolicyHttp.CreatePublicHandler);
     }
 
     /// <returns>The logo, or null when the domain has none that may be shown.</returns>

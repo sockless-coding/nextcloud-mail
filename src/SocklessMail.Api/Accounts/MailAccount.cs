@@ -82,6 +82,14 @@ public sealed class MailAccount
     /// <summary>Where the account's tags are kept; learnt from the server when a message is first tagged.</summary>
     public TagStorage TagStorage { get; set; }
 
+    /// <summary>
+    /// Who stamps the account's incoming mail with Authentication-Results: the domain of the
+    /// receiving server's authserv-id, "" for a server that writes none (Microsoft 365); null
+    /// until learnt from the INBOX (<see cref="Bimi.AuthServIds"/>). Verdicts from other headers are
+    /// the sender's own claims.
+    /// </summary>
+    public string? AuthServId { get; set; }
+
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

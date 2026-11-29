@@ -42,7 +42,7 @@ public sealed partial class MailboxService
                     id,
                     m.Folder.FullName,
                     roleOf.GetValueOrDefault(id),
-                    ToSummaryDto(m.Folder.UidValidity, m.Summary),
+                    ToSummaryDto(account, m.Folder.UidValidity, m.Summary),
                     AddressDto.From(m.Summary.Envelope?.Cc),
                     m.Headers.MessageId == "" ? null : m.Headers.MessageId,
                     m.Headers.ParentId);

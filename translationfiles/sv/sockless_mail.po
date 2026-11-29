@@ -1808,236 +1808,256 @@ msgstr "I din kalender {calendar}"
 msgid "Not in your calendar"
 msgstr "Inte i din kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:64
+#: src/frontend/src/components/InvitationCard.vue:65
+msgid "This answer is about an event you do not organize, so it cannot change the event in your calendar."
+msgstr "Svaret gäller en händelse som du inte är organisatör för, så det kan inte ändra händelsen i din kalender."
+
+#: src/frontend/src/components/InvitationCard.vue:66
+msgid "This message does not come from the organizer of the event in your calendar, so it cannot change it."
+msgstr "Meddelandet kommer inte från organisatören av händelsen i din kalender, så det kan inte ändra den."
+
+#: src/frontend/src/components/InvitationCard.vue:72
 msgid "Your calendar has a newer version of this event than this message."
 msgstr "Din kalender har en nyare version av den här händelsen än det här meddelandet."
 
-#: src/frontend/src/components/InvitationCard.vue:67
+#: src/frontend/src/components/InvitationCard.vue:75
 msgid "You are not on the list of attendees (the invitation may have reached you through a list). An answer is sent as {address}."
 msgstr "Du finns inte med bland deltagarna (inbjudan kan ha nått dig via en lista). Ett svar skickas som {address}."
 
-#: src/frontend/src/components/InvitationCard.vue:93
+#: src/frontend/src/components/InvitationCard.vue:101
 msgid "Remove from calendar"
 msgstr "Ta bort från kalendern"
 
-#: src/frontend/src/components/InvitationCard.vue:99
+#: src/frontend/src/components/InvitationCard.vue:107
 msgid "Update the answer in your calendar"
 msgstr "Uppdatera svaret i din kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:106
+#: src/frontend/src/components/InvitationCard.vue:114
 msgid "Calendar"
 msgstr "Kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:117
+#: src/frontend/src/components/InvitationCard.vue:125
 msgid "Send my answer to {name}"
 msgstr "Skicka mitt svar till {name}"
 
-#: src/frontend/src/components/InvitationCard.vue:173
+#: src/frontend/src/components/InvitationCard.vue:181
 msgid "This message contains calendar data that cannot be read."
 msgstr "Det här meddelandet innehåller kalenderdata som inte kan läsas."
 
-#: src/frontend/src/components/InvitationCard.vue:174
+#: src/frontend/src/components/InvitationCard.vue:182
 msgid "The calendar information could not be loaded: {error}"
 msgstr "Det gick inte att läsa in kalenderinformationen: {error}"
 
-#: src/frontend/src/components/InvitationCard.vue:187
-#: src/frontend/src/components/InvitationCard.vue:201
+#: src/frontend/src/components/InvitationCard.vue:195
+#: src/frontend/src/components/InvitationCard.vue:209
 msgid "Event"
 msgstr "Händelse"
 
-#: src/frontend/src/components/InvitationCard.vue:192
+#: src/frontend/src/components/InvitationCard.vue:200
 msgid "Updated invitation"
 msgstr "Uppdaterad inbjudan"
 
-#: src/frontend/src/components/InvitationCard.vue:193
+#: src/frontend/src/components/InvitationCard.vue:201
 msgid "Invitation"
 msgstr "Inbjudan"
 
-#: src/frontend/src/components/InvitationCard.vue:195
+#: src/frontend/src/components/InvitationCard.vue:203
 msgid "Cancelled event"
 msgstr "Inställd händelse"
 
-#: src/frontend/src/components/InvitationCard.vue:200
+#: src/frontend/src/components/InvitationCard.vue:208
 msgid "{count} event"
 msgid_plural "{count} events"
 msgstr[0] "{count} händelse"
 msgstr[1] "{count} händelser"
 
-#: src/frontend/src/components/InvitationCard.vue:231
+#: src/frontend/src/components/InvitationCard.vue:218
+msgid "an unknown sender"
+msgstr "en okänd avsändare"
+
+#: src/frontend/src/components/InvitationCard.vue:220
+msgid "This answer was sent by {sender}, not by {attendee}, the attendee it speaks for. Anyone can write an answer in someone else's name."
+msgstr "Svaret skickades av {sender}, inte av {attendee}, deltagaren det talar för. Vem som helst kan skriva ett svar i någon annans namn."
+
+#: src/frontend/src/components/InvitationCard.vue:221
+msgid "This message was sent by {sender}, not by the organizer {organizer}. Anyone can send an invitation in someone else's name; check it before you act on it."
+msgstr "Meddelandet skickades av {sender}, inte av organisatören {organizer}. Vem som helst kan skicka en inbjudan i någon annans namn; kontrollera den innan du gör något."
+
+#: src/frontend/src/components/InvitationCard.vue:248
 msgid "Accept"
 msgstr "Tacka ja"
 
-#: src/frontend/src/components/InvitationCard.vue:232
-#: src/frontend/src/components/InvitationCard.vue:381
+#: src/frontend/src/components/InvitationCard.vue:249
+#: src/frontend/src/components/InvitationCard.vue:398
 msgid "Maybe"
 msgstr "Kanske"
 
-#: src/frontend/src/components/InvitationCard.vue:233
+#: src/frontend/src/components/InvitationCard.vue:250
 msgid "Decline"
 msgstr "Tacka nej"
 
-#: src/frontend/src/components/InvitationCard.vue:238
+#: src/frontend/src/components/InvitationCard.vue:255
 msgid "Update in calendar"
 msgstr "Uppdatera i kalendern"
 
-#: src/frontend/src/components/InvitationCard.vue:241
+#: src/frontend/src/components/InvitationCard.vue:258
 msgid "Add {count} event to calendar"
 msgid_plural "Add {count} events to calendar"
 msgstr[0] "Lägg till {count} händelse i kalendern"
 msgstr[1] "Lägg till {count} händelser i kalendern"
 
-#: src/frontend/src/components/InvitationCard.vue:242
+#: src/frontend/src/components/InvitationCard.vue:259
 msgid "Add to calendar"
 msgstr "Lägg till i kalendern"
 
-#: src/frontend/src/components/InvitationCard.vue:269
+#: src/frontend/src/components/InvitationCard.vue:286
 msgid "Declined, and the organizer was told"
 msgstr "Nej tackat, och arrangören har meddelats"
 
-#: src/frontend/src/components/InvitationCard.vue:269
-#: src/frontend/src/components/InvitationCard.vue:382
+#: src/frontend/src/components/InvitationCard.vue:286
+#: src/frontend/src/components/InvitationCard.vue:399
 msgid "Declined"
 msgstr "Nej tackat"
 
-#: src/frontend/src/components/InvitationCard.vue:271
+#: src/frontend/src/components/InvitationCard.vue:288
 msgid "Saved in your calendar, and the organizer was told"
 msgstr "Sparat i din kalender, och arrangören har meddelats"
 
-#: src/frontend/src/components/InvitationCard.vue:271
+#: src/frontend/src/components/InvitationCard.vue:288
 msgid "Saved in your calendar"
 msgstr "Sparat i din kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:279
+#: src/frontend/src/components/InvitationCard.vue:296
 msgid "Nothing was added: the events are in read-only calendars"
 msgstr "Inget lades till: händelserna finns i skrivskyddade kalendrar"
 
-#: src/frontend/src/components/InvitationCard.vue:280
+#: src/frontend/src/components/InvitationCard.vue:297
 msgid "{count} event saved in your calendar"
 msgid_plural "{count} events saved in your calendar"
 msgstr[0] "{count} händelse sparades i din kalender"
 msgstr[1] "{count} händelser sparades i din kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:287
+#: src/frontend/src/components/InvitationCard.vue:304
 msgid "Removed from your calendar"
 msgstr "Borttagen från din kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:287
+#: src/frontend/src/components/InvitationCard.vue:304
 msgid "Answer updated in your calendar"
 msgstr "Svaret uppdaterades i din kalender"
 
-#: src/frontend/src/components/InvitationCard.vue:318
+#: src/frontend/src/components/InvitationCard.vue:335
 msgid "No date given"
 msgstr "Inget datum angivet"
 
-#: src/frontend/src/components/InvitationCard.vue:327
+#: src/frontend/src/components/InvitationCard.vue:344
 msgid "{date}, all day"
 msgstr "{date}, heldag"
 
-#: src/frontend/src/components/InvitationCard.vue:328
+#: src/frontend/src/components/InvitationCard.vue:345
 msgid "{start} – {end}, all day"
 msgstr "{start} – {end}, heldag"
 
-#: src/frontend/src/components/InvitationCard.vue:352
+#: src/frontend/src/components/InvitationCard.vue:369
 msgid "One occurrence of a repeating event"
 msgstr "Ett tillfälle av en återkommande händelse"
 
-#: src/frontend/src/components/InvitationCard.vue:357
+#: src/frontend/src/components/InvitationCard.vue:374
 msgid "Repeats daily"
 msgstr "Upprepas dagligen"
 
-#: src/frontend/src/components/InvitationCard.vue:357
+#: src/frontend/src/components/InvitationCard.vue:374
 msgid "Repeats every {count} day"
 msgid_plural "Repeats every {count} days"
 msgstr[0] "Upprepas var {count}:e dag"
 msgstr[1] "Upprepas var {count}:e dag"
 
-#: src/frontend/src/components/InvitationCard.vue:358
+#: src/frontend/src/components/InvitationCard.vue:375
 msgid "Repeats weekly"
 msgstr "Upprepas varje vecka"
 
-#: src/frontend/src/components/InvitationCard.vue:358
+#: src/frontend/src/components/InvitationCard.vue:375
 msgid "Repeats every {count} week"
 msgid_plural "Repeats every {count} weeks"
 msgstr[0] "Upprepas var {count}:e vecka"
 msgstr[1] "Upprepas var {count}:e vecka"
 
-#: src/frontend/src/components/InvitationCard.vue:359
+#: src/frontend/src/components/InvitationCard.vue:376
 msgid "Repeats monthly"
 msgstr "Upprepas varje månad"
 
-#: src/frontend/src/components/InvitationCard.vue:359
+#: src/frontend/src/components/InvitationCard.vue:376
 msgid "Repeats every {count} month"
 msgid_plural "Repeats every {count} months"
 msgstr[0] "Upprepas var {count}:e månad"
 msgstr[1] "Upprepas var {count}:e månad"
 
-#: src/frontend/src/components/InvitationCard.vue:360
+#: src/frontend/src/components/InvitationCard.vue:377
 msgid "Repeats yearly"
 msgstr "Upprepas varje år"
 
-#: src/frontend/src/components/InvitationCard.vue:360
+#: src/frontend/src/components/InvitationCard.vue:377
 msgid "Repeats every {count} year"
 msgid_plural "Repeats every {count} years"
 msgstr[0] "Upprepas vart {count}:e år"
 msgstr[1] "Upprepas vart {count}:e år"
 
-#: src/frontend/src/components/InvitationCard.vue:362
+#: src/frontend/src/components/InvitationCard.vue:379
 msgid "Repeats"
 msgstr "Upprepas"
 
-#: src/frontend/src/components/InvitationCard.vue:368
+#: src/frontend/src/components/InvitationCard.vue:385
 msgid "{count} accepted"
 msgstr "{count} tackade ja"
 
-#: src/frontend/src/components/InvitationCard.vue:369
+#: src/frontend/src/components/InvitationCard.vue:386
 msgid "{count} maybe"
 msgstr "{count} kanske"
 
-#: src/frontend/src/components/InvitationCard.vue:370
+#: src/frontend/src/components/InvitationCard.vue:387
 msgid "{count} declined"
 msgstr "{count} tackade nej"
 
-#: src/frontend/src/components/InvitationCard.vue:380
+#: src/frontend/src/components/InvitationCard.vue:397
 msgid "Accepted"
 msgstr "Tackade ja"
 
-#: src/frontend/src/components/InvitationCard.vue:383
+#: src/frontend/src/components/InvitationCard.vue:400
 msgid "No answer yet"
 msgstr "Inget svar än"
 
-#: src/frontend/src/components/InvitationCard.vue:388
+#: src/frontend/src/components/InvitationCard.vue:405
 msgid "You accepted"
 msgstr "Du tackade ja"
 
-#: src/frontend/src/components/InvitationCard.vue:389
+#: src/frontend/src/components/InvitationCard.vue:406
 msgid "You said maybe"
 msgstr "Du svarade kanske"
 
-#: src/frontend/src/components/InvitationCard.vue:390
+#: src/frontend/src/components/InvitationCard.vue:407
 msgid "You declined"
 msgstr "Du tackade nej"
 
-#: src/frontend/src/components/InvitationCard.vue:391
+#: src/frontend/src/components/InvitationCard.vue:408
 msgid "You have not answered"
 msgstr "Du har inte svarat"
 
-#: src/frontend/src/components/InvitationCard.vue:396
+#: src/frontend/src/components/InvitationCard.vue:413
 msgid "Answer to an invitation"
 msgstr "Svar på en inbjudan"
 
-#: src/frontend/src/components/InvitationCard.vue:400
+#: src/frontend/src/components/InvitationCard.vue:417
 msgid "{name} accepted"
 msgstr "{name} tackade ja"
 
-#: src/frontend/src/components/InvitationCard.vue:401
+#: src/frontend/src/components/InvitationCard.vue:418
 msgid "{name} said maybe"
 msgstr "{name} svarade kanske"
 
-#: src/frontend/src/components/InvitationCard.vue:402
+#: src/frontend/src/components/InvitationCard.vue:419
 msgid "{name} declined"
 msgstr "{name} tackade nej"
 
-#: src/frontend/src/components/InvitationCard.vue:403
+#: src/frontend/src/components/InvitationCard.vue:420
 msgid "{name} answered"
 msgstr "{name} svarade"
 
@@ -2613,103 +2633,115 @@ msgstr[1] "Ta bort {count} meddelanden"
 msgid "Encryption and signatures"
 msgstr "Kryptering och signaturer"
 
-#: src/frontend/src/components/MessageSecurity.vue:27
+#: src/frontend/src/components/MessageSecurity.vue:21
+msgid "Only part of this message is protected"
+msgstr "Bara en del av meddelandet är skyddad"
+
+#: src/frontend/src/components/MessageSecurity.vue:22
+msgid "What is said below covers only the encrypted or signed part. The text around it, marked in the message, could have been added by anyone."
+msgstr "Det som står nedan gäller bara den krypterade eller signerade delen. Texten runt omkring, markerad i meddelandet, kan ha lagts till av vem som helst."
+
+#: src/frontend/src/components/MessageSecurity.vue:35
 msgid "Fingerprint: {fingerprint}"
 msgstr "Fingeravtryck: {fingerprint}"
 
-#: src/frontend/src/components/MessageSecurity.vue:73
+#: src/frontend/src/components/MessageSecurity.vue:81
 msgid "Encrypted with {kind}"
 msgstr "Krypterat med {kind}"
 
-#: src/frontend/src/components/MessageSecurity.vue:74
+#: src/frontend/src/components/MessageSecurity.vue:82
 msgid "This message is encrypted with {kind}"
 msgstr "Det här meddelandet är krypterat med {kind}"
 
-#: src/frontend/src/components/MessageSecurity.vue:75
+#: src/frontend/src/components/MessageSecurity.vue:83
 msgid "None of your keys can open this message"
 msgstr "Ingen av dina nycklar kan öppna det här meddelandet"
 
-#: src/frontend/src/components/MessageSecurity.vue:76
+#: src/frontend/src/components/MessageSecurity.vue:84
 msgid "This encrypted message is too large to decrypt"
 msgstr "Det här krypterade meddelandet är för stort för att dekrypteras"
 
-#: src/frontend/src/components/MessageSecurity.vue:77
+#: src/frontend/src/components/MessageSecurity.vue:85
 msgid "This encrypted message could not be decrypted"
 msgstr "Det här krypterade meddelandet kunde inte dekrypteras"
 
-#: src/frontend/src/components/MessageSecurity.vue:83
+#: src/frontend/src/components/MessageSecurity.vue:91
 msgid "Only you and the other recipients can read it."
 msgstr "Bara du och de andra mottagarna kan läsa det."
 
-#: src/frontend/src/components/MessageSecurity.vue:84
+#: src/frontend/src/components/MessageSecurity.vue:92
 msgid "Enter your passphrase to read it. Your key stays unlocked for 30 minutes after you last use it."
 msgstr "Ange din lösenfras för att läsa det. Nyckeln förblir upplåst i 30 minuter efter att du senast använde den."
 
-#: src/frontend/src/components/MessageSecurity.vue:85
+#: src/frontend/src/components/MessageSecurity.vue:93
 msgid "It was encrypted for a key you have not imported. Import the private key under Settings → Encryption."
 msgstr "Det krypterades för en nyckel som du inte har importerat. Importera den privata nyckeln under Inställningar → Kryptering."
 
-#: src/frontend/src/components/MessageSecurity.vue:86
+#: src/frontend/src/components/MessageSecurity.vue:94
 msgid "Download the message (.eml) and open it in a mail program that has your key."
 msgstr "Ladda ned meddelandet (.eml) och öppna det i ett e-postprogram som har din nyckel."
 
-#: src/frontend/src/components/MessageSecurity.vue:87
+#: src/frontend/src/components/MessageSecurity.vue:95
 msgid "The encrypted data is damaged or uses a method that is not supported."
 msgstr "Den krypterade datan är skadad eller använder en metod som inte stöds."
 
-#: src/frontend/src/components/MessageSecurity.vue:96
+#: src/frontend/src/components/MessageSecurity.vue:104
 msgid "an unknown signer"
 msgstr "en okänd undertecknare"
 
-#: src/frontend/src/components/MessageSecurity.vue:118
+#: src/frontend/src/components/MessageSecurity.vue:131
 msgid "Signed by {signer} ({kind})"
 msgstr "Signerat av {signer} ({kind})"
 
-#: src/frontend/src/components/MessageSecurity.vue:119
+#: src/frontend/src/components/MessageSecurity.vue:132
 msgid "Signed by {signer}, but the certificate is not trusted"
 msgstr "Signerat av {signer}, men certifikatet är inte betrott"
 
-#: src/frontend/src/components/MessageSecurity.vue:120
+#: src/frontend/src/components/MessageSecurity.vue:133
 msgid "Signed with {kind}, by a key you do not have"
 msgstr "Signerat med {kind}, av en nyckel som du inte har"
 
-#: src/frontend/src/components/MessageSecurity.vue:121
+#: src/frontend/src/components/MessageSecurity.vue:134
 msgid "Signed with {kind}"
 msgstr "Signerat med {kind}"
 
-#: src/frontend/src/components/MessageSecurity.vue:122
+#: src/frontend/src/components/MessageSecurity.vue:135
 msgid "The signature is not valid"
 msgstr "Signaturen är inte giltig"
 
-#: src/frontend/src/components/MessageSecurity.vue:129
-msgid "The message has not been changed since it was signed."
-msgstr "Meddelandet har inte ändrats sedan det signerades."
-
-#: src/frontend/src/components/MessageSecurity.vue:130
+#: src/frontend/src/components/MessageSecurity.vue:142
 msgid "The signature is intact, but the key does not belong to the sender's address."
 msgstr "Signaturen är intakt, men nyckeln hör inte till avsändarens adress."
 
-#: src/frontend/src/components/MessageSecurity.vue:132
+#: src/frontend/src/components/MessageSecurity.vue:144
+msgid "The message is unchanged and signed with the key an earlier message from this address introduced. Whether that key is really the sender's has not been checked: compare its fingerprint with them."
+msgstr "Meddelandet är oförändrat och signerat med nyckeln som ett tidigare meddelande från den här adressen presenterade. Om nyckeln verkligen är avsändarens har inte kontrollerats: jämför fingeravtrycket med dem."
+
+#: src/frontend/src/components/MessageSecurity.vue:145
+msgid "The message has not been changed since it was signed."
+msgstr "Meddelandet har inte ändrats sedan det signerades."
+
+#: src/frontend/src/components/MessageSecurity.vue:147
 msgid "The message is unchanged, but its certificate could not be checked: {reason}"
 msgstr "Meddelandet är oförändrat, men dess certifikat kunde inte kontrolleras: {reason}"
 
-#: src/frontend/src/components/MessageSecurity.vue:133
+#: src/frontend/src/components/MessageSecurity.vue:148
 msgid "The message is unchanged, but its certificate was not issued by an authority this server trusts."
 msgstr "Meddelandet är oförändrat, men dess certifikat har inte utfärdats av en utfärdare som den här servern litar på."
 
-#: src/frontend/src/components/MessageSecurity.vue:135
+#: src/frontend/src/components/MessageSecurity.vue:150
 msgid "Import the sender's public key (key ID {keyId}) to check it."
 msgstr "Importera avsändarens publika nyckel (nyckel-id {keyId}) för att kontrollera den."
 
-#: src/frontend/src/components/MessageSecurity.vue:136
+#: src/frontend/src/components/MessageSecurity.vue:151
 msgid "Import the sender's public key to check it."
 msgstr "Importera avsändarens publika nyckel för att kontrollera den."
 
-#: src/frontend/src/components/MessageSecurity.vue:137
+#: src/frontend/src/components/MessageSecurity.vue:152
 msgid "The message is too large to check its signature here."
 msgstr "Meddelandet är för stort för att dess signatur ska kunna kontrolleras här."
 
-#: src/frontend/src/components/MessageSecurity.vue:138
+#: src/frontend/src/components/MessageSecurity.vue:153
 msgid "The message may have been changed after it was signed. Be careful with what it asks."
 msgstr "Meddelandet kan ha ändrats efter att det signerades. Var försiktig med det som det ber om."
 
@@ -4840,40 +4872,44 @@ msgstr "Din administratör har stängt av Assistenten för e-post."
 msgid "The Nextcloud Assistant cannot do this here: no AI provider is set up for it."
 msgstr "Nextcloud Assistent kan inte göra det här: ingen AI-leverantör är inställd för den."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:68
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:75
 msgid "Answer accepted, tentative or declined."
 msgstr "Svara accepted, tentative eller declined."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:73
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:80
 msgid "The comment may be at most 1000 characters."
 msgstr "Kommentaren får vara högst 1000 tecken."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:80
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:87
 msgid "This is no invitation to answer."
 msgstr "Det här är ingen inbjudan att svara på."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:137
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:148
 msgid "This calendar message cannot be added as an event."
 msgstr "Det här kalendermeddelandet kan inte läggas till som en händelse."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:181
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:193
 msgid "The event is not in your calendar."
 msgstr "Händelsen finns inte i din kalender."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:184
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:196
 #: src/SocklessMail.Api/Calendar/NextcloudCalendars.cs:295
 msgid "This calendar is read-only."
 msgstr "Den här kalendern är skrivskyddad."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:214
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:231
 msgid "Only cancellations and replies change an event this way."
 msgstr "Bara inställningar och svar ändrar en händelse på det här sättet."
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:247
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:264
 msgid "The calendar data in this message cannot be read: {error}"
 msgstr "Kalenderdatan i det här meddelandet kan inte läsas: {error}"
 
-#: src/SocklessMail.Api/Calendar/InvitationService.cs:298
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:337
+msgid "This message may not change the event in your calendar: it does not come from the event's organizer."
+msgstr "Meddelandet får inte ändra händelsen i din kalender: det kommer inte från händelsens organisatör."
+
+#: src/SocklessMail.Api/Calendar/InvitationService.cs:342
 msgid "Choose a calendar you can add events to."
 msgstr "Välj en kalender som du kan lägga till händelser i."
 
@@ -4998,19 +5034,19 @@ msgstr "Välj en nyckelfil eller klistra in en nyckel."
 msgid "The file is too large for a key."
 msgstr "Filen är för stor för att vara en nyckel."
 
-#: src/SocklessMail.Api/Crypto/KeySharing.cs:147
+#: src/SocklessMail.Api/Crypto/KeySharing.cs:150
 msgid "The key names no address."
 msgstr "Nyckeln anger ingen adress."
 
-#: src/SocklessMail.Api/Crypto/KeySharing.cs:162
+#: src/SocklessMail.Api/Crypto/KeySharing.cs:165
 msgid "You have no address book to save contacts in."
 msgstr "Du har ingen adressbok att spara kontakter i."
 
-#: src/SocklessMail.Api/Crypto/KeySharing.cs:184
+#: src/SocklessMail.Api/Crypto/KeySharing.cs:187
 msgid "Only your own OpenPGP keys can be published."
 msgstr "Bara dina egna OpenPGP-nycklar kan publiceras."
 
-#: src/SocklessMail.Api/Crypto/KeySharing.cs:220
+#: src/SocklessMail.Api/Crypto/KeySharing.cs:223
 msgid "keys.openpgp.org could not be reached. Try again later."
 msgstr "keys.openpgp.org kunde inte nås. Försök igen senare."
 
@@ -5018,7 +5054,7 @@ msgstr "keys.openpgp.org kunde inte nås. Försök igen senare."
 msgid "The stored private key cannot be decrypted; import it again."
 msgstr "Den sparade privata nyckeln kan inte dekrypteras; importera den igen."
 
-#: src/SocklessMail.Api/Crypto/MessageSecurity.cs:502
+#: src/SocklessMail.Api/Crypto/MessageSecurity.cs:513
 msgid "The signature could not be read."
 msgstr "Signaturen kunde inte läsas."
 
@@ -5304,10 +5340,22 @@ msgstr "En tagg kan inte läggas till och tas bort samtidigt."
 msgid "This folder cannot keep tags."
 msgstr "Den här mappen kan inte spara taggar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:475
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:493
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:486
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:511
 msgid "The calendar data is too large."
 msgstr "Kalenderdatan är för stor."
+
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:677
+msgid "This message is too long to show in full. Download it to read the rest."
+msgstr "Meddelandet är för långt för att visas i sin helhet. Ladda ner det för att läsa resten."
+
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:704
+msgid "Not part of the encrypted message: anyone could have added this text."
+msgstr "Inte en del av det krypterade meddelandet: vem som helst kan ha lagt till den här texten."
+
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:705
+msgid "Not part of the signed message: anyone could have added this text."
+msgstr "Inte en del av det signerade meddelandet: vem som helst kan ha lagt till den här texten."
 
 #: src/SocklessMail.Api/Mailbox/MessageFilters.cs:25
 msgid "Use unread, flagged or attachments."

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
 using MailKit.Security;
+using Microsoft.Extensions.DependencyInjection;
 using SocklessMail.Api.Accounts;
 using SocklessMail.Api.Mail;
 
@@ -22,6 +23,12 @@ public sealed class MailConnectivityTests
     [InlineData("::1", false)]
     [InlineData("fd00::1", false)]             // unique local
     [InlineData("::ffff:10.0.0.1", false)]     // IPv4-mapped private
+    [InlineData("::10.0.0.1", false)]          // IPv4-compatible private
+    [InlineData("64:ff9b::a00:1", false)]      // NAT64 of 10.0.0.1
+    [InlineData("64:ff9b::5db8:d70e", true)]   // NAT64 of a public address
+    [InlineData("64:ff9b:1::1", false)]        // local-use NAT64
+    [InlineData("2002:c0a8:010a::1", false)]   // 6to4 of 192.168.1.10
+    [InlineData("2002:5db8:d70e::1", true)]    // 6to4 of a public address
     public void Local_addresses_need_the_admin_setting(string address, bool allowedByDefault)
     {
         var ip = IPAddress.Parse(address);
@@ -38,9 +45,36 @@ public sealed class MailConnectivityTests
     [InlineData("ff02::1")]
     [InlineData("::")]
     [InlineData("::ffff:169.254.169.254")]
+    [InlineData("64:ff9b::a9fe:a9fe")]          // NAT64 of 169.254.169.254
+    [InlineData("2002:a9fe:a9fe::1")]           // 6to4 of 169.254.169.254
+    [InlineData("::169.254.169.254")]           // IPv4-compatible
+    [InlineData("2001:0:4136:e378:8000:63bf:3fff:fdd2")] // Teredo
     public void Reserved_addresses_are_never_allowed(string address)
     {
         Assert.False(new ServerAddressPolicy(allowLocal: true).IsAllowed(IPAddress.Parse(address)));
+    }
+
+    [Theory]
+    [InlineData("10.0.0.1")]
+    [InlineData("127.0.0.1")]
+    [InlineData("192.168.1.10")]
+    [InlineData("fd00::1")]
+    public void What_messages_name_never_reaches_local_addresses(string address)
+    {
+        Assert.False(ServerAddressPolicy.PublicOnly.IsAllowed(IPAddress.Parse(address)));
+    }
+
+    [Fact]
+    public async Task Public_fetches_refuse_local_hosts_even_when_local_mail_servers_are_allowed()
+    {
+        var services = new ServiceCollection()
+            .AddSingleton(new ServerAddressPolicy(allowLocal: true))
+            .AddSingleton<PolicySocketConnector>()
+            .BuildServiceProvider();
+        using var client = new HttpClient(PolicyHttp.CreatePublicHandler(services));
+
+        var e = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync("http://127.0.0.1:9/pixel.png", TestContext.Current.CancellationToken));
+        Assert.IsType<MailConnectionException>(e.InnerException);
     }
 
     private static readonly MailEndpoint Endpoint = new("mail.example.com", 993, MailSecurity.SslTls);
