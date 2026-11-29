@@ -325,7 +325,7 @@ msgid "Test connection"
 msgstr ""
 
 #: src/frontend/src/components/AccountRail.vue:2
-#: src/frontend/src/components/SettingsDialog.vue:94
+#: src/frontend/src/components/SettingsDialog.vue:101
 msgid "Accounts"
 msgstr ""
 
@@ -1060,12 +1060,12 @@ msgid "Write with formatting"
 msgstr ""
 
 #: src/frontend/src/components/Composer.vue:276
-#: src/frontend/src/components/SettingsDialog.vue:263
+#: src/frontend/src/components/SettingsDialog.vue:270
 msgid "Plain text"
 msgstr ""
 
 #: src/frontend/src/components/Composer.vue:276
-#: src/frontend/src/components/SettingsDialog.vue:262
+#: src/frontend/src/components/SettingsDialog.vue:269
 msgid "Rich text"
 msgstr ""
 
@@ -1192,7 +1192,7 @@ msgstr ""
 #: src/frontend/src/components/Composer.vue:703
 #: src/frontend/src/components/Composer.vue:718
 #: src/frontend/src/components/MessageCard.vue:532
-#: src/frontend/src/components/RichEditor.vue:657
+#: src/frontend/src/components/RichEditor.vue:658
 msgid "Could not open Files: {error}"
 msgstr ""
 
@@ -1676,7 +1676,7 @@ msgid "Account actions"
 msgstr ""
 
 #: src/frontend/src/components/FolderPane.vue:67
-#: src/frontend/src/components/SettingsDialog.vue:142
+#: src/frontend/src/components/SettingsDialog.vue:149
 msgid "Customize…"
 msgstr ""
 
@@ -1697,7 +1697,7 @@ msgstr ""
 #: src/frontend/src/components/FolderPane.vue:91
 #: src/frontend/src/components/RulesDialog.vue:104
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:94
-#: src/frontend/src/components/SettingsDialog.vue:148
+#: src/frontend/src/components/SettingsDialog.vue:155
 #: src/frontend/src/components/TagsDialog.vue:78
 msgid "Move up"
 msgstr ""
@@ -1705,7 +1705,7 @@ msgstr ""
 #: src/frontend/src/components/FolderPane.vue:97
 #: src/frontend/src/components/RulesDialog.vue:110
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:99
-#: src/frontend/src/components/SettingsDialog.vue:154
+#: src/frontend/src/components/SettingsDialog.vue:161
 #: src/frontend/src/components/TagsDialog.vue:84
 msgid "Move down"
 msgstr ""
@@ -2221,7 +2221,7 @@ msgid "Remote images are blocked to protect your privacy."
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:229
-#: src/frontend/src/quotedOriginal.js:223
+#: src/frontend/src/quotedOriginal.js:265
 msgid "Show images"
 msgstr ""
 
@@ -2324,7 +2324,7 @@ msgid "All"
 msgstr ""
 
 #: src/frontend/src/components/MessageList.vue:55
-#: src/frontend/src/components/SettingsDialog.vue:246
+#: src/frontend/src/components/SettingsDialog.vue:253
 msgid "None"
 msgstr ""
 
@@ -2922,142 +2922,142 @@ msgstr ""
 msgid "Remove image"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:261
+#: src/frontend/src/components/RichEditor.vue:262
 msgid "Default font"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:270
+#: src/frontend/src/components/RichEditor.vue:271
 msgid "Black"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:271
-#: src/frontend/src/components/RichEditor.vue:284
+#: src/frontend/src/components/RichEditor.vue:272
+#: src/frontend/src/components/RichEditor.vue:285
 msgid "Grey"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:272
+#: src/frontend/src/components/RichEditor.vue:273
 msgid "Red"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:273
+#: src/frontend/src/components/RichEditor.vue:274
 msgid "Orange"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:274
-#: src/frontend/src/components/RichEditor.vue:281
+#: src/frontend/src/components/RichEditor.vue:275
+#: src/frontend/src/components/RichEditor.vue:282
 msgid "Green"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:275
+#: src/frontend/src/components/RichEditor.vue:276
 msgid "Teal"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:276
-#: src/frontend/src/components/RichEditor.vue:282
+#: src/frontend/src/components/RichEditor.vue:277
+#: src/frontend/src/components/RichEditor.vue:283
 msgid "Blue"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:277
+#: src/frontend/src/components/RichEditor.vue:278
 msgid "Purple"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:280
+#: src/frontend/src/components/RichEditor.vue:281
 msgid "Yellow"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:283
+#: src/frontend/src/components/RichEditor.vue:284
 msgid "Pink"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:380
+#: src/frontend/src/components/RichEditor.vue:381
 msgid "Bold"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:381
+#: src/frontend/src/components/RichEditor.vue:382
 msgid "Italic"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:382
+#: src/frontend/src/components/RichEditor.vue:383
 msgid "Underline"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:383
+#: src/frontend/src/components/RichEditor.vue:384
 msgid "Strikethrough"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:387
+#: src/frontend/src/components/RichEditor.vue:388
 msgid "Bulleted list"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:388
+#: src/frontend/src/components/RichEditor.vue:389
 msgid "Numbered list"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:389
+#: src/frontend/src/components/RichEditor.vue:390
 msgid "Quote"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:390
+#: src/frontend/src/components/RichEditor.vue:391
 msgid "Align left"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:391
+#: src/frontend/src/components/RichEditor.vue:392
 msgid "Center"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:392
+#: src/frontend/src/components/RichEditor.vue:393
 msgid "Align right"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:568
-#: src/frontend/src/components/RichEditor.vue:768
+#: src/frontend/src/components/RichEditor.vue:569
+#: src/frontend/src/components/RichEditor.vue:769
 msgid "Could not upload {name}: {error}"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:647
+#: src/frontend/src/components/RichEditor.vue:648
 msgid "{count} image of the pasted content could not be added."
 msgid_plural "{count} images of the pasted content could not be added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/RichEditor.vue:683
-#: src/frontend/src/components/RichEditor.vue:695
+#: src/frontend/src/components/RichEditor.vue:684
+#: src/frontend/src/components/RichEditor.vue:696
 msgid "Could not add {name}: {error}"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:685
+#: src/frontend/src/components/RichEditor.vue:686
 msgid "it cannot be shown in a message"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:743
+#: src/frontend/src/components/RichEditor.vue:744
 msgid "Small"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:743
+#: src/frontend/src/components/RichEditor.vue:744
 msgid "200 pixels wide"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:744
+#: src/frontend/src/components/RichEditor.vue:745
 msgid "Medium"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:744
+#: src/frontend/src/components/RichEditor.vue:745
 msgid "400 pixels wide"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:745
+#: src/frontend/src/components/RichEditor.vue:746
 msgid "Large"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:745
+#: src/frontend/src/components/RichEditor.vue:746
 msgid "640 pixels wide"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:746
+#: src/frontend/src/components/RichEditor.vue:747
 msgid "Fit"
 msgstr ""
 
-#: src/frontend/src/components/RichEditor.vue:746
+#: src/frontend/src/components/RichEditor.vue:747
 msgid "As large as it is, at most as wide as the message"
 msgstr ""
 
@@ -3105,7 +3105,7 @@ msgid "Enable {name}"
 msgstr ""
 
 #: src/frontend/src/components/RulesDialog.vue:87
-#: src/frontend/src/components/SettingsDialog.vue:137
+#: src/frontend/src/components/SettingsDialog.vue:144
 msgid "Actions for {name}"
 msgstr ""
 
@@ -3514,126 +3514,134 @@ msgstr ""
 msgid "A message with nothing written or attached always just closes."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:38
+#: src/frontend/src/components/SettingsDialog.vue:40
+msgid "Off: the quoted message is kept exactly as received. It can still be removed, or turned into ordinary text to edit."
+msgstr ""
+
+#: src/frontend/src/components/SettingsDialog.vue:41
+msgid "Edit the quoted message in replies and forwards"
+msgstr ""
+
+#: src/frontend/src/components/SettingsDialog.vue:45
 msgid "Write new messages in"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:50
-#: src/frontend/src/components/SettingsDialog.vue:134
+#: src/frontend/src/components/SettingsDialog.vue:57
+#: src/frontend/src/components/SettingsDialog.vue:141
 msgid "Notifications"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:55
+#: src/frontend/src/components/SettingsDialog.vue:62
 msgid "Show desktop notifications for new mail on this device"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:61
+#: src/frontend/src/components/SettingsDialog.vue:68
 msgid "Send a test notification"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:64
+#: src/frontend/src/components/SettingsDialog.vue:71
 msgid "This browser cannot show notifications."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:67
+#: src/frontend/src/components/SettingsDialog.vue:74
 msgid "Notifications are blocked for this site. Allow them in the browser's site settings, then turn this on."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:70
+#: src/frontend/src/components/SettingsDialog.vue:77
 msgid "New mail is announced over a push connection, which needs Nextcloud's HaRP proxy. Ask your administrator."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:73
+#: src/frontend/src/components/SettingsDialog.vue:80
 msgid "For unread mail arriving in an inbox, while Mail is open in a tab or as an installed app. Accounts can be left out below."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:76
+#: src/frontend/src/components/SettingsDialog.vue:83
 msgid "Number on the app icon and in the tab title"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:87
+#: src/frontend/src/components/SettingsDialog.vue:94
 msgid "The inboxes in All accounts are counted. The icon shows it once Sockless Mail is installed as an app: open it from the app menu and choose Install in the browser's address bar or menu."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:96
+#: src/frontend/src/components/SettingsDialog.vue:103
 msgid "Drag accounts to change their order. Accounts left out of All accounts keep their own folders. Conversations group each message with its replies, wherever they are kept."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:118
+#: src/frontend/src/components/SettingsDialog.vue:125
 msgid "Show {name} in All accounts"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:120
+#: src/frontend/src/components/SettingsDialog.vue:127
 msgid "In All accounts"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:125
+#: src/frontend/src/components/SettingsDialog.vue:132
 msgid "Show the mail of {name} as conversations"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:127
+#: src/frontend/src/components/SettingsDialog.vue:134
 msgid "Conversations"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:132
+#: src/frontend/src/components/SettingsDialog.vue:139
 msgid "Show notifications for new mail of {name}"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:161
+#: src/frontend/src/components/SettingsDialog.vue:168
 msgid "Encryption"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:209
-#: src/frontend/src/components/SettingsDialog.vue:220
-#: src/frontend/src/components/SettingsDialog.vue:237
+#: src/frontend/src/components/SettingsDialog.vue:216
+#: src/frontend/src/components/SettingsDialog.vue:227
+#: src/frontend/src/components/SettingsDialog.vue:244
 msgid "Could not save the change: {error}"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:228
+#: src/frontend/src/components/SettingsDialog.vue:235
 msgid "This browser does not show notifications from a page."
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:244
+#: src/frontend/src/components/SettingsDialog.vue:251
 msgid "New mail since you last looked"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:244
+#: src/frontend/src/components/SettingsDialog.vue:251
 msgid "Unread mail that arrived while Sockless Mail was not in front, on any device"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:245
+#: src/frontend/src/components/SettingsDialog.vue:252
 msgid "All unread mail"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:250
+#: src/frontend/src/components/SettingsDialog.vue:257
 msgid "Small, docked at the bottom"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:251
+#: src/frontend/src/components/SettingsDialog.vue:258
 msgid "Large, over the mailbox"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:252
+#: src/frontend/src/components/SettingsDialog.vue:259
 msgid "In a separate window"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:256
+#: src/frontend/src/components/SettingsDialog.vue:263
 msgid "Keep it as a draft"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:256
+#: src/frontend/src/components/SettingsDialog.vue:263
 msgid "Saved in Drafts, to continue later"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:257
+#: src/frontend/src/components/SettingsDialog.vue:264
 msgid "Ask"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:258
+#: src/frontend/src/components/SettingsDialog.vue:265
 msgid "Discard it"
 msgstr ""
 
-#: src/frontend/src/components/SettingsDialog.vue:258
+#: src/frontend/src/components/SettingsDialog.vue:265
 msgid "The saved draft is deleted too"
 msgstr ""
 
@@ -3869,31 +3877,31 @@ msgstr ""
 msgid "Could not change the order: {error}"
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:224
+#: src/frontend/src/quotedOriginal.js:266
 msgid "Load the quoted message's images through this server"
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:225
+#: src/frontend/src/quotedOriginal.js:267
 msgid "Edit quote"
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:226
+#: src/frontend/src/quotedOriginal.js:268
 msgid "Turn the quote into text you can edit. Layout the editor cannot keep (tables, columns, remote images) is lost."
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:228
+#: src/frontend/src/quotedOriginal.js:270
 msgid "Remove quote"
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:228
+#: src/frontend/src/quotedOriginal.js:270
 msgid "Send without the quoted message"
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:246
+#: src/frontend/src/quotedOriginal.js:315
 msgid "Forwarded message"
 msgstr ""
 
-#: src/frontend/src/quotedOriginal.js:246
+#: src/frontend/src/quotedOriginal.js:315
 msgid "Quoted message"
 msgstr ""
 

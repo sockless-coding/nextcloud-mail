@@ -233,6 +233,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { apiBase, apiGetBlob } from '../api.js'
 import { dataUrlFile, INLINE_IMAGE_TYPES, placeholderUrl, prepareImage } from '../images.js'
 import { htmlOf, QuotedOriginal, quotesHaveImages, unmarkQuotes } from '../quotedOriginal.js'
+import { layout } from '../store/layout.js'
 import { adoptImage, discardImage, imageJob, importImage, objectUrl, uploadContentUrl, uploadImage } from '../store/compose.js'
 import { copyFromFiles, pickImages } from '../store/files.js'
 
@@ -255,7 +256,7 @@ const emit = defineEmits(['update:modelValue', 'normalized', 'attach', 'showQuot
 
 /** The quotes' node views, redrawn when their images may load. */
 const quoteViews = new Set()
-watch(() => props.quote?.shown, () => quoteViews.forEach((view) => view.render()))
+watch(() => [props.quote?.shown, layout.editQuotes], () => quoteViews.forEach((view) => view.render()))
 
 const FONTS = [
 	{ label: t('sockless_mail', 'Default font'), value: '' },
@@ -330,7 +331,7 @@ const editor = useEditor({
 		TextAlign.configure({ types: ['heading', 'paragraph'] }),
 		Placeholder.configure({ placeholder: () => props.placeholder }),
 		MailImage,
-		QuotedOriginal.configure({ context: () => props.quote ?? {}, onShowImages: () => emit('showQuoteImages'), views: quoteViews }),
+		QuotedOriginal.configure({ context: () => props.quote ?? {}, editable: () => layout.editQuotes, onShowImages: () => emit('showQuoteImages'), views: quoteViews }),
 	],
 	editorProps: {
 		attributes: { 'aria-label': props.label, role: 'textbox', 'aria-multiline': 'true', spellcheck: 'true' },
@@ -1182,6 +1183,9 @@ defineExpose({ getText, focus, insertLinks, insertImages, hasImages, assistantTa
 }
 /* The quoted original (quotedOriginal.js): shown as it is sent, on white like a mail program shows it. */
 .rich-editor__content :deep(.quoted-original) {
+	/* Not Nextcloud's form-control size, which its styles give every div[contenteditable=false]. */
+	width: auto;
+	min-height: 0;
 	margin: 4px 0;
 	border-radius: var(--border-radius-large);
 	border: 1px solid var(--color-border);
@@ -1212,7 +1216,9 @@ defineExpose({ getText, focus, insertLinks, insertImages, hasImages, assistantTa
 }
 
 .rich-editor__content :deep(.quoted-original__button) {
+	width: auto;
 	min-height: 28px;
+	margin: 0;
 	padding: 0 8px;
 	border: none;
 	border-radius: var(--border-radius-element);

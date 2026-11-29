@@ -12,9 +12,17 @@ import { placeholderUrl } from './images.js'
  * The HTML stays as the server made it (images by cid: or their remote URL). What is shown is
  * a copy: parts from object URLs, remote images through the image proxy once the user allows
  * it, else a placeholder; inside a shadow root, so its styles and the app's stay apart.
+ *
+ * Unless the user locked quotes (store/layout.js editQuotes), the shown copy can be edited where
+ * it is, layout and all: the copy is read back into the node's HTML as it changes, each shown
+ * image back to the source it stands for. The editor's toolbar does not reach in there.
  */
 
 export const QUOTE_ATTRIBUTE = 'data-sockless-quote'
+
+/** On the shown copy: what an image's src and an element's style were before displayHtml changed them. */
+const SRC_ATTRIBUTE = 'data-sockless-src'
+const STYLE_ATTRIBUTE = 'data-sockless-style'
 
 /** What getHTML writes for a quote; htmlOf puts the quote itself there. */
 const SLOT_ATTRIBUTE = 'data-sockless-quote-slot'
@@ -28,8 +36,13 @@ const parse = (html) => new DOMParser().parseFromString(`<!DOCTYPE html><body>${
 
 const isRemote = (src) => /^https?:\/\//i.test(src)
 
-/** Nothing active, whatever the HTML: the server already cleaned it; this is the second line. */
-function inert(body) {
+/**
+ * Nothing active, whatever the HTML: the server already cleaned it; this is the second line.
+ *
+ * @param {HTMLElement} body the parsed HTML
+ * @param {boolean} [keep] note the styles it changes on the elements, for sourceHtml
+ */
+function inert(body, keep = false) {
 	body.querySelectorAll(REMOVED).forEach((element) => element.remove())
 	for (const element of body.querySelectorAll('*')) {
 		for (const { name, value } of [...element.attributes]) {
@@ -39,6 +52,9 @@ function inert(body) {
 		}
 		const style = element.getAttribute('style')
 		if (style && /url\(|image-set\(|expression\(/i.test(style)) {
+			if (keep) {
+				element.setAttribute(STYLE_ATTRIBUTE, style)
+			}
 			element.setAttribute('style', style.replace(/(url|image-set|expression)\([^)]*\)/gi, 'none'))
 		}
 	}
@@ -54,10 +70,11 @@ function inert(body) {
  *     shown: whether remote images may load
  */
 function displayHtml(html, context) {
-	const body = inert(parse(html))
+	const body = inert(parse(html), true)
 	for (const img of body.querySelectorAll('img')) {
 		const src = img.getAttribute('src') ?? ''
 		img.removeAttribute('srcset')
+		img.setAttribute(SRC_ATTRIBUTE, src)
 		if (src.toLowerCase().startsWith('cid:')) {
 			img.setAttribute('src', context.images?.[src.slice(4).toLowerCase()] ?? placeholderUrl())
 		} else if (isRemote(src)) {
@@ -68,6 +85,29 @@ function displayHtml(html, context) {
 		}
 	}
 	return body.innerHTML
+}
+
+/**
+ * The quote's HTML back from its shown (and edited) copy: images and styles as they were, images
+ * that came in otherwise left out.
+ *
+ * @param {Element} content the element holding the copy
+ */
+function sourceHtml(content) {
+	const copy = content.cloneNode(true)
+	for (const img of copy.querySelectorAll('img')) {
+		if (img.hasAttribute(SRC_ATTRIBUTE)) {
+			img.setAttribute('src', img.getAttribute(SRC_ATTRIBUTE))
+			img.removeAttribute(SRC_ATTRIBUTE)
+		} else {
+			img.remove()
+		}
+	}
+	for (const element of copy.querySelectorAll(`[${STYLE_ATTRIBUTE}]`)) {
+		element.setAttribute('style', element.getAttribute(STYLE_ATTRIBUTE))
+		element.removeAttribute(STYLE_ATTRIBUTE)
+	}
+	return copy.innerHTML
 }
 
 /** The quote as ordinary editor content: its parts as the editor's images, remote images left out. */
@@ -148,14 +188,16 @@ export function quotesHaveImages(editor) {
 
 const SHADOW_STYLE = `
 :host { display: block; }
-.content { color: #222; background: #fff; color-scheme: light; overflow-x: auto; font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt; }
+.content { color: #222; background: #fff; color-scheme: light; overflow-x: auto; font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 11pt; outline: none; }
+.content[contenteditable="true"] { cursor: text; }
 .content img { max-width: 100%; height: auto; }
 .content table { max-width: 100%; }
 .content a { cursor: default; }
 `
 
 /**
- * @param {object} options context(): what displayHtml takes; onShowImages(): the user allowed
+ * @param {object} options context(): what displayHtml takes; editable(): whether quotes can be
+ *     edited where they are; onShowImages(): the user allowed
  *     remote images; views: a Set the node views register in, to redraw them when that changes
  */
 export const QuotedOriginal = Node.create({
@@ -166,7 +208,7 @@ export const QuotedOriginal = Node.create({
 	draggable: false,
 
 	addOptions() {
-		return { context: () => ({}), onShowImages: () => {}, views: new Set() }
+		return { context: () => ({}), editable: () => false, onShowImages: () => {}, views: new Set() }
 	},
 
 	addAttributes() {
@@ -240,12 +282,41 @@ export const QuotedOriginal = Node.create({
 			})
 			dom.append(bar, host)
 
+			/** The HTML the last edit wrote, which needs no redraw when it comes back in update(). */
+			let written = null
+			const write = () => {
+				const pos = getPos()
+				const content = shadow.querySelector('.content')
+				if (typeof pos !== 'number' || !content) {
+					return
+				}
+				written = sourceHtml(content)
+				if (written !== node.attrs.html) {
+					editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, html: written }))
+				}
+			}
+			shadow.addEventListener('input', write)
+			// Text only: pasted markup would bring images and styles of its own, which neither the
+			// shown copy nor sourceHtml expects.
+			shadow.addEventListener('paste', (event) => {
+				event.preventDefault()
+				const text = event.clipboardData?.getData('text/plain')
+				if (text) {
+					document.execCommand('insertText', false, text)
+				}
+			})
+			shadow.addEventListener('dragover', (event) => event.preventDefault())
+			shadow.addEventListener('drop', (event) => event.preventDefault())
+
 			const render = () => {
 				const context = this.options.context()
 				const remote = [...parse(node.attrs.html).querySelectorAll('img')].some((img) => isRemote(img.getAttribute('src') ?? ''))
+				const editing = !!this.options.editable() && editor.isEditable
 				label.textContent = node.attrs.kind === 'forward' ? t('sockless_mail', 'Forwarded message') : t('sockless_mail', 'Quoted message')
 				showImages.hidden = !remote || !!context.shown
-				shadow.innerHTML = `<style>${SHADOW_STYLE}</style><div class="content">${displayHtml(node.attrs.html, context)}</div>`
+				edit.hidden = editing
+				shadow.innerHTML = `<style>${SHADOW_STYLE}</style><div class="content"${editing ? ' contenteditable="true"' : ''}>${displayHtml(node.attrs.html, context)}</div>`
+				written = null
 			}
 			render()
 			const view = { render }
@@ -257,7 +328,7 @@ export const QuotedOriginal = Node.create({
 					if (updated.type !== node.type) {
 						return false
 					}
-					const changed = updated.attrs.html !== node.attrs.html || updated.attrs.kind !== node.attrs.kind
+					const changed = (updated.attrs.html !== node.attrs.html && updated.attrs.html !== written) || updated.attrs.kind !== node.attrs.kind
 					node = updated
 					if (changed) {
 						dom.className = `quoted-original quoted-original--${node.attrs.kind}`
@@ -265,7 +336,9 @@ export const QuotedOriginal = Node.create({
 					}
 					return true
 				},
-				stopEvent: (event) => event.target instanceof Element && !!event.target.closest('.quoted-original__bar'),
+				// The editor never handles what happens inside: a click on a locked quote would select
+				// it, and the next key typed would replace it.
+				stopEvent: (event) => event.target instanceof Element && !!event.target.closest('.quoted-original__bar, .quoted-original__content'),
 				ignoreMutation: () => true,
 				destroy: () => this.options.views.delete(view),
 			}

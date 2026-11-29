@@ -12,7 +12,7 @@
 
 Everything else, including the mail page itself, still comes from the External App.]]></description>
 	<!-- Same version as the External App (appinfo/info.xml at the repository root). -->
-	<version>0.57.0</version>
+	<version>0.58.0</version>
 	<licence>MIT</licence>
 	<author>Jimmy Everling</author>
 	<namespace>SocklessMail</namespace>
