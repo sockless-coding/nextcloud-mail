@@ -59,69 +59,77 @@ msgstr ""
 msgid "Add account"
 msgstr ""
 
-#: src/frontend/src/App.vue:49
+#: src/frontend/src/App.vue:52
+msgid "Resize the folder pane"
+msgstr ""
+
+#: src/frontend/src/App.vue:53
+msgid "Drag to resize, double-click to reset"
+msgstr ""
+
+#: src/frontend/src/App.vue:63
 msgid "Message list"
 msgstr ""
 
-#: src/frontend/src/App.vue:52
+#: src/frontend/src/App.vue:66
 #: src/frontend/src/components/RulesDialog.vue:214
 msgid "Choose a folder"
 msgstr ""
 
-#: src/frontend/src/App.vue:59
+#: src/frontend/src/App.vue:73
 msgid "Resize the message list"
 msgstr ""
 
-#: src/frontend/src/App.vue:62
+#: src/frontend/src/App.vue:76
 #: src/frontend/src/components/CommandBar.vue:92
 msgid "Reading pane"
 msgstr ""
 
-#: src/frontend/src/App.vue:65
-#: src/frontend/src/App.vue:80
+#: src/frontend/src/App.vue:79
+#: src/frontend/src/App.vue:94
 msgid "No message selected"
 msgstr ""
 
-#: src/frontend/src/App.vue:73
+#: src/frontend/src/App.vue:87
 msgid "{count} message selected"
 msgid_plural "{count} messages selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/App.vue:74
+#: src/frontend/src/App.vue:88
 msgid "Use the commands at the top for all of them."
 msgstr ""
 
-#: src/frontend/src/App.vue:76
+#: src/frontend/src/App.vue:90
 msgid "Clear selection"
 msgstr ""
 
-#: src/frontend/src/App.vue:148
+#: src/frontend/src/App.vue:162
 msgid "Delete permanently?"
 msgstr ""
 
-#: src/frontend/src/App.vue:149
+#: src/frontend/src/App.vue:163
 msgid "This account has no Trash folder. The messages will be deleted permanently and cannot be restored."
 msgstr ""
 
-#: src/frontend/src/App.vue:155
-#: src/frontend/src/App.vue:336
-#: src/frontend/src/components/FolderItem.vue:37
+#: src/frontend/src/App.vue:169
+#: src/frontend/src/App.vue:392
+#: src/frontend/src/components/FolderItem.vue:38
 msgid "Delete folder"
 msgstr ""
 
-#: src/frontend/src/App.vue:162
+#: src/frontend/src/App.vue:176
 #: src/frontend/src/components/FolderPane.vue:103
 msgid "Delete account"
 msgstr ""
 
-#: src/frontend/src/App.vue:163
+#: src/frontend/src/App.vue:177
 msgid "Remove {name} from Sockless Mail? Mail on the server is not affected."
 msgstr ""
 
-#: src/frontend/src/App.vue:313
-#: src/frontend/src/App.vue:334
-#: src/frontend/src/App.vue:345
+#: src/frontend/src/App.vue:369
+#: src/frontend/src/App.vue:390
+#: src/frontend/src/App.vue:401
 #: src/frontend/src/components/AccountAppearanceDialog.vue:164
 #: src/frontend/src/components/AccountDialog.vue:186
 #: src/frontend/src/components/AddContactDialog.vue:133
@@ -138,7 +146,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/frontend/src/App.vue:315
+#: src/frontend/src/App.vue:371
 #: src/frontend/src/components/CommandBar.vue:29
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
@@ -152,21 +160,21 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/frontend/src/App.vue:324
+#: src/frontend/src/App.vue:380
 msgid "{name} has subfolders. Delete or move them first."
 msgstr ""
 
-#: src/frontend/src/App.vue:327
+#: src/frontend/src/App.vue:383
 msgid "Delete {name} and the message in it? This cannot be undone."
 msgid_plural "Delete {name} and the {count} messages in it? This cannot be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/App.vue:328
+#: src/frontend/src/App.vue:384
 msgid "Delete {name}? This cannot be undone."
 msgstr ""
 
-#: src/frontend/src/App.vue:332
+#: src/frontend/src/App.vue:388
 #: src/frontend/src/components/AssistantComposeDialog.vue:225
 #: src/frontend/src/components/Composer.vue:47
 #: src/frontend/src/components/Composer.vue:560
@@ -175,11 +183,11 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/frontend/src/App.vue:347
+#: src/frontend/src/App.vue:403
 msgid "Delete permanently"
 msgstr ""
 
-#: src/frontend/src/App.vue:438
+#: src/frontend/src/App.vue:494
 msgid "Add a mail account first, then send the files from the Files app again."
 msgstr ""
 
@@ -1627,15 +1635,15 @@ msgstr ""
 msgid "Expand {name}"
 msgstr ""
 
-#: src/frontend/src/components/FolderItem.vue:20
+#: src/frontend/src/components/FolderItem.vue:21
 msgid "Folder actions"
 msgstr ""
 
-#: src/frontend/src/components/FolderItem.vue:25
+#: src/frontend/src/components/FolderItem.vue:26
 msgid "New subfolder"
 msgstr ""
 
-#: src/frontend/src/components/FolderItem.vue:31
+#: src/frontend/src/components/FolderItem.vue:32
 #: src/frontend/src/components/TagsDialog.vue:72
 #: src/frontend/src/store/actions.js:202
 msgid "Rename"

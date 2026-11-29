@@ -7,6 +7,13 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-11-29
+
+### Added
+- The folder pane can be resized: drag its edge (or focus it and use the arrow keys), up to half
+  the window; double-click or Home goes back to the default width. The width is remembered in the
+  browser like the message list's. Long folder names show in full on hover.
+
 ## [0.56.1] - 2026-11-29
 
 ### Fixed
@@ -136,7 +143,8 @@ First published release. Container images are on `ghcr.io/sockless-coding/sockle
   source and `.eml` download.
 - Companion app serving the mail page at `/apps/socklessmail/`.
 
-[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.1...HEAD
+[Unreleased]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.57.0...HEAD
+[0.57.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.1...v0.57.0
 [0.56.1]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.56.0...v0.56.1
 [0.56.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.55.0...v0.56.0
 [0.55.0]: https://github.com/sockless-coding/nextcloud-mail/compare/v0.54.0...v0.55.0
