@@ -9,7 +9,11 @@ public sealed record ServerSettings(string Host, int Port, MailSecurity Security
     public MailEndpoint ToEndpoint() => new(Host.Trim(), Port, Security);
 }
 
-/// <summary>Create/update/test request. On update and test, an empty password keeps the stored one.</summary>
+/// <summary>
+/// Create/update/test request. On update and test, an empty password keeps the stored one.
+/// <para>A <see cref="SmtpUsername"/> gives SMTP its own login with <see cref="SmtpPassword"/>
+/// (again, empty keeps the stored SMTP password); without one, SMTP logs in like IMAP.</para>
+/// </summary>
 public sealed record AccountInput(
     string DisplayName,
     string EmailAddress,
@@ -17,7 +21,12 @@ public sealed record AccountInput(
     string? Password,
     ServerSettings Imap,
     ServerSettings Smtp,
-    string? SenderName = null);
+    string? SenderName = null,
+    string? SmtpUsername = null,
+    string? SmtpPassword = null)
+{
+    public bool SeparateSmtpLogin => !string.IsNullOrWhiteSpace(SmtpUsername);
+}
 
 public sealed record ConnectionTestInput(
     string DisplayName,
@@ -26,9 +35,20 @@ public sealed record ConnectionTestInput(
     string? Password,
     ServerSettings Imap,
     ServerSettings Smtp,
-    Guid? AccountId)
+    Guid? AccountId,
+    string? SmtpUsername = null,
+    string? SmtpPassword = null)
 {
-    public AccountInput ToAccountInput() => new(DisplayName, EmailAddress, Username, Password, Imap, Smtp);
+    public AccountInput ToAccountInput() => new(DisplayName, EmailAddress, Username, Password, Imap, Smtp, null, SmtpUsername, SmtpPassword);
+}
+
+/// <summary>Input the stored account turned down (a separate SMTP login without any SMTP password); errors keyed by JSON field.</summary>
+public sealed class AccountInputException(Dictionary<string, string[]> errors) : Exception("Invalid account input.")
+{
+    public Dictionary<string, string[]> Errors { get; } = errors;
+
+    public static AccountInputException SmtpPasswordMissing() =>
+        new(new() { ["smtpPassword"] = [L.T("Enter the SMTP password.")] });
 }
 
 public sealed record ReorderInput(IReadOnlyList<Guid> AccountIds);
@@ -77,7 +97,7 @@ public sealed record AppearanceInput(string? Color, string? BadgeText, string? B
     }
 }
 
-/// <summary>What the API returns. Never contains the credential.</summary>
+/// <summary>What the API returns. Never contains the credential. <see cref="SmtpUsername"/> is null when SMTP logs in like IMAP.</summary>
 public sealed record AccountDto(
     Guid Id,
     string DisplayName,
@@ -94,7 +114,8 @@ public sealed record AccountDto(
     string? BadgeIcon,
     bool IncludeInUnified,
     bool Conversations,
-    bool Notifications)
+    bool Notifications,
+    string? SmtpUsername)
 {
     public static AccountDto From(MailAccount a) => new(
         a.Id, a.DisplayName, a.SenderName, a.EmailAddress, a.Username, a.AuthMethod,
@@ -107,7 +128,8 @@ public sealed record AccountDto(
         a.BadgeIcon,
         a.IncludeInUnified,
         a.Conversations,
-        a.Notifications);
+        a.Notifications,
+        a.SmtpUsername);
 }
 
 public static class AccountValidation
@@ -148,6 +170,17 @@ public static class AccountValidation
         }
 
         Check(input.Password is null || input.Password.Length <= MaxPasswordLength, "password", L.T("The password is too long."));
+
+        if (input.SeparateSmtpLogin)
+        {
+            Check(input.SmtpUsername!.Length <= 320, "smtpUsername", L.T("Use at most 320 characters."));
+            if (passwordRequired)
+            {
+                Check(!string.IsNullOrEmpty(input.SmtpPassword), "smtpPassword", L.T("Enter the SMTP password."));
+            }
+
+            Check(input.SmtpPassword is null || input.SmtpPassword.Length <= MaxPasswordLength, "smtpPassword", L.T("The password is too long."));
+        }
 
         ValidateServer(input.Imap, "imap", Check);
         ValidateServer(input.Smtp, "smtp", Check);

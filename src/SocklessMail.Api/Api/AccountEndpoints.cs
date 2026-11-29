@@ -49,9 +49,16 @@ public static class AccountEndpoints
                 return Results.ValidationProblem(errors);
             }
 
-            return await service.UpdateAsync(user.GetNextcloudUserId(), id, input, ct) is { } account
-                ? Results.Ok(AccountDto.From(account))
-                : NotFound();
+            try
+            {
+                return await service.UpdateAsync(user.GetNextcloudUserId(), id, input, ct) is { } account
+                    ? Results.Ok(AccountDto.From(account))
+                    : NotFound();
+            }
+            catch (AccountInputException e)
+            {
+                return Results.ValidationProblem(e.Errors);
+            }
         });
 
         accounts.MapDelete("/{id:guid}", async (Guid id, ClaimsPrincipal user, AccountService service, CancellationToken ct) =>
@@ -94,9 +101,16 @@ public static class AccountEndpoints
                     return Results.ValidationProblem(errors);
                 }
 
-                return await service.TestAsync(user.GetNextcloudUserId(), accountInput, input.AccountId, ct) is { } result
-                    ? Results.Ok(result)
-                    : NotFound();
+                try
+                {
+                    return await service.TestAsync(user.GetNextcloudUserId(), accountInput, input.AccountId, ct) is { } result
+                        ? Results.Ok(result)
+                        : NotFound();
+                }
+                catch (AccountInputException e)
+                {
+                    return Results.ValidationProblem(e.Errors);
+                }
             })
             .RequireRateLimiting(ConnectionTestRateLimit);
 

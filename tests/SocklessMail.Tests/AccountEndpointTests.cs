@@ -261,6 +261,126 @@ public sealed class AccountEndpointTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    private const string SmtpPassword = "smtp only secret";
+
+    private static object SmtpInput(string? smtpUsername, string? smtpPassword, string? password = Password, string name = "Work") => new
+    {
+        displayName = name,
+        emailAddress = "alice@example.com",
+        username = "alice@example.com",
+        password,
+        imap = new { host = "127.0.0.1", port = 993, security = "sslTls" },
+        smtp = new { host = "127.0.0.1", port = 587, security = "startTls" },
+        smtpUsername,
+        smtpPassword,
+    };
+
+    private string StoredSmtpPassword(Guid id)
+    {
+        var protector = _app.Services.GetRequiredService<CredentialProtector>();
+        var account = StoredAccount(id);
+        return Assert.IsType<PasswordCredential>(protector.UnprotectSmtp(id, account.ProtectedSmtpCredential!)).Password;
+    }
+
+    [Fact]
+    public async Task Separate_smtp_login_is_saved_encrypted_and_never_returned()
+    {
+        var response = await _alice.PostAsJsonAsync("/api/accounts", SmtpInput("relay-user", SmtpPassword), Ct);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var raw = await response.Content.ReadAsStringAsync(Ct);
+        Assert.DoesNotContain(SmtpPassword, raw);
+        var body = JsonDocument.Parse(raw).RootElement;
+        Assert.Equal("relay-user", body.GetProperty("smtpUsername").GetString());
+
+        var id = body.GetProperty("id").GetGuid();
+        var stored = StoredAccount(id);
+        Assert.DoesNotContain(SmtpPassword, stored.ProtectedSmtpCredential);
+        Assert.Equal(SmtpPassword, StoredSmtpPassword(id));
+        Assert.Equal(Password, StoredPassword(id));
+        Assert.Equal("relay-user", stored.SmtpLoginName);
+
+        // Each ciphertext only opens for its own purpose.
+        var protector = _app.Services.GetRequiredService<CredentialProtector>();
+        Assert.Throws<CredentialUnavailableException>(() => protector.Unprotect(id, stored.ProtectedSmtpCredential!));
+        Assert.Throws<CredentialUnavailableException>(() => protector.UnprotectSmtp(id, stored.ProtectedCredential));
+    }
+
+    [Fact]
+    public async Task Without_a_smtp_username_smtp_logs_in_like_imap()
+    {
+        var id = await CreateAsync(_alice);
+
+        var body = await JsonAsync(await _alice.GetAsync($"/api/accounts/{id}", Ct));
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("smtpUsername").ValueKind);
+        var stored = StoredAccount(id);
+        Assert.Null(stored.ProtectedSmtpCredential);
+        Assert.Equal("alice@example.com", stored.SmtpLoginName);
+    }
+
+    [Fact]
+    public async Task New_separate_smtp_login_needs_its_password()
+    {
+        var created = await _alice.PostAsJsonAsync("/api/accounts", SmtpInput("relay-user", null), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, created.StatusCode);
+        Assert.True((await JsonAsync(created)).GetProperty("errors").TryGetProperty("smtpPassword", out _));
+
+        // Turning it on for an existing account, too: there is no SMTP password to keep yet.
+        var id = await CreateAsync(_alice);
+        var updated = await _alice.PutAsJsonAsync($"/api/accounts/{id}", SmtpInput("relay-user", null, password: null), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, updated.StatusCode);
+        Assert.True((await JsonAsync(updated)).GetProperty("errors").TryGetProperty("smtpPassword", out _));
+        Assert.Null(StoredAccount(id).SmtpUsername);
+
+        var tested = await _alice.PostAsJsonAsync("/api/accounts/test", new
+        {
+            displayName = "Work", emailAddress = "alice@example.com", username = "alice@example.com", password = (string?)null,
+            imap = new { host = "127.0.0.1", port = 993, security = "sslTls" },
+            smtp = new { host = "127.0.0.1", port = 587, security = "startTls" },
+            accountId = id, smtpUsername = "relay-user",
+        }, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, tested.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_keeps_or_replaces_the_smtp_password_and_can_drop_the_separate_login()
+    {
+        var id = (await JsonAsync(await _alice.PostAsJsonAsync("/api/accounts", SmtpInput("relay-user", SmtpPassword), Ct))).GetProperty("id").GetGuid();
+
+        var kept = await _alice.PutAsJsonAsync($"/api/accounts/{id}", SmtpInput("relay-renamed", null, password: null), Ct);
+        Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
+        Assert.Equal("relay-renamed", StoredAccount(id).SmtpUsername);
+        Assert.Equal(SmtpPassword, StoredSmtpPassword(id));
+        Assert.Equal(Password, StoredPassword(id));
+
+        await _alice.PutAsJsonAsync($"/api/accounts/{id}", SmtpInput("relay-renamed", "newer smtp", password: null), Ct);
+        Assert.Equal("newer smtp", StoredSmtpPassword(id));
+
+        var dropped = await _alice.PutAsJsonAsync($"/api/accounts/{id}", SmtpInput(null, null, password: null), Ct);
+        Assert.Equal(HttpStatusCode.OK, dropped.StatusCode);
+        var stored = StoredAccount(id);
+        Assert.Null(stored.SmtpUsername);
+        Assert.Null(stored.ProtectedSmtpCredential);
+    }
+
+    [Fact]
+    public async Task Connection_test_of_a_stored_separate_smtp_login_decrypts_it()
+    {
+        var id = (await JsonAsync(await _alice.PostAsJsonAsync("/api/accounts", SmtpInput("relay-user", SmtpPassword), Ct))).GetProperty("id").GetGuid();
+
+        var stored = await JsonAsync(await _alice.PostAsync($"/api/accounts/{id}/test", null, Ct));
+        Assert.Equal("address_not_allowed", stored.GetProperty("smtp").GetProperty("errorCode").GetString());
+
+        var edited = await _alice.PostAsJsonAsync("/api/accounts/test", new
+        {
+            displayName = "Work", emailAddress = "alice@example.com", username = "alice@example.com", password = (string?)null,
+            imap = new { host = "127.0.0.1", port = 993, security = "sslTls" },
+            smtp = new { host = "127.0.0.1", port = 587, security = "startTls" },
+            accountId = id, smtpUsername = "relay-user",
+        }, Ct);
+        Assert.Equal("address_not_allowed", (await JsonAsync(edited)).GetProperty("smtp").GetProperty("errorCode").GetString());
+    }
+
     [Fact]
     public async Task Connection_tests_are_rate_limited_per_user()
     {

@@ -78,6 +78,22 @@
 					:server="form.smtp"
 					:errors="errors"
 					@input="touched.smtp = true" />
+				<NcCheckboxRadioSwitch v-model="form.separateSmtpLogin" type="switch">
+					{{ t('sockless_mail', 'Outgoing mail uses a different login') }}
+				</NcCheckboxRadioSwitch>
+				<template v-if="form.separateSmtpLogin">
+					<NcTextField v-model="form.smtpUsername"
+						:label="t('sockless_mail', 'SMTP username')"
+						:error="!!errors.smtpUsername"
+						:helper-text="errors.smtpUsername ?? ''"
+						autocomplete="off" />
+					<NcPasswordField v-model="form.smtpPassword"
+						:label="t('sockless_mail', 'SMTP password')"
+						:placeholder="hasStoredSmtpLogin ? t('sockless_mail', 'Unchanged') : ''"
+						:error="!!errors.smtpPassword"
+						:helper-text="errors.smtpPassword ?? (hasStoredSmtpLogin ? t('sockless_mail', 'Leave empty to keep the stored password.') : '')"
+						autocomplete="new-password" />
+				</template>
 			</template>
 
 			<NcNoteCard v-if="form.imap.security === 'none' || form.smtp.security === 'none'"
@@ -93,6 +109,7 @@
 import { mdiLogin } from '@mdi/js'
 import { t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -163,6 +180,9 @@ const form = reactive(props.account
 		password: '',
 		imap: { ...props.account.imap },
 		smtp: { ...props.account.smtp },
+		separateSmtpLogin: !!props.account.smtpUsername,
+		smtpUsername: props.account.smtpUsername ?? '',
+		smtpPassword: '',
 	}
 	: {
 		displayName: '',
@@ -172,7 +192,13 @@ const form = reactive(props.account
 		password: '',
 		imap: { host: '', port: 993, security: 'sslTls' },
 		smtp: { host: '', port: 587, security: 'startTls' },
+		separateSmtpLogin: false,
+		smtpUsername: '',
+		smtpPassword: '',
 	})
+
+/** The account already has a separate SMTP login, so an empty SMTP password keeps it. */
+const hasStoredSmtpLogin = computed(() => !!props.account?.smtpUsername)
 
 // Fields the user typed into are no longer filled in from the email address.
 const touched = reactive({ displayName: !!props.account, username: !!props.account, imap: !!props.account, smtp: !!props.account })
@@ -222,6 +248,9 @@ function payload() {
 		password: form.password || null,
 		imap: { ...form.imap },
 		smtp: { ...form.smtp },
+		// Without a username, SMTP logs in like IMAP: switching the separate login off drops it.
+		smtpUsername: form.separateSmtpLogin ? form.smtpUsername.trim() || null : null,
+		smtpPassword: form.separateSmtpLogin ? form.smtpPassword || null : null,
 	}
 }
 
@@ -234,10 +263,26 @@ function showError(e) {
 	}
 }
 
+/**
+ * A switched-on SMTP login without a name would be sent as "same login as IMAP".
+ *
+ * @return {boolean} whether the form can be sent
+ */
+function checkSmtpLogin() {
+	if (form.separateSmtpLogin && !form.smtpUsername.trim()) {
+		errors.value = { smtpUsername: t('sockless_mail', 'Enter the SMTP login name.') }
+		return false
+	}
+	return true
+}
+
 async function test() {
 	errors.value = {}
 	generalError.value = ''
 	testResult.value = null
+	if (!checkSmtpLogin()) {
+		return
+	}
 	try {
 		testResult.value = await testConnection(payload(), props.account?.id ?? null)
 	} catch (e) {
@@ -249,6 +294,9 @@ async function test() {
 async function save() {
 	errors.value = {}
 	generalError.value = ''
+	if (!checkSmtpLogin()) {
+		return false
+	}
 	try {
 		const saved = props.account
 			? await updateAccount(props.account.id, payload())

@@ -41,8 +41,20 @@ public sealed class MailAccount
     public int SmtpPort { get; set; }
     public MailSecurity SmtpSecurity { get; set; }
 
-    /// <summary>Login name for both IMAP and SMTP.</summary>
+    /// <summary>Login name for IMAP, and for SMTP unless <see cref="SmtpUsername"/> is set.</summary>
     public required string Username { get; set; }
+
+    /// <summary>
+    /// A separate SMTP login name; null when SMTP logs in like IMAP. Set together with
+    /// <see cref="ProtectedSmtpCredential"/>, and only on password accounts.
+    /// </summary>
+    public string? SmtpUsername { get; set; }
+
+    /// <summary>The SMTP <see cref="PasswordCredential"/> of a separate SMTP login, encrypted by <see cref="CredentialProtector.ProtectSmtp"/>.</summary>
+    public string? ProtectedSmtpCredential { get; set; }
+
+    /// <summary>What SMTP logs in as.</summary>
+    public string SmtpLoginName => SmtpUsername ?? Username;
 
     public MailAuthMethod AuthMethod { get; set; }
 

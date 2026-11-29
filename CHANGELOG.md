@@ -7,6 +7,14 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-11-29
+
+### Added
+- Outgoing mail can log in differently from incoming mail: a new switch in the account dialog,
+  "Outgoing mail uses a different login", takes an SMTP username and password of their own. The
+  SMTP password is encrypted like the IMAP one, under a key of its own, and "Test connection"
+  checks each login against its server.
+
 ## [0.58.0] - 2026-11-29
 
 ### Added
