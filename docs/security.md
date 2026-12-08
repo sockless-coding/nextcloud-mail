@@ -89,6 +89,12 @@ Messages scheduled to be sent later are encrypted with the same key ring (purpos
 scheduled message), as files under `scheduled/`. One that can no longer be decrypted is not sent:
 it shows as failed.
 
+## Asking about search results
+
+Only on click: the question and the text of the first eight results (at most 3,000 characters
+each) go to the Assistant's provider, which may be an outside service. Encrypted messages are
+never included. The card says how many results are sent.
+
 ## Search index
 
 With the search index on (the default; the admin can turn it off, users can turn it off or

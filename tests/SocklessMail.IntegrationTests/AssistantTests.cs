@@ -192,6 +192,49 @@ public sealed class AssistantTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_question_is_answered_from_numbered_results()
+    {
+        _nextcloud.Types = """{"core:text2text":{}}""";
+        var (inbox, lunch) = await FindAsync("Lunch");
+        var (_, budget) = await FindAsync("Re: Budget");
+        object Body(string question, params string[] ids) => new
+        {
+            question,
+            sources = ids.Select(id => new { accountId = _accountId, folderId = inbox, messageId = id }).ToArray(),
+            language = "Swedish",
+            timeZone = "Europe/Stockholm",
+        };
+
+        // Not indexed: the text comes from the mail server.
+        var answer = await Json(await _client.PostAsJsonAsync("/api/assistant/answer", Body("How much is the budget cut?", lunch, budget), Ct));
+        Assert.Empty(answer.GetProperty("skipped").EnumerateArray());
+        var prompt = JsonDocument.Parse(_nextcloud.Schedules.Last()).RootElement.GetProperty("input").GetProperty("input").GetString()!;
+        Assert.StartsWith("You answer questions about the user's email", prompt);
+        Assert.Contains("Answer in Swedish", prompt);
+        Assert.Contains("Question: How much is the budget cut?", prompt);
+        Assert.Contains("[1]\nSubject: Lunch\n", prompt);
+        Assert.Contains("[2]\nSubject: Re: Budget\n", prompt);
+        Assert.Contains("Fine, 5% it is.", prompt);
+        Assert.DoesNotContain("> Only by 5%.", prompt);
+
+        // Indexed: the index's text is used, the same way.
+        await _app.Services.GetRequiredService<SocklessMail.Api.Search.SearchIndexer>().RunAccountAsync(_accountId, Ct);
+        await Json(await _client.PostAsJsonAsync("/api/assistant/answer", Body("And lunch?", lunch), Ct));
+        prompt = JsonDocument.Parse(_nextcloud.Schedules.Last()).RootElement.GetProperty("input").GetProperty("input").GetString()!;
+        Assert.Contains("[1]\nSubject: Lunch\nFrom: carol@example.test\n", prompt);
+        Assert.Contains("Lunch tomorrow?", prompt);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/assistant/answer", Body(" ", lunch), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/assistant/answer", Body("Why?"), Ct)).StatusCode);
+        var stranger = await _client.PostAsJsonAsync("/api/assistant/answer", new
+        {
+            question = "Why?",
+            sources = new[] { new { accountId = Guid.NewGuid(), folderId = inbox, messageId = lunch } },
+        }, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
+    }
+
+    [Fact]
     public async Task Without_a_provider_nothing_is_scheduled()
     {
         _nextcloud.Types = "{}";

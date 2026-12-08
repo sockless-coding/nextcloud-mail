@@ -88,6 +88,13 @@
 				</button>
 			</span>
 		</div>
+		<div v-if="search.active && !search.loading && rows.length && assistant.answer && !askState.open" class="message-list__ask">
+			<button class="message-list__hint-button message-list__ask-button" @click="askState.open = true">
+				<AssistantIcon :size="16" />
+				{{ t('sockless_mail', 'Ask about these results') }}
+			</button>
+		</div>
+		<AskCard v-if="search.active && askState.open" :hits="search.hits" :initial="search.described ?? search.query" />
 		<NcNoteCard v-for="failure in accountErrors"
 			:key="failure.accountId"
 			type="warning"
@@ -265,7 +272,9 @@ import { tagsOf, tagsState } from '../store/tags.js'
 import { now } from '../store/clock.js'
 import { dueGroup, dueTime, linkedState, taskOf } from '../store/tasks.js'
 import { loadMoreUnified, unifiedState as unified, viewOf } from '../store/unified.js'
+import AskCard from './AskCard.vue'
 import AssistantIcon from './AssistantIcon.vue'
+import { askState, assistantState as assistant } from '../store/assistant.js'
 import MessageMenu from './MessageMenu.vue'
 import DueChip from './DueChip.vue'
 import TagChips from './TagChips.vue'
@@ -933,6 +942,16 @@ onBeforeUnmount(() => observer?.disconnect())
 .message-list__sort {
 	display: inline-flex;
 	gap: 4px;
+}
+
+.message-list__ask {
+	margin: 0 12px 6px;
+}
+
+.message-list__ask-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 }
 
 .message-list__described {

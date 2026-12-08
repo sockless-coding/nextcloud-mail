@@ -7,6 +7,15 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-08
+
+### Added
+- Ask about search results: "Ask about these results" above any search opens a question, and the
+  Nextcloud Assistant answers from the first eight results, citing them as [1], [2], …; a
+  citation opens its message, and the sources are listed under the answer. The text comes from
+  the search index where it has it, otherwise from the mail server; encrypted messages are never
+  given to the Assistant.
+
 ## [0.64.0] - 2026-12-08
 
 ### Added

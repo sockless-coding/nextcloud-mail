@@ -1,7 +1,7 @@
 import { t } from '@nextcloud/l10n'
 import { reactive, watch } from 'vue'
 import { apiGet } from '../api.js'
-import { assistantState, cancelRequest, isWorking, searchQueryOf, searchRequest } from './assistant.js'
+import { assistantState, cancelRequest, closeAsk, isWorking, resetAnswer, searchQueryOf, searchRequest } from './assistant.js'
 import { mailboxState } from './mailbox.js'
 import { hasTag, tagsState } from './tags.js'
 import { viewOf } from './unified.js'
@@ -137,6 +137,7 @@ export async function runSearch() {
 		return
 	}
 	stopAsking()
+	resetAnswer()
 	if (searchState.described && searchState.query !== searchState.describedQuery) {
 		searchState.described = null
 	}
@@ -221,6 +222,7 @@ export async function searchMore() {
 export function clearSearch() {
 	generation++
 	stopAsking()
+	closeAsk()
 	Object.assign(searchState, { query: '', filter: '', active: false, source: null, hits: [], total: 0, nextBefore: null, more: false, loading: false, loadingMore: false, error: null, described: null, describedQuery: null, assistantMode: assistantPreferred(), sort: null })
 }
 

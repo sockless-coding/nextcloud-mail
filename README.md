@@ -47,6 +47,8 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
 - Search by meaning (opt-in by the admin and per account): "travel" finds a flight booking, also
   across languages, with a built-in model that keeps the text on the server or an
   OpenAI-compatible embedding endpoint. Results come best match first or newest first.
+- Ask about search results ("When does my lease end?"): the Assistant answers from the first
+  results and cites the messages it used.
 - The app remembers expanded folders and the last open folder per account, on the server or in
   the browser.
 
@@ -613,6 +615,7 @@ node accounts.mjs    # one script per area; see the list below
 | `files.mjs`, `contacts.mjs`, `calendar.mjs`, `tasks.mjs` | Nextcloud integration |
 | `assistant.mjs` | summaries, translation, scam checks (from the warning and the menu), cancelling, the admin switch (needs `dev/dev.sh ai`) |
 | `assistant-search.mjs` | searching by description, changing the description, typed operators (needs `dev/dev.sh ai`) |
+| `assistant-ask.mjs` | asking about search results, citations opening their message (needs `dev/dev.sh ai`) |
 | `assistant-compose.mjs` | writing and rewriting in the composer, around the quote, in rich and plain text (needs `dev/dev.sh ai`) |
 | `senders.mjs` | suspicious-sender warnings |
 | `tags.mjs`, `rules.mjs` | tags and rules |

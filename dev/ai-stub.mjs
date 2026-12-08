@@ -53,6 +53,12 @@ function answer(messages) {
 			? `{"verdict": "safe", "summary": "Stub: nothing suspicious (${language}).", "reasons": ["The domains match"], "advice": "No action needed."}`
 			: `\`\`\`json\n{"verdict": "scam", "summary": "Stub: this imitates someone (${language}).", "reasons": ${JSON.stringify(found.split('\n').map((l) => l.replace(/^- /, '')))}, "advice": "Delete it."}\n\`\`\``
 	}
+	// Answers about the user's mail (AssistantPrompts.Answer): cites the first source by number.
+	if (user.startsWith("You answer questions about the user's email")) {
+		const count = (user.match(/^\[\d+\]$/gm) ?? []).length
+		const first = user.match(/^\[1\]\nSubject: (.*)$/m)?.[1] ?? '?'
+		return `Stub answer from ${count} emails: it is in "${first}" [1].`
+	}
 	// The plain-language search (AssistantPrompts.Search): "from <name>" becomes from:, other words stay;
 	// wrapped the way models like to answer, so the browser's clean-up is tested too.
 	if (user.startsWith('You turn what a user says about an email')) {

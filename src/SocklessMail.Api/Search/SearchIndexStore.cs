@@ -214,6 +214,34 @@ public sealed class SearchIndexStore
         return found;
     }
 
+    /// <summary>
+    /// A message's indexed text (its own text, without quotes) for the Assistant, or null when it is
+    /// not indexed. <c>Encrypted</c>: there is no text, and none may be fetched.
+    /// </summary>
+    public async Task<(Mailbox.MessageText Text, bool Encrypted)?> TextAsync(Guid accountId, string folder, uint uidValidity, uint uid, CancellationToken ct)
+    {
+        await using var connection = await OpenAsync(ct);
+        await using var command = Command(connection, """
+            SELECT d.subject, d.from_json, d.date, d.encrypted, d.message_id, f.body
+            FROM docs d JOIN docs_fts f ON f.rowid = d.id
+            WHERE d.account = $a AND d.folder = $f AND d.uidvalidity = $v AND d.uid = $u;
+            """, ("$a", Key(accountId)), ("$f", folder), ("$v", (long)uidValidity), ("$u", (long)uid));
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+        {
+            return null;
+        }
+
+        var from = (JsonSerializer.Deserialize<AddressDto[]>(reader.GetString(1), JsonSerializerOptions.Web) ?? []).FirstOrDefault();
+        var text = new Mailbox.MessageText(
+            reader.GetString(0),
+            from is null ? null : new MimeKit.MailboxAddress(from.Name, from.Address),
+            new DateTimeOffset(reader.GetInt64(2), TimeSpan.Zero),
+            reader.IsDBNull(5) ? "" : reader.GetString(5),
+            reader.IsDBNull(4) ? null : reader.GetString(4));
+        return (text, reader.GetBoolean(3));
+    }
+
     /// <summary>The folders (cache keys) of the account that have an index entry.</summary>
     public async Task<List<string>> FoldersAsync(Guid accountId, CancellationToken ct)
     {

@@ -9,7 +9,7 @@ import { push } from './push.js'
  * the server nudges the browser (push.js); without the push channel the browser asks itself.
  */
 
-const NOTHING = { available: false, summarize: false, write: false, rewrite: [], tones: [], languages: [], checkScam: false, search: false }
+const NOTHING = { available: false, summarize: false, write: false, rewrite: [], tones: [], languages: [], checkScam: false, search: false, answer: false }
 
 export const assistantState = reactive({
 	/** The admin allows it and Nextcloud has a provider for at least one of the tasks. */
@@ -27,7 +27,68 @@ export const assistantState = reactive({
 	checkScam: false,
 	/** Searching in plain language (search.js askAssistant). */
 	search: false,
+	/** Answering questions from search results (askAboutResults). */
+	answer: false,
 })
+
+/**
+ * A question about the search results shown: { open, question, entry (a request like the
+ * composer's, or null), sources (the hits it was asked about, numbered from 1), skipped (numbers
+ * of sources left out, such as encrypted ones) }.
+ */
+export const askState = reactive({ open: false, question: '', entry: null, sources: [], skipped: [] })
+
+/** The answer reads at most this many results, best first (AssistantService.MaxAnswerSources). */
+export const MAX_ANSWER_SOURCES = 8
+
+/**
+ * Asks the Assistant to answer the question from the first results.
+ *
+ * @param {string} question what the user wants to know
+ * @param {Array<{accountId: string, folderId: string, message: object}>} hits the search results, best first
+ */
+export function askAboutResults(question, hits) {
+	if (askState.entry && isWorking(askState.entry)) {
+		cancelRequest(askState.entry)
+	}
+	const sources = hits.slice(0, MAX_ANSWER_SOURCES)
+	const entry = reactive({ taskId: null, status: 'starting', output: null, error: null, startedAt: Date.now() })
+	Object.assign(askState, { question, entry, sources, skipped: [] })
+	apiSend('POST', '/assistant/answer', {
+		question,
+		sources: sources.map((h) => ({ accountId: h.accountId, folderId: h.folderId, messageId: h.message.id })),
+		timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		language: userLanguageName(),
+	}).then((answer) => {
+		if (entry.status !== 'starting') {
+			apiSend('POST', `/assistant/tasks/${answer.task.id}/cancel`).catch(() => {})
+			return
+		}
+		askState.skipped = answer.skipped ?? []
+		apply(entry, answer.task)
+		track(entry)
+	}, (e) => {
+		if (entry.status === 'starting') {
+			Object.assign(entry, { status: 'failed', error: errorOf(e) })
+		}
+	})
+}
+
+/** Drops the answer (the results changed); the question stays open to ask again. */
+export function resetAnswer() {
+	if (askState.entry && isWorking(askState.entry)) {
+		cancelRequest(askState.entry)
+	}
+	Object.assign(askState, { entry: null, sources: [], skipped: [] })
+}
+
+/** Closes the question (cancelling an answer still being written). */
+export function closeAsk() {
+	if (askState.entry && isWorking(askState.entry)) {
+		cancelRequest(askState.entry)
+	}
+	Object.assign(askState, { open: false, entry: null, sources: [], skipped: [] })
+}
 
 /** Tones for writing, and for rewriting without the provider's own; the values go to the server (AssistantPrompts.Tones). */
 export const TONES = [
