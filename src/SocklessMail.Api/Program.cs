@@ -26,6 +26,12 @@ using SocklessMail.Api.Sync;
 using SocklessMail.Api.Tags;
 using SocklessMail.Api.Tasks;
 
+// MimeKit 5's parser builds MultipartEncrypted, MultipartSigned and ApplicationPkcs7Mime only once
+// the cryptography module is registered; until then they parse as plain multiparts and encrypted
+// mail shows as two attachments. Whatever touches a crypto context first registers it as a side
+// effect, so a fresh process could read mail before that: register it before anything else.
+MimeKit.Cryptography.CryptographyModule.Initialize();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();

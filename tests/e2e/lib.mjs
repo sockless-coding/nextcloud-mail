@@ -161,3 +161,37 @@ export async function folderAction(page, name, action) {
 	await row.getByRole('button', { name: 'Folder actions' }).click()
 	await page.getByRole('menuitem', { name: action }).click()
 }
+
+/**
+ * The quoted original in the composer: a plain blockquote (plain-text quotes, or a quote turned
+ * into editable text), or the quote block of quotedOriginal.js, whose content is in an open shadow
+ * root (Playwright's CSS selectors reach into it; innerText of the block itself does not).
+ */
+export const QUOTE = 'blockquote, .quoted-original__content .content'
+
+/**
+ * Turns conversations on or off for the account whose display name is `name` (Settings →
+ * Accounts), and resolves to what it was, so a test can put it back.
+ *
+ * @param {import('playwright').Page} page the app
+ * @param {string} name the account's display name
+ * @param {boolean} on conversations wanted
+ */
+export async function setConversations(page, name, on) {
+	await page.getByRole('button', { name: 'Settings', exact: true }).click()
+	const settings = page.getByRole('dialog', { name: 'Settings' })
+	await settings.waitFor()
+	const toggle = settings.getByRole('switch', { name: `Show the mail of ${name} as conversations` })
+	const was = await toggle.isChecked()
+	if (was !== on) {
+		await toggle.locator('xpath=ancestor::*[contains(@class, "checkbox-radio-switch")][1]').click()
+		for (let i = 0; i < 40 && (await toggle.isChecked()) !== on; i++) {
+			await page.waitForTimeout(250)
+		}
+	}
+	await page.keyboard.press('Escape')
+	await settings.waitFor({ state: 'detached' })
+	// NcDialog reports itself closed 300 ms after it is gone.
+	await page.waitForTimeout(400)
+	return was
+}

@@ -4,7 +4,7 @@
 // Needs: dev/dev.sh up, dev/dev.sh ai (integration_openai against dev/ai-stub.mjs, the
 // taskworker running), the app deployed, and an account for alice@example.test (node mail.mjs).
 import { execSync } from 'node:child_process'
-import { check, messageRows, openInbox, start } from './lib.mjs'
+import { check, messageRows, openInbox, QUOTE, start } from './lib.mjs'
 
 const suffix = Date.now().toString().slice(-6)
 const subject = `Offsite ${suffix}`
@@ -115,13 +115,13 @@ await messageRows(page).filter({ hasText: subject }).first().click()
 await page.locator('.message-view h2', { hasText: subject }).waitFor()
 await page.locator('.message-view').getByRole('button', { name: 'Reply', exact: true }).click()
 await composer.waitFor()
-await editor.locator('blockquote').waitFor()
+await editor.locator(QUOTE).first().waitFor()
 await menu('Write the reply…')
 await dialog(write).getByRole('button', { name: 'Generate' }).click()
 check(await answer(write) === 'Stub message: a fitting answer\n\nBest regards', 'an empty request writes a fitting reply')
 await choose(write, 'Insert')
 check((await paragraphs())[0] === 'Stub message: a fitting answer', 'the reply is at the top')
-check(await editor.locator('blockquote', { hasText: 'Can you join the offsite in May?' }).count() === 1, 'the quote is still there')
+check(await editor.locator(QUOTE, { hasText: 'Can you join the offsite in May?' }).count() === 1, 'the quote is still there')
 
 step('shorten my text, not the quote')
 await menu('Make it shorter')
@@ -129,18 +129,18 @@ check(await answer(rewrite) === '[improved] Stub message: a fitting answer\n\nBe
 await choose(rewrite, 'Replace')
 const reply = await paragraphs()
 check(reply[0] === '[improved] Stub message: a fitting answer' && reply[1] === 'Best regards' && /wrote:$/.test(reply[2] ?? ''), `replaced above the quote: ${reply}`)
-check(await editor.locator('blockquote', { hasText: 'Can you join the offsite in May?' }).count() === 1, 'the quote is untouched')
+check(await editor.locator(QUOTE, { hasText: 'Can you join the offsite in May?' }).count() === 1, 'the quote is untouched')
 
 step('plain text')
 await composer.getByRole('button', { name: 'Plain text' }).click()
 const text = composer.locator('textarea#composer-text')
 await text.waitFor()
 await menu('Make it clearer')
-// Switched from rich text: paragraphs are single lines, and the quote has lost its "> ".
+// Switched from rich text: paragraphs are single lines; the quote block keeps its "> " lines.
 check(await answer(rewrite) === '[improved] [improved] Stub message: a fitting answer\nBest regards', 'plain text: the text above the quote')
 await choose(rewrite, 'Replace')
 const value = await text.inputValue()
-check(/^\[improved\] \[improved\] Stub message: a fitting answer\nBest regards\n\nOn .+ wrote:\n\nCan you join the offsite in May\?/.test(value),
+check(/^\[improved\] \[improved\] Stub message: a fitting answer\nBest regards\n\nOn .+ wrote:\n\n?> Can you join the offsite in May\?/.test(value),
 	`plain text: replaced, quote kept: ${JSON.stringify(value)}`)
 await discard()
 // The next new message opens in rich text again.

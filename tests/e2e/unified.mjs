@@ -64,7 +64,14 @@ send('alice@example.test', aliceSubject)
 await page.waitForTimeout(1100)
 send('bob@example.test', bobSubject)
 
-// With several accounts, the app opens on all inboxes.
+// With several accounts, the app opens on all inboxes, unless it reopens the last view (phase 14),
+// which other tests leave on some folder: forget it on the server (where it is kept by default).
+// Away from the app first, so the open page cannot save its view over the reset.
+await page.goto('about:blank')
+const remembered = await (await page.request.get(`${base}${apiBase}/view-state`, { headers })).json()
+if (remembered?.state?.lastView) {
+	await page.request.put(`${base}${apiBase}/view-state`, { headers, data: { storage: remembered.storage ?? 'server', state: { ...remembered.state, lastView: null } } })
+}
 await page.goto(appPage)
 await unifiedInboxShown()
 step('unified inbox shown')

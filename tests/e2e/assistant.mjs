@@ -5,7 +5,7 @@
 // Needs: dev/dev.sh up, dev/dev.sh ai (integration_openai against dev/ai-stub.mjs, the
 // taskworker running), the app deployed, and an account for alice@example.test (node mail.mjs).
 import { execSync } from 'node:child_process'
-import { check, messageRows, openInbox, start } from './lib.mjs'
+import { check, messageRows, openInbox, setConversations, start } from './lib.mjs'
 
 const suffix = Date.now().toString().slice(-6)
 const subject = `Budget ${suffix}`
@@ -45,6 +45,8 @@ async function open(rowSubject) {
 }
 
 await openInbox(page, /^Alice/)
+// One message open at a time (one Assistant menu); summaries still take in the whole conversation.
+const hadConversations = await setConversations(page, 'Alice', false)
 await open(`Re: ${subject}`)
 
 step('summarize the conversation')
@@ -96,8 +98,9 @@ await translated.waitFor({ timeout: 30000 })
 check(/^\[English\] Re: Budget \d+\n+Or 5% then\?/.test(await translated.innerText()), `into the user's language, subject first: ${(await translated.innerText()).replace(/\n/g, ' | ')}`)
 check(await translation.getByText('Translated by AI. The original is below.').count() === 1, 'labelled, original kept')
 await translation.getByLabel('Translate into').selectOption('de')
-const again = await translation.getByText(/^\[Deutsch\] Re: Budget/).waitFor({ timeout: 30000 }).then(() => true, () => false)
-check(again, 'switching the language translates again')
+// integration_openai names the target language as it likes ("Deutsch" before 6.0, "German" since).
+const again = await translation.getByText(/^\[(Deutsch|German)\] Re: Budget/).waitFor({ timeout: 30000 }).then(() => true, () => false)
+check(again, `switching the language translates again: ${(await translated.innerText().catch(() => '')).split('\n')[0]}`)
 await translation.getByRole('button', { name: 'Close translation' }).click()
 
 step('scam check from the sender warning')
@@ -134,4 +137,5 @@ await menuButton.waitFor({ timeout: 5000 })
 check(await menuButton.count() === 1, 'switched on again: the menu is back')
 await settings.getByRole('button', { name: 'Close' }).last().click()
 
+await setConversations(page, 'Alice', hadConversations)
 await finish()
