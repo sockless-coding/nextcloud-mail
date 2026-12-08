@@ -50,6 +50,10 @@ public static partial class AssistantInput
 
     private const string Separator = "\n\n-----\n\n";
 
+    /// <summary>One message as a numbered source for an answer: its own words (quotes left out), at most <paramref name="max"/> characters.</summary>
+    public static string Source(int number, MessageText message, DateTimeZone zone, int max) =>
+        $"[{number}]\n" + Shorten(Block(message, WithoutQuotes(message.Text), zone), max);
+
     private static string Block(MessageText message, string text, DateTimeZone zone)
     {
         var block = new StringBuilder();

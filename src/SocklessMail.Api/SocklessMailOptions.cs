@@ -24,6 +24,9 @@ public sealed class SocklessMailOptions
     public string DatabasePath =>Path.Combine(StorageDirectory, "sockless_mail.db");
     public string KeyRingDirectory => Path.Combine(StorageDirectory, "keys");
 
+    /// <summary>The full-text index of message text (<see cref="Search.SearchIndexStore"/>): its own file, as it can grow large.</summary>
+    public string SearchIndexPath => Path.Combine(StorageDirectory, "search_index.db");
+
     public static SocklessMailOptions FromConfiguration(IConfiguration config, string contentRoot)
     {
         var storage = config["APP_PERSISTENT_STORAGE"];

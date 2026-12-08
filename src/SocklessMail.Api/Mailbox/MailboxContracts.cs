@@ -136,6 +136,14 @@ public sealed record SearchHit(Guid AccountId, string FolderId, string FolderFul
 public sealed record CachedSearchResult(IReadOnlyList<SearchHit> Hits, bool More);
 
 /// <summary>
+/// The search across all accounts. <see cref="Indexed"/>: the message text of at least one account
+/// was searched (its search index); otherwise only subjects, names and addresses of loaded mail.
+/// <see cref="Sort"/>: "relevance" (best matches first) or "date". <see cref="Semantic"/>: messages
+/// close in meaning were found too.
+/// </summary>
+public sealed record AllSearchResult(IReadOnlyList<SearchHit> Hits, bool More, bool Indexed, string Sort = "date", bool Semantic = false);
+
+/// <summary>
 /// A unified or smart folder (<see cref="UnifiedView"/>): one list across all of a user's accounts,
 /// newest first. <see cref="NextBefore"/> is the cursor for the next (older) page; <see cref="Token"/>
 /// is what to pass to the changes endpoint (on the first page). Accounts that could not be read are in

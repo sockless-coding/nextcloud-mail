@@ -138,17 +138,14 @@ public sealed partial class MailboxService(
     private Task<SearchPage> SearchServerAsync(
         MailAccount account, string folderId, string? query, MessageFilter filter, uint? before, int limit, CancellationToken ct)
     {
-        var terms = filter == MessageFilter.None || !string.IsNullOrWhiteSpace(query) ? SearchTerms.Parse(query) : [];
-        var criteria = terms.Select(SearchQuery.MessageContains).Cast<SearchQuery>().ToList();
-        if (MessageFilters.ImapQuery(filter) is { } filterQuery)
-        {
-            criteria.Add(filterQuery);
-        }
+        var parsed = SearchTerms.Parse(query, allowEmpty: filter != MessageFilter.None).With(filter);
+        var criteria = MessageFilters.ImapQuery(parsed);
+        var structureCheck = parsed.Attachments;
 
         return Run(account, async (client, token) =>
         {
             var folder = await OpenFolderAsync(client, folderId, token);
-            var search = criteria.Aggregate((a, b) => a.And(b));
+            var search = criteria;
             if (before is { } b)
             {
                 if (b <= 1)
@@ -160,7 +157,7 @@ public sealed partial class MailboxService(
             }
 
             var matches = (await folder.SearchAsync(search, token)).OrderByDescending(u => u.Id).ToList();
-            if (!MessageFilters.NeedsStructureCheck(filter))
+            if (!structureCheck)
             {
                 var page = matches.Take(limit).ToList();
                 var summaries = page.Count == 0 ? [] : await folder.FetchAsync(page, FolderCache.ListRequest(), token);
@@ -618,7 +615,7 @@ public sealed partial class MailboxService(
     /// GetBodyPartAsync also fetches the part's own headers (BODY[n.MIME]), which not every
     /// server answers correctly (GreenMail's answer does not parse), and costs a round trip more.
     /// </summary>
-    private static async Task<MimeEntity> FetchPartAsync(IMailFolder folder, UniqueId uid, BodyPartBasic part, CancellationToken ct)
+    internal static async Task<MimeEntity> FetchPartAsync(IMailFolder folder, UniqueId uid, BodyPartBasic part, CancellationToken ct)
     {
         var content = new MemoryStream();
         // The root part of a single-part message is the message's TEXT section.

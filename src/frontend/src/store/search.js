@@ -1,10 +1,13 @@
-import { reactive } from 'vue'
+import { t } from '@nextcloud/l10n'
+import { reactive, watch } from 'vue'
 import { apiGet } from '../api.js'
+import { assistantState, cancelRequest, closeAsk, isWorking, resetAnswer, searchQueryOf, searchRequest } from './assistant.js'
 import { mailboxState } from './mailbox.js'
 import { hasTag, tagsState } from './tags.js'
 import { viewOf } from './unified.js'
 
 const PAGE_SIZE = 50
+const ASSISTANT_MODE_KEY = 'sockless-mail-search-assistant'
 
 /**
  * A search or a quick filter (unread, flagged, attachments), shown in place of the message list.
@@ -27,6 +30,13 @@ export const searchState = reactive({
 	active: false,
 	/** folder | cache | unified: where the shown results came from. */
 	source: null,
+	/** For the search across all accounts: the search index looked into message text. */
+	indexed: false,
+	/** For the search across all accounts: mail close in meaning was found too. */
+	semantic: false,
+	/** The order asked for: null (best matches when there are words), 'relevance' or 'date'; and the order shown. */
+	sort: null,
+	shownSort: 'date',
 	hits: [],
 	/** null when not every match was counted. */
 	total: 0,
@@ -35,7 +45,29 @@ export const searchState = reactive({
 	loading: false,
 	loadingMore: false,
 	error: null,
+	/**
+	 * The search box takes a description for the Assistant instead of a search (askAssistant).
+	 * The user's choice is remembered in this browser (setAssistantMode); while the box shows the
+	 * Assistant's query it is off, and it comes back when the search is cleared.
+	 */
+	assistantMode: assistantPreferred(),
+	/** The Assistant's request while it works out the search: { taskId, status, output, error }. */
+	asking: null,
+	/** What the user described, while the search shown is the Assistant's query for it. */
+	described: null,
+	/** That query, to notice when the user edits it. */
+	describedQuery: null,
 })
+
+function assistantPreferred() {
+	return localStorage.getItem(ASSISTANT_MODE_KEY) === '1'
+}
+
+/** The user switches between describing (for the Assistant) and searching. */
+export function setAssistantMode(on) {
+	searchState.assistantMode = on
+	localStorage.setItem(ASSISTANT_MODE_KEY, on ? '1' : '0')
+}
 
 /** Bumped by every search; a slower earlier answer must not replace a newer one. */
 let generation = 0
@@ -80,8 +112,11 @@ function folderHits(page) {
 
 /** The scope a search runs in: a unified folder has no single folder, so it searches everywhere. */
 export function currentScope() {
-	return mailboxState.selected.unified ? 'all' : searchState.scope
+	return mailboxState.selected.unified || namesFolder(searchState.query) ? 'all' : searchState.scope
 }
+
+/** Whether the query names a folder (in:sent), which only the search across all accounts can follow. */
+const namesFolder = (query) => /(^|\s)in:\S/i.test(query)
 
 /** Whether a message passes the filter, for merging polled changes. */
 function passes(message) {
@@ -97,6 +132,15 @@ function passes(message) {
 }
 
 export async function runSearch() {
+	if (searchState.assistantMode && assistantState.search && searchState.query.trim()) {
+		askAssistant(searchState.query.trim())
+		return
+	}
+	stopAsking()
+	resetAnswer()
+	if (searchState.described && searchState.query !== searchState.describedQuery) {
+		searchState.described = null
+	}
 	const query = searchState.query.trim()
 	if (!query && !searchState.filter) {
 		clearSearch()
@@ -119,9 +163,18 @@ export async function runSearch() {
 				Object.assign(searchState, { hits: page.messages, total: page.total, nextBefore: page.nextBefore })
 			}
 		} else {
-			const result = await apiGet(`/search?${params({ q: query, filter: searchState.filter, limit: PAGE_SIZE })}`)
+			// What the search is about in the user's words, while it is the Assistant's query for them.
+			const about = searchState.described && query === searchState.describedQuery?.trim() ? searchState.described : null
+			const result = await apiGet(`/search?${params({ q: query, filter: searchState.filter, limit: PAGE_SIZE, sort: searchState.sort, about })}`)
 			if (run === generation) {
-				Object.assign(searchState, { hits: result.hits, total: result.hits.length, more: result.more })
+				Object.assign(searchState, {
+					hits: result.hits,
+					total: result.hits.length,
+					more: result.more,
+					indexed: !!result.indexed,
+					semantic: !!result.semantic,
+					shownSort: result.sort ?? 'date',
+				})
 			}
 		}
 	} catch (e) {
@@ -168,12 +221,67 @@ export async function searchMore() {
 /** Back to the folder's message list: no words, no filter. */
 export function clearSearch() {
 	generation++
-	Object.assign(searchState, { query: '', filter: '', active: false, source: null, hits: [], total: 0, nextBefore: null, more: false, loading: false, loadingMore: false, error: null })
+	stopAsking()
+	closeAsk()
+	Object.assign(searchState, { query: '', filter: '', active: false, source: null, hits: [], total: 0, nextBefore: null, more: false, loading: false, loadingMore: false, error: null, described: null, describedQuery: null, assistantMode: assistantPreferred(), sort: null })
+}
+
+/**
+ * Has the Assistant turn what the user describes into a search, then runs that search; the
+ * search box shows the query, which the user can change and run again as any other.
+ *
+ * @param {string} text what the user describes
+ */
+export function askAssistant(text) {
+	stopAsking()
+	const run = ++generation
+	const entry = searchRequest(text)
+	Object.assign(searchState, { active: true, source: null, loading: true, error: null, hits: [], total: 0, nextBefore: null, more: false, asking: entry })
+	const stop = watch(() => entry.status, () => {
+		if (isWorking(entry)) {
+			return
+		}
+		stop()
+		if (searchState.asking !== entry || run !== generation) {
+			return
+		}
+		searchState.asking = null
+		const query = entry.status === 'successful' ? searchQueryOf(entry.output) : ''
+		if (!query) {
+			Object.assign(searchState, {
+				loading: false,
+				error: { message: entry.error ?? (entry.status === 'cancelled' ? t('sockless_mail', 'Cancelled.') : t('sockless_mail', 'The Assistant gave no search.')) },
+			})
+			return
+		}
+		Object.assign(searchState, { query, described: text, describedQuery: query, assistantMode: false })
+		runSearch()
+	}, { immediate: true })
+}
+
+/** Stops waiting for the Assistant's search (its task is cancelled too). */
+export function stopAsking() {
+	if (searchState.asking) {
+		cancelRequest(searchState.asking)
+		searchState.asking = null
+	}
+}
+
+/** Back to the description the shown search came from, to change it and ask again. */
+export function editDescription() {
+	Object.assign(searchState, { query: searchState.described ?? searchState.query, assistantMode: true })
+}
+
+/** @param {'relevance'|'date'} sort the order of the search across all accounts */
+export function setSort(sort) {
+	searchState.sort = sort
+	runSearch()
 }
 
 /** Drops the words; a filter stays and is shown on its own. */
 export function clearQuery() {
 	searchState.query = ''
+	searchState.assistantMode = assistantPreferred()
 	runSearch()
 }
 

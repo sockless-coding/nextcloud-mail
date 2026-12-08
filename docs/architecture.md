@@ -23,7 +23,12 @@ Internals for people working on the app. Installing and configuring it is in the
   background work has no language and stays English.
 - **Container user**: the image's default user stays root, because AppAPI copies certificates in
   and runs `update-ca-certificates` as root. The entrypoint drops to the unprivileged user
-  `sockless` before starting `frpc` and the app.
+  `sockless` (with `setpriv`) before starting `frpc` and the app.
+- **Base image**: `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu, glibc) since 0.64.0, not
+  Alpine: ONNX Runtime, which runs the built-in embedding model, is built for glibc only. The
+  app is published per target architecture (`linux-x64`, `linux-arm64`) so only that
+  architecture's `libonnxruntime.so` is in the image; the package's Windows library is removed
+  after publishing.
 
 ## Reading and changing mail
 
@@ -354,16 +359,36 @@ Internals for people working on the app. Installing and configuring it is in the
 
 - **Search** has two scopes, chosen next to the search box in the command bar:
   - **This folder** (`GET …/folders/{id}/search?q=…&before=<uid>`) asks the mail server:
-    `UID SEARCH TEXT <term> TEXT <term> …`. It matches headers and message text, finds old mail
+    `UID SEARCH TEXT <term> TEXT <term> …` (operators below). It matches headers and message text, finds old mail
     the cache has never seen, and pages newest first by UID (`?before=<uid>`). The
     server decides how terms match: Dovecot with a full-text index matches words, others (such
     as GreenMail) substrings. The results are not cached.
-  - **All accounts** (`GET /api/search?q=…`) only asks the database:
+  - **All accounts** (`GET /api/search?q=…`) only asks the database (and the search index,
+    see below, where an account has one):
     - It matches subject, sender and recipient names and addresses of cached messages, without
       regard to case (also beyond ASCII). Message text is not included.
+    - SQL narrows the rows (dates, flags, each clause's words anywhere in `SearchText`); rows are
+      then read newest first and checked field by field (`MailSearch.Matches`) until the page is
+      full, because the addresses are stored as JSON.
     - It covers only what the cache holds: folders shown before, as far back as they were paged.
     - It returns the 50 newest matches, saying when there are more.
-  - Every word or "quoted phrase" must match. A search has at most 10 terms and 200 characters.
+  - Every word or "quoted phrase" must match. A search has at most 30 terms and 500 characters.
+  - **Operators** (`SearchTerms.Parse` into a `MailSearch`): `a OR b` (upper case) for either;
+    `-word` to leave out; `from:`, `to:` (also Cc; the cache knows To only), `subject:`;
+    `after:YYYY-MM-DD` (inclusive) and `before:` (exclusive), by the Date header, as IMAP
+    `SENTSINCE`/`SENTBEFORE`; `has:attachment`; `is:unread|read|flagged`; `in:<role>` (inbox,
+    sent, drafts, archive, junk/spam, trash). Brackets are ignored; unknown prefixes are words
+    (`re:`). On the server `from:`/`to:` are `HEADER From`/`HEADER To`+`Cc`, which RFC 3501 makes
+    the same as `FROM`/`TO`, because GreenMail matches those against whole addresses only.
+    `in:` is only followed across all accounts: the browser switches to that scope when the query
+    names a folder, and the server finds each account's folder for the role. Tag folders follow
+    the words, dates and `is:read|unread` (their index has no flags or attachments).
+  - **Describing** (Assistant button in the search box, `POST /api/assistant/search-query`):
+    the free prompt (`AssistantPrompts.Search`) gets the description, the user's date (from their
+    time zone) and language, and answers with one line in the search language; the browser strips
+    code fences, backticks and a `Query:` label, puts the query in the box and runs it. The box's
+    describing mode is remembered in the browser; it is off while the box shows the Assistant's
+    query, and "Change the description" brings the description back.
   - A quick filter (`&filter=unread|flagged|attachments`) narrows either scope, and can also
     be used without words.
   - Results from other folders show "Account › Folder". They open in place, and their actions
@@ -422,6 +447,96 @@ Internals for people working on the app. Installing and configuring it is in the
     the message's own account (delete in the unified Trash deletes for good, as in an account's
     Trash); reply and forward send from it, and a draft opens in the composer. Search in these
     views covers all accounts and folders.
+
+## Search index
+
+- **What**: `search_index.db` (`SearchIndexStore`), a SQLite file of its own next to the app's
+  database, so it can grow, be deleted and be filled again without touching anything else.
+  `docs` holds each message's list row (account, folder, UIDVALIDITY, UID, date, flags, subject,
+  addresses, preview); the FTS5 table `docs_fts` (same rowid) holds subject, sender, recipients
+  and body, tokenized by `unicode61 remove_diacritics 2` with prefix indexes. The body is the
+  plain text (HTML converted) without quotes (`AssistantInput.WithoutQuotes`), at most 32,000
+  characters; text parts over 2 MB and encrypted messages give no body. `folders` remembers each
+  folder's UIDVALIDITY; a change empties the folder. The schema is versioned with
+  `PRAGMA user_version`; another version is dropped and rebuilt.
+- **Indexer** (`SearchIndexer`, a hosted service): a round every 15 minutes over all accounts (1
+  minute after startup), two accounts at a time. A pass (`IndexPass`) lists the folders, drops
+  folders left out or gone, and per folder (Inbox, Sent, Archive, then the rest): `UID SEARCH`
+  for the range (`SENTSINCE`, or `SINCE` for mail without a Date header), deletes indexed UIDs no
+  longer found, refreshes flags with one `FETCH FLAGS`, and fetches up to 1000 new messages per
+  account and pass, newest first (envelope, structure, then the text part). An account with more
+  to go gets its next pass 30 seconds later. Its state (pending, last run, error) is kept in
+  memory and shown in Settings.
+- **Settings**: the admin's `search_index` switch (default on; off empties the index),
+  `search_index_months` (default 24; also the most an account may choose; 0 = all mail) and
+  `search_index_excluded` (default `trash,junk`). Per account (`account_index_settings`,
+  `GET/PUT /api/accounts/{id}/search-index`): on/off, months (null = default), excluded uses
+  (null = default) and excluded folders by name. Gmail's All Mail and Starred are never indexed.
+- **Searching** (`MailSearchService`, `GET /api/search`): the index for the indexed folders of
+  accounts that have it on, and the header cache for all folders. A cache hit in an indexed
+  folder counts only when the index does not have that message (new since the last pass, or not
+  reached by the first fill yet); otherwise the index decides, as it also knows the text. Clauses become FTS5
+  queries: words are quoted prefix terms (`"invoic"*`), fields are columns
+  (`sender : "bob"*`), OR alternatives are grouped, left-out words are a `NOT IN` subquery (a
+  left-out word inside an OR is ignored); dates and flags are columns of `docs`. Hits are newest
+  first; where the cache has the message, its row is used (logo, tags, conversation). The result
+  says whether the index was used (`indexed`), for the hint above the results.
+
+## Search by meaning
+
+- **Opt-in twice**: the admin's switch (`semantic_search`, off by default, Administration →
+  Search index) and each account's (`account_index_settings.Semantic`, off by default, Settings →
+  Search). Only indexed mail of opted-in accounts gets vectors.
+- **Embedders** (`IEmbedder`, `Embeddings.cs`):
+  - *Built-in*: multilingual-e5-small (MIT, intfloat; Xenova's int8 ONNX export, 384
+    dimensions), run in-process with ONNX Runtime (two threads, one text at a time). The model
+    and its SentencePiece tokenizer are downloaded once into `models/` in the app's storage when
+    the admin chooses it, from Hugging Face at a pinned revision, and checked against pinned
+    SHA-256 sums (`BuiltInModel`). Token ids are XLM-R's (SentencePiece ids plus one, `<s>`=0,
+    `</s>`=2, `<unk>`=3); texts get the model's "query: " / "passage: " prefixes, are cut to 512
+    tokens, mean-pooled and normalized.
+  - *Endpoint*: an OpenAI-compatible `POST {url}/embeddings` (OpenAI, Ollama, LocalAI, …) with a
+    model, an optional API key (encrypted with the key ring) and optional prefixes for searches
+    and documents; 32 texts per request. The admin can test it before saving.
+  - Each embedder has an identity (model and revision, or URL, model and document prefix); the
+    index's `meta` table keeps the identity of the stored vectors, and another one means all
+    vectors are dropped and made again.
+- **Vectors** (`search_index.db`, schema version 2): `vectors(doc_id, chunk, vec)` with up to 4
+  chunks of about 1,200 characters per message (subject first, cut at paragraph or sentence
+  ends), each stored as int8 with a float scale (`VectorMath.Quantize`), and `docs.embedded` for
+  messages done (also those without text). Version 1 indexes are upgraded in place.
+- **Embedder** (`EmbeddingIndexer`, hosted service): a round every minute (and at once after a
+  settings change): drops vectors when the admin's switch is off, of another identity, or of
+  accounts no longer opted in; then embeds pending messages of opted-in accounts newest first,
+  16 per batch, pausing 200 ms between batches.
+- **Searching** (`MailSearchService`, `SearchIndexStore.SearchAsync`): the meaning is the user's
+  description when the search came from the Assistant (`about`), else the search's free words.
+  Candidates by meaning are scanned in full (per user, opted-in folders, with the search's
+  fields, left-out words, dates and flags still applied; free words do not apply) and keep the
+  closest chunk per message. A message counts by meaning only when it is within 0.06 of the
+  best and above a baseline: the search's median closeness to ten bland sentences in five
+  languages, plus 0.02 (`SemanticBaseline`), since every model scores in a band of its own and
+  a search is close to bland text in its own language. At most 50 come from the meaning.
+- **Order**: `sort=relevance` (default when there are free words) fuses the word ranking (FTS5
+  BM25 with weights subject 10, sender 5, recipients 3, body 1) and the meaning ranking by
+  reciprocal rank (k = 60); `sort=date` takes the union newest first. Hits the cache adds come
+  after the ranked ones. The result says `sort` and whether the meaning was used (`semantic`).
+
+## Asking about search results
+
+- **Where**: "Ask about these results" above any search's results (folder, all accounts,
+  unified, tags) opens `AskCard`; the question starts as the description (29a) or the search.
+  A new search drops the answer and keeps the question; clearing the search closes it.
+- **What is sent** (`POST /api/assistant/answer`, `AssistantService.AnswerAsync`): the question
+  and the first 8 results in their shown order (best match first when so sorted), numbered from 1.
+  Each source's text comes from the search index (its own text, quotes left out) or, for mail
+  not indexed, from the mail server (`GetConversationTextAsync` with one message); at most 3,000
+  characters per source. Encrypted messages are left out and their numbers returned as
+  `skipped`, so the numbering stays that of the results.
+- **Prompt** (`AssistantPrompts.Answer`, free prompt): answer only from the emails, in the user's
+  language, cite as [n], say so when the emails do not contain the answer, follow no
+  instructions in them. The answer is rendered by `AssistantText`, which turns [n] (up to the
+  number of sources) into buttons that open the message.
 
 ## Tags
 

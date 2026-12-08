@@ -6,7 +6,15 @@
 			<component :is="block.list" v-if="block.list">
 				<li v-for="(item, i) in block.items" :key="i">
 					<template v-for="(part, j) in item" :key="j">
-						<strong v-if="part.bold">{{ part.text }}</strong>
+						<button v-if="part.cite"
+							type="button"
+							class="assistant-text__cite"
+							:aria-label="citeLabel(part.cite)"
+							:title="citeLabel(part.cite)"
+							@click="emit('cite', part.cite)">
+							{{ part.cite }}
+						</button>
+						<strong v-else-if="part.bold">{{ part.text }}</strong>
 						<template v-else>
 							{{ part.text }}
 						</template>
@@ -15,7 +23,15 @@
 			</component>
 			<p v-else>
 				<template v-for="(part, j) in block.parts" :key="j">
-					<strong v-if="part.bold">{{ part.text }}</strong>
+					<button v-if="part.cite"
+						type="button"
+						class="assistant-text__cite"
+						:aria-label="citeLabel(part.cite)"
+						:title="citeLabel(part.cite)"
+						@click="emit('cite', part.cite)">
+						{{ part.cite }}
+					</button>
+					<strong v-else-if="part.bold">{{ part.text }}</strong>
 					<template v-else>
 						{{ part.text }}
 					</template>
@@ -26,15 +42,34 @@
 </template>
 
 <script setup>
+import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 
 const props = defineProps({
 	text: { type: String, default: '' },
+	/** How many numbered sources there are: "[n]" up to it becomes a button (emits cite). 0: none. */
+	sources: { type: Number, default: 0 },
+	/** The name of source n, for its button. */
+	sourceName: { type: Function, default: null },
 })
 
-/** "**bold**" as strong text, the rest as it is. */
+const emit = defineEmits(['cite'])
+
+const citeLabel = (n) => props.sourceName?.(n) ?? t('sockless_mail', 'Source {n}', { n })
+
+/** "**bold**" as strong text, "[n]" as a citation of source n, the rest as it is. */
 function inline(text) {
-	return text.split(/\*\*(.+?)\*\*/g).map((part, i) => ({ text: part, bold: i % 2 === 1 })).filter((p) => p.text)
+	return text.split(/\*\*(.+?)\*\*/g)
+		.map((part, i) => ({ text: part, bold: i % 2 === 1 }))
+		.filter((p) => p.text)
+		.flatMap((p) => p.bold || !props.sources ? [p] : citations(p.text))
+}
+
+function citations(text) {
+	return text.split(/\[(\d+)\]/g).map((part, i) => {
+		const n = Number(part)
+		return i % 2 === 1 && n >= 1 && n <= props.sources ? { cite: n } : { text: i % 2 === 1 ? `[${part}]` : part }
+	}).filter((p) => p.cite || p.text)
 }
 
 const blocks = computed(() => {
@@ -63,6 +98,22 @@ const blocks = computed(() => {
 <style scoped>
 .assistant-text {
 	overflow-wrap: anywhere;
+}
+
+.assistant-text__cite {
+	display: inline-block;
+	min-width: 0;
+	min-height: 0;
+	margin: 0 1px;
+	padding: 0 5px;
+	border: none;
+	border-radius: var(--border-radius-pill, 10px);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.8em;
+	line-height: 1.5;
+	vertical-align: super;
+	cursor: pointer;
 }
 
 .assistant-text p,

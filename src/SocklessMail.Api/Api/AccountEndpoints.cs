@@ -61,8 +61,17 @@ public static class AccountEndpoints
             }
         });
 
-        accounts.MapDelete("/{id:guid}", async (Guid id, ClaimsPrincipal user, AccountService service, CancellationToken ct) =>
-            await service.DeleteAsync(user.GetNextcloudUserId(), id, ct) ? Results.NoContent() : NotFound());
+        accounts.MapDelete("/{id:guid}", async (Guid id, ClaimsPrincipal user, AccountService service, Search.SearchIndexStore index, CancellationToken ct) =>
+        {
+            if (!await service.DeleteAsync(user.GetNextcloudUserId(), id, ct))
+            {
+                return NotFound();
+            }
+
+            // The index is another database: no cascade reaches it.
+            await index.DeleteAccountAsync(id, ct);
+            return Results.NoContent();
+        });
 
         accounts.MapPut("/{id:guid}/appearance", async (Guid id, AppearanceInput input, ClaimsPrincipal user, AccountService service, CancellationToken ct) =>
         {

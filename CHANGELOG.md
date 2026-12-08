@@ -7,6 +7,59 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-08
+
+### Added
+- Ask about search results: "Ask about these results" above any search opens a question, and the
+  Nextcloud Assistant answers from the first eight results, citing them as [1], [2], …; a
+  citation opens its message, and the sources are listed under the answer. The text comes from
+  the search index where it has it, otherwise from the mail server; encrypted messages are never
+  given to the Assistant.
+
+## [0.64.0] - 2026-12-08
+
+### Added
+- Search by meaning: the search across all accounts also finds mail about what was searched for
+  without its words ("travel" finds a flight booking), also in other languages. Off unless the
+  admin offers it (Administration → Search index) and the user turns it on for an account
+  (Settings → Search). Either with a built-in model (multilingual-e5-small, downloaded once,
+  about 120 MB; the text stays on the server) or with an OpenAI-compatible embedding endpoint
+  (OpenAI, Ollama, LocalAI, …), which the admin can test before saving.
+- Search results across all accounts come best match first when there are words, or newest
+  first, switchable above the results. A search the Assistant wrote from a description is
+  matched by that description's meaning.
+
+### Changed
+- The container image is based on Ubuntu (`mcr.microsoft.com/dotnet/aspnet:11.0`) instead of
+  Alpine, because ONNX Runtime needs glibc. It is somewhat larger.
+
+## [0.63.0] - 2026-12-08
+
+### Added
+- Search index of message text: the search across all accounts finds words in the text of mail,
+  also mail never opened in the app, matching word beginnings and ignoring accents. A background
+  indexer fills it from the mail servers and keeps it current every 15 minutes.
+- Settings → Search: per account, index on or off, how far back, and which kinds of folders
+  (Inbox, Sent, Drafts, Archive, Junk, Trash) and which other folders are left out, with how far
+  indexing got.
+- Administration → Search index: the switch for the whole instance (turning it off deletes the
+  index), how far back by default and at most (24 months unless changed), the kinds of folders
+  left out by default (Trash and Junk), and the index's size.
+
+## [0.62.0] - 2026-12-08
+
+### Added
+- Search operators, in the search box of one folder and across all accounts: `from:`, `to:`
+  (also Cc), `subject:`, `after:YYYY-MM-DD`, `before:YYYY-MM-DD`, `has:attachment`,
+  `is:unread`, `is:read`, `is:flagged`, `in:inbox`/`sent`/`drafts`/`archive`/`junk`/`trash`,
+  `a OR b` for either, and `-word` to leave a word out. A search naming a folder with `in:` runs
+  across all accounts.
+- Describe what you are looking for: with the Assistant's button in the search box, a plain
+  description ("the invoice Bob sent me last spring") is turned by the Nextcloud Assistant into a
+  search with these operators, with alternative words and the user's language added. The search
+  box then shows that search to change or run again; "Change the description" goes back.
+  Nothing but the description, the date and the user's language goes to the Assistant.
+
 ## [0.61.0] - 2026-11-29
 
 ### Security

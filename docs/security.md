@@ -89,6 +89,37 @@ Messages scheduled to be sent later are encrypted with the same key ring (purpos
 scheduled message), as files under `scheduled/`. One that can no longer be decrypted is not sent:
 it shows as failed.
 
+## Asking about search results
+
+Only on click: the question and the text of the first eight results (at most 3,000 characters
+each) go to the Assistant's provider, which may be an outside service. Encrypted messages are
+never included. The card says how many results are sent.
+
+## Search index
+
+With the search index on (the default; the admin can turn it off, users can turn it off or
+narrow it per account), the app keeps a copy of mail on its own volume, in `search_index.db`
+next to the database: subject, sender, recipients, a preview and the message's own text (quotes
+left out, at most 32,000 characters) of mail in range, by default the last 24 months, without
+Trash and Junk. This copy is not encrypted at rest, like the header cache; protect the volume
+accordingly. Queries are always limited to the user's own accounts. Encrypted mail is indexed by
+its headers only: decrypted text is never written to disk. Deleting an account deletes its
+entries at once; turning the index off for an account or folder drops them with the next pass
+(within 15 minutes); the admin's switch empties the whole index.
+
+## Search by meaning
+
+Off unless the admin turns it on and the user turns it on for an account.
+- **Built-in model**: the text never leaves the app. The model files are downloaded once from
+  Hugging Face, at a pinned revision, and refused unless their SHA-256 sums match the pinned
+  ones; they run in-process with ONNX Runtime.
+- **Endpoint**: the text of opted-in accounts' indexed mail (subject and own text, in chunks) is
+  sent to the admin's endpoint, and searches are too. Settings says so, with the endpoint's host,
+  where the user turns it on. The endpoint's API key is encrypted with the key ring and never
+  returned. The endpoint may be on the local network (Ollama, LocalAI): the admin chose it.
+- Vectors are stored with the search index and deleted with it, with the account, or when either
+  switch goes off. They are derived from the text and are not encrypted at rest.
+
 ## Encryption keys
 
 Private OpenPGP keys and S/MIME certificates are kept as imported: still encrypted with their own

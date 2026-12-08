@@ -18,13 +18,13 @@ namespace SocklessMail.Api.Assistant;
 /// <see cref="Tones"/> are the provider's own tones for rewriting, when it has a task for that
 /// (otherwise <see cref="AssistantPrompts.Tones"/> apply); <see cref="Languages"/> are the
 /// translation targets (also for translating messages in the reader, when Rewrite has "translate").
-/// <see cref="CheckScam"/>: the reader's phishing and scam check.
+/// <see cref="CheckScam"/>: the reader's phishing and scam check. <see cref="Search"/>: searching in plain language.
 /// </summary>
 public sealed record AssistantDto(
     bool Available, bool Summarize, bool Write, IReadOnlyList<string> Rewrite,
-    IReadOnlyList<AssistantOption> Tones, IReadOnlyList<AssistantOption> Languages, bool CheckScam)
+    IReadOnlyList<AssistantOption> Tones, IReadOnlyList<AssistantOption> Languages, bool CheckScam, bool Search, bool Answer = false)
 {
-    public static readonly AssistantDto None = new(false, false, false, [], [], [], false);
+    public static readonly AssistantDto None = new(false, false, false, [], [], [], false, false, false);
 }
 
 /// <summary>
@@ -62,6 +62,21 @@ public sealed record MessageTranslationDto(AssistantTaskDto Task, bool Truncated
 /// <param name="Language">The user's language, by its English name, for the reasons ("German"); English when unusable.</param>
 public sealed record ScamCheckInput(string? Language);
 
+/// <param name="Text">What the user describes.</param>
+/// <param name="TimeZone">The user's IANA time zone, for "last month" and the like.</param>
+/// <param name="Language">The user's language by its English name, for alternative words.</param>
+public sealed record SearchRequestInput(string? Text, string? TimeZone, string? Language);
+
+/// <summary>A message the answer may use (one of the search results the user sees).</summary>
+public sealed record AnswerSource(Guid AccountId, string FolderId, string MessageId);
+
+/// <param name="Question">What the user asks.</param>
+/// <param name="Sources">The messages to answer from, best first; they are numbered from 1 in this order.</param>
+public sealed record AnswerInput(string? Question, IReadOnlyList<AnswerSource>? Sources, string? TimeZone, string? Language);
+
+/// <summary>The scheduled answer. <see cref="Skipped"/>: numbers of sources left out (encrypted, or gone).</summary>
+public sealed record AnswerDto(AssistantTaskDto Task, IReadOnlyList<int> Skipped);
+
 public sealed record RewriteInput(string? Text, RewriteAction? Action, string? Tone, string? Language, string? Instruction);
 
 public sealed class AssistantException(string code, string message, int statusCode) : Exception(message)
@@ -77,7 +92,8 @@ public sealed class AssistantException(string code, string message, int statusCo
 /// <see cref="GetTaskAsync"/>, which is all it has without the push channel.
 /// </summary>
 public sealed partial class AssistantService(
-    NextcloudClient nextcloud, AssistantTypes types, AppSettings settings, MailboxService mailbox, AccountService accounts, AppApiOptions options)
+    NextcloudClient nextcloud, AssistantTypes types, AppSettings settings, MailboxService mailbox, AccountService accounts, AppApiOptions options,
+    TimeProvider clock, Search.SearchIndexStore index)
 {
     /// <summary>Called by Nextcloud (through AppAPI, with the task's user) when one of our tasks ends.</summary>
     public const string WebhookPath = "/assistant/task-done";
@@ -109,7 +125,7 @@ public sealed partial class AssistantService(
         var languages = available.TryGetValue(TranslateType, out var translate) ? EnumValues(translate, "target_language")
             : free ? AssistantPrompts.Languages
             : [];
-        return new AssistantDto(summarize || free || rewrite.Count > 0, summarize, free, rewrite, tones, languages, free);
+        return new AssistantDto(summarize || free || rewrite.Count > 0, summarize, free, rewrite, tones, languages, free, free, free);
     }
 
     /// <summary>A reply, the note for a forward, or a new message, from what the user says it should say.</summary>
@@ -222,6 +238,114 @@ public sealed partial class AssistantService(
 
         var source = string.IsNullOrWhiteSpace(message.Subject) ? text : $"{message.Subject.Trim()}\n\n{text}";
         return new MessageTranslationDto(await TranslateAsync(userId, available, source, input.Language, "translate", ct), truncated);
+    }
+
+    /// <summary>Messages an answer reads at most.</summary>
+    public const int MaxAnswerSources = 8;
+
+    /// <summary>One source's share of an answer's input.</summary>
+    public const int MaxAnswerSourceLength = 3_000;
+
+    /// <summary>
+    /// An answer to the user's question from the given messages (their search results), citing
+    /// them as [1], [2], …: text from the search index where it is, otherwise from the mail server.
+    /// Encrypted messages are left out: decrypted text never goes to the Assistant.
+    /// </summary>
+    public async Task<AnswerDto> AnswerAsync(string userId, AnswerInput input, CancellationToken ct)
+    {
+        await RequireEnabledAsync(ct);
+        if (!(await types.GetAsync(nextcloud, userId, ct)).ContainsKey(FreePromptType))
+        {
+            throw Unavailable();
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Question))
+        {
+            throw Invalid("question", L.T("Write what you want to know."));
+        }
+
+        CheckLength("question", input.Question, AssistantPrompts.MaxQuestionLength);
+        if (input.Sources is not { Count: > 0 } sources)
+        {
+            throw Invalid("sources", L.T("Search first: the answer comes from the messages found."));
+        }
+
+        var zone = Zone(input.TimeZone);
+        var blocks = new List<string>();
+        var skipped = new List<int>();
+        var number = 0;
+        foreach (var source in sources.Take(MaxAnswerSources))
+        {
+            number++;
+            var account = await accounts.GetAsync(userId, source.AccountId, ct) ?? throw NotFound();
+            var text = await SourceTextAsync(account, source, ct);
+            if (text is null)
+            {
+                skipped.Add(number);
+                continue;
+            }
+
+            blocks.Add(AssistantInput.Source(number, text, zone, MaxAnswerSourceLength));
+        }
+
+        if (blocks.Count == 0)
+        {
+            throw new AssistantException("no_sources", L.T("None of these messages can be given to the Assistant."), StatusCodes.Status409Conflict);
+        }
+
+        var today = Instant.FromDateTimeOffset(clock.GetUtcNow()).InZone(zone).Date;
+        var language = input.Language is { Length: > 0 and <= 40 } l && LanguageName().IsMatch(l) ? l : "English";
+        var prompt = AssistantPrompts.Answer(input.Question, blocks, today, language);
+        return new AnswerDto(await ScheduleAsync(userId, FreePromptType, new Dictionary<string, object> { ["input"] = prompt }, "answer", ct), skipped);
+    }
+
+    private async Task<MessageText?> SourceTextAsync(MailAccount account, AnswerSource source, CancellationToken ct)
+    {
+        if (MailboxIds.FolderFullName(source.FolderId) is not { } fullName || !MailboxIds.TryParseMessageId(source.MessageId, out var uidValidity, out var uid))
+        {
+            return null;
+        }
+
+        if (await index.TextAsync(account.Id, Sync.FolderCache.Key(fullName), uidValidity, uid, ct) is { } indexed)
+        {
+            return indexed.Encrypted ? null : indexed.Text;
+        }
+
+        try
+        {
+            var message = await mailbox.GetMessageAsync(account, source.FolderId, source.MessageId, false, ct);
+            if (message.Security?.Encryption is not null)
+            {
+                return null;
+            }
+
+            return (await mailbox.GetConversationTextAsync(account, source.FolderId, source.MessageId, 1, ct)).FirstOrDefault();
+        }
+        catch (MailboxNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A search in the app's search language (<see cref="SearchTerms"/>) for what the user describes.</summary>
+    public async Task<AssistantTaskDto> SearchRequestAsync(string userId, SearchRequestInput input, CancellationToken ct)
+    {
+        await RequireEnabledAsync(ct);
+        if (!(await types.GetAsync(nextcloud, userId, ct)).ContainsKey(FreePromptType))
+        {
+            throw Unavailable();
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Text))
+        {
+            throw Invalid("text", L.T("Describe the email you are looking for."));
+        }
+
+        CheckLength("text", input.Text, AssistantPrompts.MaxSearchRequestLength);
+        var today = Instant.FromDateTimeOffset(clock.GetUtcNow()).InZone(Zone(input.TimeZone)).Date;
+        var language = input.Language is { Length: > 0 and <= 40 } l && LanguageName().IsMatch(l) ? l : "English";
+        var prompt = AssistantPrompts.Search(input.Text, today, language);
+        return await ScheduleAsync(userId, FreePromptType, new Dictionary<string, object> { ["input"] = prompt }, "search", ct);
     }
 
     /// <summary>The Assistant's judgement whether a message is phishing or a scam (JSON, see <see cref="ScamEvidence"/>).</summary>

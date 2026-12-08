@@ -53,6 +53,23 @@ function answer(messages) {
 			? `{"verdict": "safe", "summary": "Stub: nothing suspicious (${language}).", "reasons": ["The domains match"], "advice": "No action needed."}`
 			: `\`\`\`json\n{"verdict": "scam", "summary": "Stub: this imitates someone (${language}).", "reasons": ${JSON.stringify(found.split('\n').map((l) => l.replace(/^- /, '')))}, "advice": "Delete it."}\n\`\`\``
 	}
+	// Answers about the user's mail (AssistantPrompts.Answer): cites the first source by number.
+	if (user.startsWith("You answer questions about the user's email")) {
+		const count = (user.match(/^\[\d+\]$/gm) ?? []).length
+		const first = user.match(/^\[1\]\nSubject: (.*)$/m)?.[1] ?? '?'
+		return `Stub answer from ${count} emails: it is in "${first}" [1].`
+	}
+	// The plain-language search (AssistantPrompts.Search): "from <name>" becomes from:, other words stay;
+	// wrapped the way models like to answer, so the browser's clean-up is tested too.
+	if (user.startsWith('You turn what a user says about an email')) {
+		const request = [...user.matchAll(/Request: ([^\r\n]*)/g)].at(-1)?.[1] ?? ''
+		const query = request.toLowerCase()
+			.replace(/\bfrom (\w+)/, 'from:$1')
+			.split(/\s+/)
+			.filter((w) => w && !['the', 'mail', 'email', 'about', 'find', 'me', 'sent'].includes(w))
+			.join(' ')
+		return `\`Query: ${query}\``
+	}
 	if (user.includes('\n\nThe text:\n\n')) {
 		return `[rewritten] ${between('\n\nThe text:\n\n')}`
 	}
@@ -60,6 +77,31 @@ function answer(messages) {
 		return `Stub summary of ${found.length} message(s): ${found[0] ?? '(no subject)'}\n- ${words} words read`
 	}
 	return `Stub answer (${words} words): ${user.slice(0, 200)}`
+}
+
+const CONCEPTS = [
+	['flight', 'flights', 'trip', 'travel', 'journey', 'boarding', 'resa', 'flyg', 'airport'],
+	['invoice', 'bill', 'payment', 'faktura', 'receipt', 'pay'],
+	['lunch', 'dinner', 'meal', 'restaurant', 'lunchen'],
+	['contract', 'agreement', 'lease', 'avtal', 'signed'],
+]
+
+/** 32 dimensions: one per concept, the rest a hash of the other words (so unrelated texts differ). */
+function embed(text) {
+	const vector = new Array(32).fill(0)
+	for (const word of text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)) {
+		const concept = CONCEPTS.findIndex((words) => words.includes(word))
+		if (concept >= 0) {
+			vector[concept] += 3
+		} else {
+			let hash = 0
+			for (const c of word) {
+				hash = (hash * 31 + c.codePointAt(0)) >>> 0
+			}
+			vector[CONCEPTS.length + (hash % (32 - CONCEPTS.length))] += 1
+		}
+	}
+	return vector
 }
 
 createServer((req, res) => {
@@ -81,6 +123,18 @@ createServer((req, res) => {
 				choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
 				usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
 			}), DELAY_MS)
+		}
+		// Embeddings (phase 29c): a word-count vector over a few concepts, so texts about the same
+		// thing are close even without shared words ("flight" and "resa" both count as travel).
+		if (req.method === 'POST' && path.endsWith('/embeddings')) {
+			const body = JSON.parse(raw || '{}')
+			const inputs = Array.isArray(body.input) ? body.input : [body.input ?? '']
+			return send(res, 200, {
+				object: 'list',
+				model: body.model ?? 'stub-embed',
+				data: inputs.map((text, index) => ({ object: 'embedding', index, embedding: embed(String(text)) })),
+				usage: { prompt_tokens: 1, total_tokens: 1 },
+			})
 		}
 		send(res, 404, { error: { message: `No stub for ${req.method} ${path}` } })
 	})

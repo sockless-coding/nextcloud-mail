@@ -86,8 +86,8 @@ public sealed class TagFolders(MailDbContext db, AccountService accounts, Mailbo
         }
 
         List<Candidate> candidates;
-        var terms = string.IsNullOrWhiteSpace(scope.Query) ? [] : SearchTerms.Parse(scope.Query);
-        if (terms.Count == 0)
+        var search = SearchTerms.Parse(scope.Query, allowEmpty: true);
+        if (search.IsEmpty)
         {
             candidates = await query
                 .Select(m => new Candidate(m.Id, m.AccountId, m.FolderName, m.MessageIdHeader, m.Date, m.Seen, m.Keywords))
@@ -96,15 +96,12 @@ public sealed class TagFolders(MailDbContext db, AccountService accounts, Mailbo
         else
         {
             // Words match subject, names and addresses, as the cache search does; the addresses are
-            // stored as JSON, so this filter runs here rather than in SQL.
+            // stored as JSON, so this filter runs here rather than in SQL. The index knows nothing of
+            // flags and attachments, so is:flagged and has:attachment are not checked here.
             var rows = await query.Select(m => new { m.Id, m.AccountId, m.FolderName, m.MessageIdHeader, m.Date, m.Seen, m.Keywords, m.Subject, m.From, m.To })
                 .ToListAsync(ct);
             candidates = rows
-                .Where(m =>
-                {
-                    var text = SearchTerms.Normalize(string.Join('\n', m.From.Concat(m.To).Select(a => $"{a.Name} {a.Address}").Prepend(m.Subject)));
-                    return terms.All(t => text.Contains(t, StringComparison.Ordinal));
-                })
+                .Where(m => search.Matches(m.Subject, m.From, m.To, m.Date, m.Seen, null, null))
                 .Select(m => new Candidate(m.Id, m.AccountId, m.FolderName, m.MessageIdHeader, m.Date, m.Seen, m.Keywords))
                 .ToList();
         }

@@ -9,7 +9,7 @@ import { push } from './push.js'
  * the server nudges the browser (push.js); without the push channel the browser asks itself.
  */
 
-const NOTHING = { available: false, summarize: false, write: false, rewrite: [], tones: [], languages: [], checkScam: false }
+const NOTHING = { available: false, summarize: false, write: false, rewrite: [], tones: [], languages: [], checkScam: false, search: false, answer: false }
 
 export const assistantState = reactive({
 	/** The admin allows it and Nextcloud has a provider for at least one of the tasks. */
@@ -25,7 +25,70 @@ export const assistantState = reactive({
 	languages: [],
 	/** The reader's phishing and scam check. */
 	checkScam: false,
+	/** Searching in plain language (search.js askAssistant). */
+	search: false,
+	/** Answering questions from search results (askAboutResults). */
+	answer: false,
 })
+
+/**
+ * A question about the search results shown: { open, question, entry (a request like the
+ * composer's, or null), sources (the hits it was asked about, numbered from 1), skipped (numbers
+ * of sources left out, such as encrypted ones) }.
+ */
+export const askState = reactive({ open: false, question: '', entry: null, sources: [], skipped: [] })
+
+/** The answer reads at most this many results, best first (AssistantService.MaxAnswerSources). */
+export const MAX_ANSWER_SOURCES = 8
+
+/**
+ * Asks the Assistant to answer the question from the first results.
+ *
+ * @param {string} question what the user wants to know
+ * @param {Array<{accountId: string, folderId: string, message: object}>} hits the search results, best first
+ */
+export function askAboutResults(question, hits) {
+	if (askState.entry && isWorking(askState.entry)) {
+		cancelRequest(askState.entry)
+	}
+	const sources = hits.slice(0, MAX_ANSWER_SOURCES)
+	const entry = reactive({ taskId: null, status: 'starting', output: null, error: null, startedAt: Date.now() })
+	Object.assign(askState, { question, entry, sources, skipped: [] })
+	apiSend('POST', '/assistant/answer', {
+		question,
+		sources: sources.map((h) => ({ accountId: h.accountId, folderId: h.folderId, messageId: h.message.id })),
+		timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		language: userLanguageName(),
+	}).then((answer) => {
+		if (entry.status !== 'starting') {
+			apiSend('POST', `/assistant/tasks/${answer.task.id}/cancel`).catch(() => {})
+			return
+		}
+		askState.skipped = answer.skipped ?? []
+		apply(entry, answer.task)
+		track(entry)
+	}, (e) => {
+		if (entry.status === 'starting') {
+			Object.assign(entry, { status: 'failed', error: errorOf(e) })
+		}
+	})
+}
+
+/** Drops the answer (the results changed); the question stays open to ask again. */
+export function resetAnswer() {
+	if (askState.entry && isWorking(askState.entry)) {
+		cancelRequest(askState.entry)
+	}
+	Object.assign(askState, { entry: null, sources: [], skipped: [] })
+}
+
+/** Closes the question (cancelling an answer still being written). */
+export function closeAsk() {
+	if (askState.entry && isWorking(askState.entry)) {
+		cancelRequest(askState.entry)
+	}
+	Object.assign(askState, { open: false, entry: null, sources: [], skipped: [] })
+}
 
 /** Tones for writing, and for rewriting without the provider's own; the values go to the server (AssistantPrompts.Tones). */
 export const TONES = [
@@ -319,6 +382,33 @@ export const writeMessage = (input) => startRequest('/assistant/write', { ...inp
  * @param {{text: string, action: string, tone?: string, language?: string, instruction?: string}} input what to change
  */
 export const rewriteText = (input) => startRequest('/assistant/rewrite', input)
+
+/**
+ * A search in the app's search language for what the user describes (AssistantPrompts.Search);
+ * see searchQueryOf for the answer.
+ *
+ * @param {string} text what the user describes
+ */
+export const searchRequest = (text) => startRequest('/assistant/search-query', {
+	text,
+	timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+	language: userLanguageName(),
+})
+
+/**
+ * The search query in the Assistant's answer: its first line with text, without the code
+ * fences, backticks, "Query:" label or quotation marks models like to add. '' when none.
+ *
+ * @param {string} output the task's output
+ */
+export function searchQueryOf(output) {
+	const line = (output ?? '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('```')) ?? ''
+	let query = line.replace(/^`+|`+$/g, '').trim().replace(/^query\s*:\s*/i, '').trim()
+	if (/^(["']).*\1$/.test(query) || /^“.*”$/.test(query)) {
+		query = query.slice(1, -1).trim()
+	}
+	return query.slice(0, 500)
+}
 
 /** Stops waiting for a request or summary; its task is cancelled in Nextcloud too. */
 export async function cancelRequest(entry) {

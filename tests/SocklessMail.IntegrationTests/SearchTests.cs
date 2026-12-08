@@ -136,7 +136,57 @@ public sealed class SearchTests(GreenMailFixture greenMail, DovecotFixture dovec
         Assert.Equal(2, (await Search("asa@example")).GetProperty("hits").GetArrayLength());
         Assert.Equal(0, (await Search("åsa lunch")).GetProperty("hits").GetArrayLength());
 
+        // Operators: fields, left-out words, folders by their use, dates.
+        int Count(JsonElement result) => result.GetProperty("hits").GetArrayLength();
+        Assert.Equal(2, Count(await Search("from:åsa")));
+        Assert.Equal(0, Count(await Search("to:åsa")));
+        Assert.Equal(1, Count(await Search("invoice -march")));
+        Assert.Equal(2, Count(await Search("subject:march OR subject:lunch from:asa")));
+        var inArchive = (await Search("in:archive invoice")).GetProperty("hits").EnumerateArray().ToList();
+        Assert.Equal("Old invoice", Assert.Single(inArchive).GetProperty("message").GetProperty("subject").GetString());
+        Assert.Equal(3, Count(await Search($"invoice after:{DateTime.UtcNow.AddDays(-2):yyyy-MM-dd}")));
+        Assert.Equal(0, Count(await Search($"invoice before:{DateTime.UtcNow.AddDays(-2):yyyy-MM-dd}")));
+        Assert.Equal(4, Count(await Search("in:inbox")));
+
         var empty = await client.GetAsync("/api/search?q=", Ct);
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
+        var badDate = await client.GetAsync("/api/search?q=after%3Atomorrow", Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, badDate.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(Servers))]
+    public async Task A_folder_search_follows_operators(string server)
+    {
+        var user = server == "dovecot" ? DovecotFixture.NewUser() : GreenMailUser;
+        var marker = $"o{Guid.NewGuid():N}"[..12];
+        using (var imap = await ConnectAsync(server, user))
+        {
+            await imap.Inbox.OpenAsync(FolderAccess.ReadWrite, Ct);
+            MimeMessage Dated(string subject, string body, string name, string from, DateTimeOffset date)
+            {
+                var message = Message(subject, body, name, from);
+                message.Date = date;
+                return message;
+            }
+
+            await imap.Inbox.AppendAsync(Dated("Spring bill", $"{marker} water", "Carol", "carol@example.test", new(2025, 4, 2, 10, 0, 0, TimeSpan.Zero)), MessageFlags.None, Ct);
+            await imap.Inbox.AppendAsync(Dated("Summer invoice", $"{marker} power", "Dave", "dave@example.test", new(2025, 7, 9, 10, 0, 0, TimeSpan.Zero)), MessageFlags.Seen, Ct);
+            await imap.Inbox.AppendAsync(Dated("Autumn note", $"{marker} nothing to pay", "Carol", "carol@example.test", new(2025, 10, 1, 10, 0, 0, TimeSpan.Zero)), MessageFlags.Seen, Ct);
+        }
+
+        var client = _app.ClientAs("searcher");
+        var account = await AddAsync(client, server, user);
+        async Task<string?[]> Search(string query) =>
+            Subjects(await Json(await client.GetAsync($"/api/accounts/{account}/folders/{Inbox}/search?q={Uri.EscapeDataString(query)}", Ct))).ToArray();
+
+        Assert.Equal(["Autumn note", "Spring bill"], await Search($"{marker} from:carol"));
+        Assert.Equal(["Summer invoice"], await Search($"{marker} -from:carol"));
+        Assert.Equal(["Summer invoice", "Spring bill"], await Search($"{marker} bill OR invoice"));
+        Assert.Equal(["Summer invoice"], await Search($"{marker} subject:invoice"));
+        Assert.Equal(["Autumn note", "Summer invoice", "Spring bill"], await Search($"{marker} after:2000-01-01 from:carol OR from:dave"));
+        Assert.Equal(["Summer invoice", "Spring bill"], await Search($"{marker} after:2025-04-02 before:2025-10-01"));
+        Assert.Equal(["Spring bill"], await Search($"{marker} is:unread"));
+        Assert.Equal(["Autumn note", "Summer invoice"], await Search($"{marker} is:read in:sent"));
     }
 }
