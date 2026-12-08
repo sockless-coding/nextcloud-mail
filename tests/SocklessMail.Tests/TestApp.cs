@@ -79,6 +79,7 @@ public sealed class TestApp(string? storageDirectory = null, IReadOnlyDictionary
             services.AddSingleton(new RuleRunnerOptions { Interval = TimeSpan.Zero });
             services.AddSingleton(new SocklessMail.Api.Tags.TagScannerOptions { Interval = TimeSpan.Zero });
             services.AddSingleton(new SocklessMail.Api.Search.SearchIndexerOptions { Interval = TimeSpan.Zero });
+            services.AddSingleton(new SocklessMail.Api.Search.EmbeddingIndexerOptions { Interval = TimeSpan.Zero });
             _configureServices?.Invoke(services);
         });
     }

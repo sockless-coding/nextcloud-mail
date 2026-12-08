@@ -130,6 +130,18 @@ builder.Services.AddScoped<SocklessMail.Api.Search.MailSearchService>();
 builder.Services.AddSingleton(new SocklessMail.Api.Search.SearchIndexerOptions());
 builder.Services.AddSingleton<SocklessMail.Api.Search.SearchIndexer>();
 builder.Services.AddHostedService(services => services.GetRequiredService<SocklessMail.Api.Search.SearchIndexer>());
+builder.Services.AddSingleton<SocklessMail.Api.Search.SemanticSettings>();
+builder.Services.AddSingleton<SocklessMail.Api.Search.BuiltInModel>();
+builder.Services.AddSingleton<SocklessMail.Api.Search.BuiltInEmbedder>();
+builder.Services.AddSingleton<SocklessMail.Api.Search.SemanticBaseline>();
+builder.Services.AddScoped<SocklessMail.Api.Search.Embedders>();
+builder.Services.AddSingleton(new SocklessMail.Api.Search.EmbeddingIndexerOptions());
+builder.Services.AddSingleton<SocklessMail.Api.Search.EmbeddingIndexer>();
+builder.Services.AddHostedService(services => services.GetRequiredService<SocklessMail.Api.Search.EmbeddingIndexer>());
+// The built-in model's download: fixed host, large file.
+builder.Services.AddHttpClient(SocklessMail.Api.Search.BuiltInModel.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(30));
+// The admin's embedding endpoint (may be on the local network, like Ollama).
+builder.Services.AddHttpClient(SocklessMail.Api.Search.EndpointEmbedder.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddScoped<RuleEngine>();
 builder.Services.AddSingleton(new RuleRunnerOptions());
 builder.Services.AddSingleton<RuleRunner>();

@@ -24,18 +24,24 @@ public sealed class AccountIndexSettings
 
     /// <summary>Folders left out by name (cache keys), as a JSON array.</summary>
     public string ExcludedFolders { get; set; } = "[]";
+
+    /// <summary>Search this account's mail by meaning too (vectors of its indexed text); off unless the user turns it on.</summary>
+    public bool Semantic { get; set; }
 }
 
 /// <summary>What the user sees and changes for an account (<c>/api/accounts/{id}/search-index</c>).</summary>
 /// <param name="Months">null: the default.</param>
 /// <param name="ExcludedUses">null: the default.</param>
-public sealed record AccountIndexSettingsDto(bool Enabled, int? Months, IReadOnlyList<string>? ExcludedUses, IReadOnlyList<string> ExcludedFolders);
+/// <param name="Semantic">Search by meaning too; null keeps the stored choice.</param>
+public sealed record AccountIndexSettingsDto(bool Enabled, int? Months, IReadOnlyList<string>? ExcludedUses, IReadOnlyList<string> ExcludedFolders, bool? Semantic = null);
 
 /// <summary>
 /// An account's index state for the settings: its choices, the defaults, what applies, and how far
 /// indexing got. <see cref="Pending"/> counts messages in range not yet indexed at the last pass;
 /// null before the first pass.
 /// </summary>
+/// <param name="SemanticAvailable">The admin offers searching by meaning; <see cref="SemanticSource"/> is "builtin" or "endpoint", <see cref="SemanticHost"/> the endpoint's host.</param>
+/// <param name="Embedded">Messages of the account with vectors.</param>
 public sealed record AccountIndexDto(
     AccountIndexSettingsDto Settings,
     bool Available,
@@ -47,7 +53,11 @@ public sealed record AccountIndexDto(
     int Messages,
     int? Pending,
     DateTimeOffset? LastRun,
-    string? Error);
+    string? Error,
+    bool SemanticAvailable = false,
+    string? SemanticSource = null,
+    string? SemanticHost = null,
+    int Embedded = 0);
 
 /// <summary>For admins: the size of the whole index.</summary>
 public sealed record IndexTotalsDto(int Messages, int Folders, long Bytes);
@@ -126,13 +136,14 @@ public sealed class IndexSettings(AppSettings appSettings, MailDbContext db)
         row.Months = input.Months;
         row.ExcludedUses = input.ExcludedUses is null ? null : string.Join(',', input.ExcludedUses.Distinct());
         row.ExcludedFolders = JsonSerializer.Serialize(input.ExcludedFolders.Distinct().ToList());
+        row.Semantic = input.Semantic ?? row.Semantic;
         await db.SaveChangesAsync(ct);
         return Dto(row);
     }
 
     private static AccountIndexSettingsDto Dto(AccountIndexSettings? row) => row is null
-        ? new AccountIndexSettingsDto(true, null, null, [])
-        : new AccountIndexSettingsDto(row.Enabled, row.Months, row.ExcludedUses is null ? null : Split(row.ExcludedUses), Folders(row));
+        ? new AccountIndexSettingsDto(true, null, null, [], false)
+        : new AccountIndexSettingsDto(row.Enabled, row.Months, row.ExcludedUses is null ? null : Split(row.ExcludedUses), Folders(row), row.Semantic);
 
     private static List<string> Split(string list) => list.Split(',', StringSplitOptions.RemoveEmptyEntries).Where(Uses.Contains).ToList();
 

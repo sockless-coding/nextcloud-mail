@@ -73,6 +73,31 @@ function answer(messages) {
 	return `Stub answer (${words} words): ${user.slice(0, 200)}`
 }
 
+const CONCEPTS = [
+	['flight', 'flights', 'trip', 'travel', 'journey', 'boarding', 'resa', 'flyg', 'airport'],
+	['invoice', 'bill', 'payment', 'faktura', 'receipt', 'pay'],
+	['lunch', 'dinner', 'meal', 'restaurant', 'lunchen'],
+	['contract', 'agreement', 'lease', 'avtal', 'signed'],
+]
+
+/** 32 dimensions: one per concept, the rest a hash of the other words (so unrelated texts differ). */
+function embed(text) {
+	const vector = new Array(32).fill(0)
+	for (const word of text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)) {
+		const concept = CONCEPTS.findIndex((words) => words.includes(word))
+		if (concept >= 0) {
+			vector[concept] += 3
+		} else {
+			let hash = 0
+			for (const c of word) {
+				hash = (hash * 31 + c.codePointAt(0)) >>> 0
+			}
+			vector[CONCEPTS.length + (hash % (32 - CONCEPTS.length))] += 1
+		}
+	}
+	return vector
+}
+
 createServer((req, res) => {
 	let raw = ''
 	req.on('data', (chunk) => { raw += chunk })
@@ -92,6 +117,18 @@ createServer((req, res) => {
 				choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
 				usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
 			}), DELAY_MS)
+		}
+		// Embeddings (phase 29c): a word-count vector over a few concepts, so texts about the same
+		// thing are close even without shared words ("flight" and "resa" both count as travel).
+		if (req.method === 'POST' && path.endsWith('/embeddings')) {
+			const body = JSON.parse(raw || '{}')
+			const inputs = Array.isArray(body.input) ? body.input : [body.input ?? '']
+			return send(res, 200, {
+				object: 'list',
+				model: body.model ?? 'stub-embed',
+				data: inputs.map((text, index) => ({ object: 'embedding', index, embedding: embed(String(text)) })),
+				usage: { prompt_tokens: 1, total_tokens: 1 },
+			})
 		}
 		send(res, 404, { error: { message: `No stub for ${req.method} ${path}` } })
 	})

@@ -54,6 +54,17 @@
 					{{ t('sockless_mail', 'Back to the default') }}
 				</NcButton>
 			</fieldset>
+			<div v-if="state.semanticAvailable" class="search-index__semantic">
+				<NcCheckboxRadioSwitch type="switch"
+					:model-value="state.settings.semantic === true"
+					:disabled="saving"
+					@update:model-value="(semantic) => save({ semantic })">
+					{{ t('sockless_mail', 'Search by meaning') }}
+				</NcCheckboxRadioSwitch>
+				<p class="search-index__status">
+					{{ semanticText }}
+				</p>
+			</div>
 			<details class="search-index__folders" @toggle="($event.target.open) && loadFolders(account.id, true)">
 				<summary>{{ n('sockless_mail', '{count} other folder left out', '{count} other folders left out', state.settings.excludedFolders.length, { count: state.settings.excludedFolders.length }) }}</summary>
 				<ul>
@@ -78,7 +89,7 @@ import { showError } from '@nextcloud/dialogs/toast'
 import { n, t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { loadFolders, mailboxState } from '../store/mailbox.js'
 import { INDEX_USES, indexStates, loadIndexState, MONTH_CHOICES, monthsText, saveIndexSettings, useName } from '../store/searchIndex.js'
 import AccountBadge from './AccountBadge.vue'
@@ -111,6 +122,17 @@ const statusText = computed(() => {
 	return s.pending > 0
 		? n('sockless_mail', '{count}, {pending} more to go.', '{count}, {pending} more to go.', s.pending, { count, pending: s.pending })
 		: t('sockless_mail', '{count}, up to date.', { count })
+})
+
+const semanticText = computed(() => {
+	const s = state.value
+	const where = s.semanticSource === 'endpoint'
+		? t('sockless_mail', 'The text of this account’s indexed mail is sent to {host} to compute this.', { host: s.semanticHost ?? '' })
+		: t('sockless_mail', 'Computed on this server; the text does not leave it.')
+	if (!s.settings.semantic) {
+		return t('sockless_mail', 'Also finds mail about what you search for without its words. {where}', { where })
+	}
+	return t('sockless_mail', '{count} of {total} messages ready. {where}', { count: s.embedded, total: s.messages, where })
 })
 
 async function save(change) {
@@ -148,7 +170,18 @@ function setFolder(fullName, on) {
 	save({ excludedFolders: [...folders] })
 }
 
-onMounted(() => loadIndexState(props.account.id))
+/** While indexing or embedding is under way, the counts are asked for again every few seconds. */
+const busy = computed(() => {
+	const s = state.value
+	return !!s && !s.error && s.settings.enabled && (s.pending !== 0 || (s.settings.semantic && s.embedded < s.messages))
+})
+
+let timer = null
+onMounted(() => {
+	loadIndexState(props.account.id)
+	timer = setInterval(() => busy.value && !saving.value && loadIndexState(props.account.id), 5000)
+})
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <style scoped>
@@ -197,6 +230,14 @@ onMounted(() => loadIndexState(props.account.id))
 
 .search-index__uses legend {
 	width: 100%;
+}
+
+.search-index__semantic {
+	margin: 4px 0 8px 36px;
+}
+
+.search-index__semantic .search-index__status {
+	margin-left: 0;
 }
 
 .search-index__folders ul {

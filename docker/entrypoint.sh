@@ -19,7 +19,7 @@ if [ "$(id -u)" = "0" ]; then
         chown -R "$APP_USER:$APP_USER" "$APP_PERSISTENT_STORAGE"
         chmod 700 "$APP_PERSISTENT_STORAGE"
     fi
-    exec su-exec "$APP_USER" /start.sh "$@"
+    exec setpriv --reuid="$APP_USER" --regid="$APP_USER" --init-groups /start.sh "$@"
 fi
 
 exec /start.sh "$@"

@@ -48,6 +48,7 @@ public sealed class MailApp(Action<IServiceCollection>? services = null, IReadOn
             collection.AddSingleton(new RuleRunnerOptions { Interval = TimeSpan.Zero });
             collection.AddSingleton(new SocklessMail.Api.Tags.TagScannerOptions { Interval = TimeSpan.Zero });
             collection.AddSingleton(new SocklessMail.Api.Search.SearchIndexerOptions { Interval = TimeSpan.Zero });
+            collection.AddSingleton(new SocklessMail.Api.Search.EmbeddingIndexerOptions { Interval = TimeSpan.Zero });
             // No registry lookups for the test senders' domains.
             collection.AddHttpClient(DomainAges.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => new NoRdap());
             services?.Invoke(collection);

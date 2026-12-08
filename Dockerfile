@@ -15,14 +15,20 @@ COPY src/frontend/ ./
 RUN npm run build
 
 # --- Backend: framework-dependent publish ---------------------------------------------------
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS backend
+# Published for the target's runtime identifier, so only its ONNX Runtime library (glibc,
+# linux-x64 or linux-arm64) goes into the image.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
+ARG TARGETARCH
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/SocklessMail.Api/SocklessMail.Api.csproj src/SocklessMail.Api/
-RUN dotnet restore src/SocklessMail.Api/SocklessMail.Api.csproj
+RUN rid="linux-$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64)" \
+    && dotnet restore src/SocklessMail.Api/SocklessMail.Api.csproj -r "$rid"
 COPY src/SocklessMail.Api/ src/SocklessMail.Api/
 COPY --from=frontend /src/src/SocklessMail.Api/wwwroot/ src/SocklessMail.Api/wwwroot/
-RUN dotnet publish src/SocklessMail.Api/SocklessMail.Api.csproj -c Release --no-restore -o /app -p:UseAppHost=false
+RUN rid="linux-$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64)" \
+    && dotnet publish src/SocklessMail.Api/SocklessMail.Api.csproj -c Release --no-restore -r "$rid" --self-contained false \
+       -o /app -p:UseAppHost=false
 
 # --- FRP client for the HaRP tunnel, checksum-pinned (developer manual, "Adapting ExApps to HaRP")
 FROM alpine:3.22 AS frp
@@ -43,12 +49,17 @@ RUN set -eux; \
     install -m 0755 "/tmp/${dir}/frpc" /usr/local/bin/frpc
 
 # --- Runtime ----------------------------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
+# Debian rather than Alpine: ONNX Runtime (the built-in model for searching by meaning) is built
+# for glibc only.
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 
-# curl: healthcheck. su-exec: drop from root to the service user in entrypoint.sh.
-# ca-certificates: AppAPI runs update-ca-certificates to install Nextcloud's trusted CAs.
-RUN apk add --no-cache curl su-exec ca-certificates \
-    && adduser -D -H -s /sbin/nologin sockless \
+# curl: healthcheck. setpriv (util-linux, in the base image): drop from root to the service user
+# in entrypoint.sh. ca-certificates: AppAPI runs update-ca-certificates to install Nextcloud's
+# trusted CAs.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --user-group --shell /usr/sbin/nologin sockless \
     && touch /frpc.toml && chown sockless:sockless /frpc.toml && chmod 600 /frpc.toml \
     && mkdir -p /certs/frp && chown -R sockless:sockless /certs/frp
 

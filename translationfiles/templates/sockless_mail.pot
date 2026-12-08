@@ -145,7 +145,7 @@ msgstr ""
 #: src/frontend/src/components/DueDialog.vue:38
 #: src/frontend/src/components/FolderNameDialog.vue:32
 #: src/frontend/src/components/MailImportDialog.vue:136
-#: src/frontend/src/components/MessageList.vue:83
+#: src/frontend/src/components/MessageList.vue:101
 #: src/frontend/src/components/MoveDialog.vue:50
 #: src/frontend/src/components/SendLaterDialog.vue:65
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:270
@@ -158,8 +158,8 @@ msgstr ""
 #: src/frontend/src/components/CommandBar.vue:29
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
-#: src/frontend/src/components/MessageList.vue:178
-#: src/frontend/src/components/MessageList.vue:179
+#: src/frontend/src/components/MessageList.vue:196
+#: src/frontend/src/components/MessageList.vue:197
 #: src/frontend/src/components/MessageMenu.vue:62
 #: src/frontend/src/components/RulesDialog.vue:116
 #: src/frontend/src/components/TagsDialog.vue:90
@@ -311,7 +311,8 @@ msgstr ""
 
 #: src/frontend/src/components/AccountDialog.vue:75
 #: src/frontend/src/components/AccountDialog.vue:101
-#: src/frontend/src/components/OAuthSettingsDialog.vue:94
+#: src/frontend/src/components/OAuthSettingsDialog.vue:96
+#: src/frontend/src/components/SemanticAdminSettings.vue:48
 msgid "Unchanged"
 msgstr ""
 
@@ -445,7 +446,7 @@ msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/search.js:237
+#: src/frontend/src/store/search.js:251
 msgid "Cancelled."
 msgstr ""
 
@@ -733,8 +734,8 @@ msgstr ""
 
 #: src/frontend/src/components/CommandBar.vue:42
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:184
-#: src/frontend/src/components/MessageList.vue:185
+#: src/frontend/src/components/MessageList.vue:202
+#: src/frontend/src/components/MessageList.vue:203
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/rules.js:140
 #: src/frontend/src/store/shortcuts.js:21
@@ -743,8 +744,8 @@ msgstr ""
 
 #: src/frontend/src/components/CommandBar.vue:42
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:184
-#: src/frontend/src/components/MessageList.vue:185
+#: src/frontend/src/components/MessageList.vue:202
+#: src/frontend/src/components/MessageList.vue:203
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/shortcuts.js:22
 msgid "Mark as unread"
@@ -752,8 +753,8 @@ msgstr ""
 
 #: src/frontend/src/components/CommandBar.vue:49
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:190
-#: src/frontend/src/components/MessageList.vue:191
+#: src/frontend/src/components/MessageList.vue:208
+#: src/frontend/src/components/MessageList.vue:209
 #: src/frontend/src/components/MessageMenu.vue:44
 #: src/frontend/src/store/rules.js:141
 msgid "Flag"
@@ -985,7 +986,7 @@ msgid "Write your message"
 msgstr ""
 
 #: src/frontend/src/components/Composer.vue:108
-#: src/frontend/src/components/MessageList.vue:259
+#: src/frontend/src/components/MessageList.vue:277
 #: src/frontend/src/components/ScheduledView.vue:94
 #: src/frontend/src/store/rules.js:114
 msgid "Attachments"
@@ -1287,8 +1288,8 @@ msgid "Conversation"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:5
-#: src/frontend/src/components/MessageList.vue:354
-#: src/frontend/src/components/MessageList.vue:361
+#: src/frontend/src/components/MessageList.vue:372
+#: src/frontend/src/components/MessageList.vue:379
 #: src/frontend/src/components/ScheduledList.vue:6
 #: src/frontend/src/components/TagsDialog.vue:112
 msgid "{count} message"
@@ -1331,18 +1332,18 @@ msgid "− {name} left out"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:79
-#: src/frontend/src/components/MessageList.vue:161
+#: src/frontend/src/components/MessageList.vue:179
 #: src/frontend/src/components/ScheduledList.vue:44
 msgid "Has attachments"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:83
-#: src/frontend/src/components/MessageList.vue:166
+#: src/frontend/src/components/MessageList.vue:184
 msgid "Encrypted"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:83
-#: src/frontend/src/components/MessageList.vue:166
+#: src/frontend/src/components/MessageList.vue:184
 msgid "Signed"
 msgstr ""
 
@@ -1357,7 +1358,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/frontend/src/components/ConversationView.vue:203
-#: src/frontend/src/components/MessageList.vue:407
+#: src/frontend/src/components/MessageList.vue:425
 #: src/frontend/src/folderUses.js:17
 msgid "Inbox"
 msgstr ""
@@ -1388,7 +1389,7 @@ msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:221
 #: src/frontend/src/components/MessageCard.vue:467
-#: src/frontend/src/components/MessageList.vue:671
+#: src/frontend/src/components/MessageList.vue:689
 #: src/frontend/src/store/notifications.js:78
 msgid "Unknown sender"
 msgstr ""
@@ -2280,14 +2281,14 @@ msgid "Show in original colours"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:102
-#: src/frontend/src/components/MessageList.vue:196
-#: src/frontend/src/components/MessageList.vue:197
+#: src/frontend/src/components/MessageList.vue:214
+#: src/frontend/src/components/MessageList.vue:215
 msgid "More actions"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:190
-#: src/frontend/src/components/MessageList.vue:191
+#: src/frontend/src/components/MessageList.vue:208
+#: src/frontend/src/components/MessageList.vue:209
 #: src/frontend/src/components/MessageMenu.vue:44
 msgid "Remove flag"
 msgstr ""
@@ -2326,8 +2327,8 @@ msgid "Download message (.eml)"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:177
-#: src/frontend/src/components/MessageList.vue:159
-#: src/frontend/src/components/MessageList.vue:258
+#: src/frontend/src/components/MessageList.vue:177
+#: src/frontend/src/components/MessageList.vue:276
 #: src/frontend/src/store/unified.js:25
 msgid "Flagged"
 msgstr ""
@@ -2452,7 +2453,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/frontend/src/components/MessageList.vue:52
-#: src/frontend/src/components/MessageList.vue:256
+#: src/frontend/src/components/MessageList.vue:274
 msgid "All"
 msgstr ""
 
@@ -2478,151 +2479,167 @@ msgstr ""
 msgid "Change the description"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:70
+#: src/frontend/src/components/MessageList.vue:71
+msgid "Finds words and meaning in the text of indexed mail (Settings → Search), and subjects, senders and recipients of other loaded mail."
+msgstr ""
+
+#: src/frontend/src/components/MessageList.vue:73
 msgid "Finds words in the text of indexed mail (Settings → Search), and in subjects, senders and recipients of other loaded mail."
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:71
+#: src/frontend/src/components/MessageList.vue:74
 msgid "Finds subjects, senders and recipients of messages this app has already loaded. To search message text and older mail, search a single folder."
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:77
-msgid "{account}: {error} Showing the messages loaded before."
+#: src/frontend/src/components/MessageList.vue:76
+msgid "Order"
 msgstr ""
 
 #: src/frontend/src/components/MessageList.vue:81
+msgid "Best match"
+msgstr ""
+
+#: src/frontend/src/components/MessageList.vue:87
+msgid "Newest"
+msgstr ""
+
+#: src/frontend/src/components/MessageList.vue:95
+msgid "{account}: {error} Showing the messages loaded before."
+msgstr ""
+
+#: src/frontend/src/components/MessageList.vue:99
 msgid "The Assistant is working out the search …"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:90
+#: src/frontend/src/components/MessageList.vue:108
 msgid "Search failed"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:90
+#: src/frontend/src/components/MessageList.vue:108
 msgid "Could not load the messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:99
+#: src/frontend/src/components/MessageList.vue:117
 msgid "Search results"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:99
+#: src/frontend/src/components/MessageList.vue:117
 msgid "Messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:138
+#: src/frontend/src/components/MessageList.vue:156
 msgid "Selected"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:149
+#: src/frontend/src/components/MessageList.vue:167
 msgid "{count} message in this conversation"
 msgid_plural "{count} messages in this conversation"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/MessageList.vue:160
+#: src/frontend/src/components/MessageList.vue:178
 msgid "Answered"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:216
+#: src/frontend/src/components/MessageList.vue:234
 msgid "More results"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:216
+#: src/frontend/src/components/MessageList.vue:234
 msgid "Load older messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:257
+#: src/frontend/src/components/MessageList.vue:275
 #: src/frontend/src/store/unified.js:24
 msgid "Unread"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:346
+#: src/frontend/src/components/MessageList.vue:364
 msgid "First {count} results"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:353
+#: src/frontend/src/components/MessageList.vue:371
 msgid "{count} result"
 msgid_plural "{count} results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/MessageList.vue:366
+#: src/frontend/src/components/MessageList.vue:384
 msgid "No messages found"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:370
-#: src/frontend/src/components/MessageList.vue:379
+#: src/frontend/src/components/MessageList.vue:388
+#: src/frontend/src/components/MessageList.vue:397
 msgid "No messages tagged {tag}"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:373
-#: src/frontend/src/components/MessageList.vue:392
+#: src/frontend/src/components/MessageList.vue:391
+#: src/frontend/src/components/MessageList.vue:410
 msgid "No unread messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:374
-#: src/frontend/src/components/MessageList.vue:393
+#: src/frontend/src/components/MessageList.vue:392
+#: src/frontend/src/components/MessageList.vue:411
 msgid "No flagged messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:375
+#: src/frontend/src/components/MessageList.vue:393
 msgid "No messages with attachments"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:382
+#: src/frontend/src/components/MessageList.vue:400
 msgid "No open tasks made from messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:386
+#: src/frontend/src/components/MessageList.vue:404
 msgid "No messages in your inboxes"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:387
+#: src/frontend/src/components/MessageList.vue:405
 msgid "No drafts"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:388
+#: src/frontend/src/components/MessageList.vue:406
 msgid "No sent messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:389
+#: src/frontend/src/components/MessageList.vue:407
 msgid "No archived messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:390
+#: src/frontend/src/components/MessageList.vue:408
 msgid "No junk"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:391
+#: src/frontend/src/components/MessageList.vue:409
 msgid "Trash is empty"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:396
+#: src/frontend/src/components/MessageList.vue:414
 msgid "No messages in this folder"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:631
+#: src/frontend/src/components/MessageList.vue:649
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:19
 #: src/frontend/src/store/tasks.js:188
 #: src/frontend/src/store/tasks.js:271
 msgid "Today"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:634
+#: src/frontend/src/components/MessageList.vue:652
 #: src/frontend/src/store/tasks.js:275
 msgid "Yesterday"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:640
+#: src/frontend/src/components/MessageList.vue:658
 msgid "Last week"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:676
+#: src/frontend/src/components/MessageList.vue:694
 msgid "me"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:690
+#: src/frontend/src/components/MessageList.vue:708
 #: src/frontend/src/components/MessageSourceDialog.vue:10
 #: src/frontend/src/components/MessageView.vue:18
 #: src/frontend/src/components/RulesDialog.vue:40
@@ -2868,72 +2885,79 @@ msgstr ""
 msgid "{count} messages in {folders} folders, {size} on disk."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:66
-msgid "Sign-in providers"
+#: src/frontend/src/components/OAuthSettingsDialog.vue:65
+#: src/frontend/src/components/SearchIndexSettings.vue:62
+msgid "Search by meaning"
 msgstr ""
 
 #: src/frontend/src/components/OAuthSettingsDialog.vue:68
+msgid "Sign-in providers"
+msgstr ""
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:70
 msgid "Let users add Google and Microsoft accounts by signing in, instead of typing app passwords. Register Sockless Mail as a web application with the provider, allow this callback URL, and enter the client id and secret here."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:71
+#: src/frontend/src/components/OAuthSettingsDialog.vue:73
 msgid "Callback URL to register"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:85
+#: src/frontend/src/components/OAuthSettingsDialog.vue:87
 msgid "enabled"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:85
+#: src/frontend/src/components/OAuthSettingsDialog.vue:87
 msgid "not set up"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:88
+#: src/frontend/src/components/OAuthSettingsDialog.vue:90
 msgid "Client id"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:90
+#: src/frontend/src/components/OAuthSettingsDialog.vue:92
 msgid "Leave empty and save to turn this provider off."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:93
+#: src/frontend/src/components/OAuthSettingsDialog.vue:95
 msgid "Client secret"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:96
+#: src/frontend/src/components/OAuthSettingsDialog.vue:98
+#: src/frontend/src/components/SemanticAdminSettings.vue:49
 msgid "Stored encrypted. Leave empty to keep it."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:100
+#: src/frontend/src/components/OAuthSettingsDialog.vue:102
 msgid "Tenant"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:102
+#: src/frontend/src/components/OAuthSettingsDialog.vue:104
 msgid "“common” for work and personal accounts, “organizations”, “consumers”, or your tenant id."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:105
+#: src/frontend/src/components/OAuthSettingsDialog.vue:107
 msgid "Callback URL"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:107
+#: src/frontend/src/components/OAuthSettingsDialog.vue:109
 msgid "Exactly as registered with the provider."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:114
+#: src/frontend/src/components/OAuthSettingsDialog.vue:116
 msgid "Save {provider}"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:162
-#: src/frontend/src/components/OAuthSettingsDialog.vue:199
+#: src/frontend/src/components/OAuthSettingsDialog.vue:165
+#: src/frontend/src/components/OAuthSettingsDialog.vue:202
+#: src/frontend/src/components/SemanticAdminSettings.vue:122
 msgid "Could not save: {error}"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:193
+#: src/frontend/src/components/OAuthSettingsDialog.vue:196
 msgid "{provider} sign-in saved"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:194
+#: src/frontend/src/components/OAuthSettingsDialog.vue:197
 msgid "{provider} sign-in turned off"
 msgstr ""
 
@@ -3580,45 +3604,145 @@ msgstr ""
 msgid "Back to the default"
 msgstr ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:58
+#: src/frontend/src/components/SearchIndexSettings.vue:69
 msgid "{count} other folder left out"
 msgid_plural "{count} other folders left out"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:71
+#: src/frontend/src/components/SearchIndexSettings.vue:82
 msgid "Not indexed: the search across all accounts finds subjects, senders and recipients of loaded mail only."
 msgstr ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:104
+#: src/frontend/src/components/SearchIndexSettings.vue:115
 msgid "{count} message indexed"
 msgid_plural "{count} messages indexed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:106
+#: src/frontend/src/components/SearchIndexSettings.vue:117
 msgid "{count}. The last attempt could not reach the mail server."
 msgstr ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:109
+#: src/frontend/src/components/SearchIndexSettings.vue:120
 msgid "{count}. Indexing starts within a few minutes."
 msgstr ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:112
+#: src/frontend/src/components/SearchIndexSettings.vue:123
 msgid "{count}, {pending} more to go."
 msgid_plural "{count}, {pending} more to go."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:113
+#: src/frontend/src/components/SearchIndexSettings.vue:124
 msgid "{count}, up to date."
 msgstr ""
 
-#: src/frontend/src/components/SearchIndexSettings.vue:121
+#: src/frontend/src/components/SearchIndexSettings.vue:130
+msgid "The text of this account’s indexed mail is sent to {host} to compute this."
+msgstr ""
+
+#: src/frontend/src/components/SearchIndexSettings.vue:131
+msgid "Computed on this server; the text does not leave it."
+msgstr ""
+
+#: src/frontend/src/components/SearchIndexSettings.vue:133
+msgid "Also finds mail about what you search for without its words. {where}"
+msgstr ""
+
+#: src/frontend/src/components/SearchIndexSettings.vue:135
+msgid "{count} of {total} messages ready. {where}"
+msgstr ""
+
+#: src/frontend/src/components/SearchIndexSettings.vue:143
 #: src/frontend/src/components/SettingsDialog.vue:226
 #: src/frontend/src/components/SettingsDialog.vue:237
 #: src/frontend/src/components/SettingsDialog.vue:254
 msgid "Could not save the change: {error}"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:9
+msgid "Offer searching by meaning"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:12
+msgid "Finds mail about what was searched for even without its words (\"travel\" finds a flight booking), in indexed mail of accounts whose users turn it on. Each message is turned into numbers (embeddings) once."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:21
+msgid "Built-in model (text stays on this server)"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:29
+msgid "Embedding endpoint (OpenAI-compatible)"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:38
+msgid "Message text of the users who turn it on is sent to this service, for example OpenAI, or Ollama or LocalAI on your own network."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:41
+msgid "Address"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:45
+msgid "Model"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:47
+msgid "API key"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:52
+msgid "Prefix for searches (optional)"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:53
+msgid "Some models expect one, like “search_query: ”."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:55
+msgid "Prefix for messages (optional)"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:56
+msgid "Like “search_document: ”. Changing the model or this prefix computes everything again."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:59
+msgid "Test"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:62
+msgid "Save endpoint"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:66
+msgid "The endpoint works ({count} dimensions)."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:71
+msgid "{vectors} of {messages} indexed messages have embeddings (those of accounts with searching by meaning on)."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:99
+msgid "The built-in model is ready."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:100
+msgid "Downloading the built-in model (about 120 MB) … {percent} %"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:101
+msgid "The built-in model could not be downloaded: {error}"
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:102
+msgid "The built-in model (about 120 MB) is downloaded when you choose it."
+msgstr ""
+
+#: src/frontend/src/components/SemanticAdminSettings.vue:143
+msgid "Endpoint saved"
 msgstr ""
 
 #: src/frontend/src/components/SendLaterDialog.vue:12
@@ -4481,7 +4605,7 @@ msgstr ""
 msgid "The message could not be sent."
 msgstr ""
 
-#: src/frontend/src/store/search.js:237
+#: src/frontend/src/store/search.js:251
 msgid "The Assistant gave no search."
 msgstr ""
 
@@ -4828,13 +4952,17 @@ msgid "The list must contain each of your accounts exactly once."
 msgstr ""
 
 #: src/SocklessMail.Api/Api/AdminEndpoints.cs:24
-#: src/SocklessMail.Api/Search/IndexSettings.cs:105
+#: src/SocklessMail.Api/Search/IndexSettings.cs:115
 msgid "Choose between 0 (all mail) and {max} months."
 msgstr ""
 
 #: src/SocklessMail.Api/Api/AdminEndpoints.cs:32
-#: src/SocklessMail.Api/Search/IndexSettings.cs:110
+#: src/SocklessMail.Api/Search/IndexSettings.cs:120
 msgid "\"{use}\" is not a kind of folder."
+msgstr ""
+
+#: src/SocklessMail.Api/Api/AdminEndpoints.cs:89
+msgid "Enter the endpoint's address and model."
 msgstr ""
 
 #: src/SocklessMail.Api/Api/ComposeEndpoints.cs:35
@@ -4882,20 +5010,24 @@ msgstr ""
 msgid "Nextcloud did not answer as expected. Try again later."
 msgstr ""
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:242
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:204
+msgid "Sort by relevance or date."
+msgstr ""
+
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:251
 msgid "Ask for at most {max} conversations."
 msgstr ""
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:283
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:292
 msgid "Choose a filter."
 msgstr ""
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:360
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:374
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:388
 msgid "The stored password cannot be decrypted. Enter it again in the account settings."
 msgstr ""
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:379
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:393
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:390
 msgid "The mail server refused the request."
 msgstr ""
@@ -5379,6 +5511,7 @@ msgstr ""
 #: src/SocklessMail.Api/Mailbox/SearchTerms.cs:111
 #: src/SocklessMail.Api/Rules/RuleStore.cs:187
 #: src/SocklessMail.Api/Rules/RuleStore.cs:277
+#: src/SocklessMail.Api/Search/Embeddings.cs:106
 msgid "Use at most {max} characters."
 msgstr ""
 
@@ -5708,7 +5841,32 @@ msgstr ""
 msgid "Days of the week are 0 (Sunday) to 6 (Saturday)."
 msgstr ""
 
-#: src/SocklessMail.Api/Search/IndexSettings.cs:115
+#: src/SocklessMail.Api/Search/Embeddings.cs:88
+msgid "Choose the built-in model or an endpoint."
+msgstr ""
+
+#: src/SocklessMail.Api/Search/Embeddings.cs:95
+msgid "Enter the endpoint's address, like https://example.com/v1."
+msgstr ""
+
+#: src/SocklessMail.Api/Search/Embeddings.cs:292
+msgid "The built-in model is not downloaded yet."
+msgstr ""
+
+#: src/SocklessMail.Api/Search/Embeddings.cs:369
+msgid "The endpoint answered {status}."
+msgstr ""
+
+#: src/SocklessMail.Api/Search/Embeddings.cs:376
+msgid "The endpoint could not be reached ({error})."
+msgstr ""
+
+#: src/SocklessMail.Api/Search/Embeddings.cs:382
+#: src/SocklessMail.Api/Search/Embeddings.cs:390
+msgid "The endpoint's answer has no embeddings."
+msgstr ""
+
+#: src/SocklessMail.Api/Search/IndexSettings.cs:125
 msgid "Choose at most 500 folders."
 msgstr ""
 

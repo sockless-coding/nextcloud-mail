@@ -7,6 +7,23 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-08
+
+### Added
+- Search by meaning: the search across all accounts also finds mail about what was searched for
+  without its words ("travel" finds a flight booking), also in other languages. Off unless the
+  admin offers it (Administration → Search index) and the user turns it on for an account
+  (Settings → Search). Either with a built-in model (multilingual-e5-small, downloaded once,
+  about 120 MB; the text stays on the server) or with an OpenAI-compatible embedding endpoint
+  (OpenAI, Ollama, LocalAI, …), which the admin can test before saving.
+- Search results across all accounts come best match first when there are words, or newest
+  first, switchable above the results. A search the Assistant wrote from a description is
+  matched by that description's meaning.
+
+### Changed
+- The container image is based on Ubuntu (`mcr.microsoft.com/dotnet/aspnet:11.0`) instead of
+  Alpine, because ONNX Runtime needs glibc. It is somewhat larger.
+
 ## [0.63.0] - 2026-12-08
 
 ### Added

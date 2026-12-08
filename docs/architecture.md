@@ -23,7 +23,12 @@ Internals for people working on the app. Installing and configuring it is in the
   background work has no language and stays English.
 - **Container user**: the image's default user stays root, because AppAPI copies certificates in
   and runs `update-ca-certificates` as root. The entrypoint drops to the unprivileged user
-  `sockless` before starting `frpc` and the app.
+  `sockless` (with `setpriv`) before starting `frpc` and the app.
+- **Base image**: `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu, glibc) since 0.64.0, not
+  Alpine: ONNX Runtime, which runs the built-in embedding model, is built for glibc only. The
+  app is published per target architecture (`linux-x64`, `linux-arm64`) so only that
+  architecture's `libonnxruntime.so` is in the image; the package's Windows library is removed
+  after publishing.
 
 ## Reading and changing mail
 
@@ -476,6 +481,46 @@ Internals for people working on the app. Installing and configuring it is in the
   left-out word inside an OR is ignored); dates and flags are columns of `docs`. Hits are newest
   first; where the cache has the message, its row is used (logo, tags, conversation). The result
   says whether the index was used (`indexed`), for the hint above the results.
+
+## Search by meaning
+
+- **Opt-in twice**: the admin's switch (`semantic_search`, off by default, Administration →
+  Search index) and each account's (`account_index_settings.Semantic`, off by default, Settings →
+  Search). Only indexed mail of opted-in accounts gets vectors.
+- **Embedders** (`IEmbedder`, `Embeddings.cs`):
+  - *Built-in*: multilingual-e5-small (MIT, intfloat; Xenova's int8 ONNX export, 384
+    dimensions), run in-process with ONNX Runtime (two threads, one text at a time). The model
+    and its SentencePiece tokenizer are downloaded once into `models/` in the app's storage when
+    the admin chooses it, from Hugging Face at a pinned revision, and checked against pinned
+    SHA-256 sums (`BuiltInModel`). Token ids are XLM-R's (SentencePiece ids plus one, `<s>`=0,
+    `</s>`=2, `<unk>`=3); texts get the model's "query: " / "passage: " prefixes, are cut to 512
+    tokens, mean-pooled and normalized.
+  - *Endpoint*: an OpenAI-compatible `POST {url}/embeddings` (OpenAI, Ollama, LocalAI, …) with a
+    model, an optional API key (encrypted with the key ring) and optional prefixes for searches
+    and documents; 32 texts per request. The admin can test it before saving.
+  - Each embedder has an identity (model and revision, or URL, model and document prefix); the
+    index's `meta` table keeps the identity of the stored vectors, and another one means all
+    vectors are dropped and made again.
+- **Vectors** (`search_index.db`, schema version 2): `vectors(doc_id, chunk, vec)` with up to 4
+  chunks of about 1,200 characters per message (subject first, cut at paragraph or sentence
+  ends), each stored as int8 with a float scale (`VectorMath.Quantize`), and `docs.embedded` for
+  messages done (also those without text). Version 1 indexes are upgraded in place.
+- **Embedder** (`EmbeddingIndexer`, hosted service): a round every minute (and at once after a
+  settings change): drops vectors when the admin's switch is off, of another identity, or of
+  accounts no longer opted in; then embeds pending messages of opted-in accounts newest first,
+  16 per batch, pausing 200 ms between batches.
+- **Searching** (`MailSearchService`, `SearchIndexStore.SearchAsync`): the meaning is the user's
+  description when the search came from the Assistant (`about`), else the search's free words.
+  Candidates by meaning are scanned in full (per user, opted-in folders, with the search's
+  fields, left-out words, dates and flags still applied; free words do not apply) and keep the
+  closest chunk per message. A message counts by meaning only when it is within 0.06 of the
+  best and above a baseline: the search's median closeness to ten bland sentences in five
+  languages, plus 0.02 (`SemanticBaseline`), since every model scores in a band of its own and
+  a search is close to bland text in its own language. At most 50 come from the meaning.
+- **Order**: `sort=relevance` (default when there are free words) fuses the word ranking (FTS5
+  BM25 with weights subject 10, sender 5, recipients 3, body 1) and the meaning ranking by
+  reciprocal rank (k = 60); `sort=date` takes the union newest first. Hits the cache adds come
+  after the ranked ones. The result says `sort` and whether the meaning was used (`semantic`).
 
 ## Tags
 

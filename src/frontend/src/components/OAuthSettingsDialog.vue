@@ -62,6 +62,8 @@
 				<p v-if="totals" class="oauth-settings__hint">
 					{{ t('sockless_mail', '{count} messages in {folders} folders, {size} on disk.', { count: totals.messages, folders: totals.folders, size: formatFileSize(totals.bytes) }) }}
 				</p>
+				<h3>{{ t('sockless_mail', 'Search by meaning') }}</h3>
+				<SemanticAdminSettings />
 			</template>
 			<h2>{{ t('sockless_mail', 'Sign-in providers') }}</h2>
 			<p>
@@ -133,6 +135,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { formatFileSize } from '../fileSize.js'
 import { loadAssistant } from '../store/assistant.js'
 import { INDEX_USES, loadIndexTotals, MONTH_CHOICES, monthsText, useName } from '../store/searchIndex.js'
+import SemanticAdminSettings from './SemanticAdminSettings.vue'
 import { callbackUrl, loadAdminSettings, loadOAuthClients, saveAdminSettings, saveOAuthClient } from '../store/oauth.js'
 
 const emit = defineEmits(['close'])

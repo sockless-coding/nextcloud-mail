@@ -32,6 +32,11 @@ export const searchState = reactive({
 	source: null,
 	/** For the search across all accounts: the search index looked into message text. */
 	indexed: false,
+	/** For the search across all accounts: mail close in meaning was found too. */
+	semantic: false,
+	/** The order asked for: null (best matches when there are words), 'relevance' or 'date'; and the order shown. */
+	sort: null,
+	shownSort: 'date',
 	hits: [],
 	/** null when not every match was counted. */
 	total: 0,
@@ -157,9 +162,18 @@ export async function runSearch() {
 				Object.assign(searchState, { hits: page.messages, total: page.total, nextBefore: page.nextBefore })
 			}
 		} else {
-			const result = await apiGet(`/search?${params({ q: query, filter: searchState.filter, limit: PAGE_SIZE })}`)
+			// What the search is about in the user's words, while it is the Assistant's query for them.
+			const about = searchState.described && query === searchState.describedQuery?.trim() ? searchState.described : null
+			const result = await apiGet(`/search?${params({ q: query, filter: searchState.filter, limit: PAGE_SIZE, sort: searchState.sort, about })}`)
 			if (run === generation) {
-				Object.assign(searchState, { hits: result.hits, total: result.hits.length, more: result.more, indexed: !!result.indexed })
+				Object.assign(searchState, {
+					hits: result.hits,
+					total: result.hits.length,
+					more: result.more,
+					indexed: !!result.indexed,
+					semantic: !!result.semantic,
+					shownSort: result.sort ?? 'date',
+				})
 			}
 		}
 	} catch (e) {
@@ -207,7 +221,7 @@ export async function searchMore() {
 export function clearSearch() {
 	generation++
 	stopAsking()
-	Object.assign(searchState, { query: '', filter: '', active: false, source: null, hits: [], total: 0, nextBefore: null, more: false, loading: false, loadingMore: false, error: null, described: null, describedQuery: null, assistantMode: assistantPreferred() })
+	Object.assign(searchState, { query: '', filter: '', active: false, source: null, hits: [], total: 0, nextBefore: null, more: false, loading: false, loadingMore: false, error: null, described: null, describedQuery: null, assistantMode: assistantPreferred(), sort: null })
 }
 
 /**
@@ -254,6 +268,12 @@ export function stopAsking() {
 /** Back to the description the shown search came from, to change it and ask again. */
 export function editDescription() {
 	Object.assign(searchState, { query: searchState.described ?? searchState.query, assistantMode: true })
+}
+
+/** @param {'relevance'|'date'} sort the order of the search across all accounts */
+export function setSort(sort) {
+	searchState.sort = sort
+	runSearch()
 }
 
 /** Drops the words; a filter stays and is shown on its own. */

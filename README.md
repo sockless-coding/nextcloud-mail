@@ -44,6 +44,9 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
 - A search index of message text makes the search across all accounts find words in messages,
   with how far back and which folders set by the admin and per account (Trash and Junk left out
   by default).
+- Search by meaning (opt-in by the admin and per account): "travel" finds a flight booking, also
+  across languages, with a built-in model that keeps the text on the server or an
+  OpenAI-compatible embedding endpoint. Results come best match first or newest first.
 - The app remembers expanded folders and the last open folder per account, on the server or in
   the browser.
 
@@ -470,7 +473,7 @@ In short (details in [docs/security.md](docs/security.md)):
 appinfo/info.xml            ExApp manifest: id sockless_mail, image, routes, env allow-list, store metadata
 CHANGELOG.md                release notes for both apps, shown in the App Store
 companion/socklessmail/     optional PHP app: serves the mail page at /apps/socklessmail/
-Dockerfile                  frontend build → dotnet publish → aspnet:11.0-alpine + frpc
+Dockerfile                  frontend build → dotnet publish (per architecture) → aspnet:11.0 (Ubuntu) + frpc
 docker/entrypoint.sh        runs as root, fixes ownership, drops to the "sockless" user
 docker/start.sh             opens the FRP tunnel to HaRP, then starts the app
 docs/                       architecture and security internals
@@ -601,6 +604,8 @@ node accounts.mjs    # one script per area; see the list below
 | `viewstate.mjs` | remembered folders and last view |
 | `filters.mjs` | previews and quick filters, in a folder and in the unified inbox |
 | `search.mjs` | folder search, search across accounts, opening a result |
+| `search-meaning.mjs` | searching by meaning with an endpoint (the AI stub): admin setup and test, per-account switch, best match (needs `dev/dev.sh ai`) |
+| `search-meaning-builtin.mjs` | searching by meaning with the built-in model: download, a Swedish search finding English mail (downloads about 120 MB once) |
 | `search-index.mjs` | Settings → Search per account, indexing after a change, message text found across accounts |
 | `unified.mjs` | unified folders and smart folders |
 | `push.mjs` | WebSocket push through HaRP |

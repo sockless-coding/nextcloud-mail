@@ -49,7 +49,7 @@ public sealed class SearchIndexTests(DovecotFixture dovecot) : IDisposable
 
         async Task<string?[]> Search(string query)
         {
-            var result = await Json(await client.GetAsync($"/api/search?q={Uri.EscapeDataString(query)}", Ct));
+            var result = await Json(await client.GetAsync($"/api/search?q={Uri.EscapeDataString(query)}&sort=date", Ct));
             Assert.True(result.GetProperty("indexed").GetBoolean());
             return result.GetProperty("hits").EnumerateArray().Select(h => h.GetProperty("message").GetProperty("subject").GetString()).ToArray();
         }

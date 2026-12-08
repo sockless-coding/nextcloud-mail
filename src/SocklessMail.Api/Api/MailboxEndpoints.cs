@@ -185,7 +185,7 @@ public static class MailboxEndpoints
 
         // Across all accounts and folders: the search index (message text) where an account has one,
         // the header cache for the rest (see MailSearchService).
-        api.MapGet("/search", async (string? q, string? filter, int? limit, ClaimsPrincipal user,
+        api.MapGet("/search", async (string? q, string? filter, int? limit, string? sort, string? about, ClaimsPrincipal user,
             Search.MailSearchService search, CancellationToken ct) =>
         {
             MailSearch parsed;
@@ -199,19 +199,27 @@ public static class MailboxEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { [e.Field] = [e.Message] });
             }
 
+            if (sort is not (null or "relevance" or "date"))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["sort"] = [L.T("Sort by relevance or date.")] });
+            }
+
             return Results.Ok(await search.SearchAsync(user.GetNextcloudUserId(), parsed,
-                Math.Clamp(limit ?? MailboxService.DefaultPageSize, 1, MailboxService.MaxPageSize), ct));
+                Math.Clamp(limit ?? MailboxService.DefaultPageSize, 1, MailboxService.MaxPageSize), ct, sort,
+                about is { Length: > 0 } ? string.Concat(about.Where(c => !char.IsControl(c))) : null));
         });
 
         // An account's search index: its own settings, what applies, and how far indexing got.
         account.MapGet("/search-index", async (Guid accountId, ClaimsPrincipal user, AccountService accounts,
-                Search.IndexSettings settings, Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, CancellationToken ct) =>
+                Search.IndexSettings settings, Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings,
+                Search.SemanticSettings semantic, CancellationToken ct) =>
             await accounts.GetAsync(user.GetNextcloudUserId(), accountId, ct) is not null
-                ? Results.Ok(await IndexStateAsync(accountId, settings, indexer, store, appSettings, ct))
+                ? Results.Ok(await IndexStateAsync(accountId, settings, indexer, store, appSettings, semantic, ct))
                 : NotFound());
 
         account.MapPut("/search-index", async (Guid accountId, Search.AccountIndexSettingsDto input, ClaimsPrincipal user, AccountService accounts,
-                Search.IndexSettings settings, Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, CancellationToken ct) =>
+                Search.IndexSettings settings, Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings,
+                Search.SemanticSettings semantic, Search.EmbeddingIndexer embedder, CancellationToken ct) =>
         {
             var userId = user.GetNextcloudUserId();
             if (await accounts.GetAsync(userId, accountId, ct) is null)
@@ -229,7 +237,8 @@ public static class MailboxEndpoints
             }
 
             indexer.Request(accountId);
-            return Results.Ok(await IndexStateAsync(accountId, settings, indexer, store, appSettings, ct));
+            embedder.Poke();
+            return Results.Ok(await IndexStateAsync(accountId, settings, indexer, store, appSettings, semantic, ct));
         });
 
         // For lists that show one row per conversation: each conversation's messages in the row's folder, from the cache.
@@ -309,9 +318,10 @@ public static class MailboxEndpoints
     }
 
     private static async Task<Search.AccountIndexDto> IndexStateAsync(Guid accountId, Search.IndexSettings settings,
-        Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, CancellationToken ct)
+        Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, Search.SemanticSettings semantic, CancellationToken ct)
     {
         var admin = await appSettings.GetAsync(ct);
+        var meaning = await semantic.GetAsync(ct);
         var effective = await settings.EffectiveAsync(accountId, ct);
         var status = indexer.Status(accountId);
         return new Search.AccountIndexDto(
@@ -325,7 +335,11 @@ public static class MailboxEndpoints
             effective.Enabled ? (await store.CountAsync(accountId, ct)).Messages : 0,
             status?.Pending,
             status?.LastRun,
-            status?.Error);
+            status?.Error,
+            meaning.Enabled && admin.SearchIndex,
+            meaning.Source,
+            meaning.Source == Search.SemanticSettings.Endpoint && Uri.TryCreate(meaning.EndpointUrl, UriKind.Absolute, out var endpoint) ? endpoint.Host : null,
+            (await store.EmbeddedCountAsync(accountId, ct)).Embedded);
     }
 
     internal static IResult NotFound() => Results.Json(new { error = "not_found" }, statusCode: StatusCodes.Status404NotFound);

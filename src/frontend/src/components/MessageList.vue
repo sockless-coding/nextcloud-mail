@@ -65,11 +65,29 @@
 				{{ t('sockless_mail', 'Change the description') }}
 			</button>
 		</p>
-		<p v-if="searching && search.source === 'cache' && !search.loading" class="message-list__hint">
-			{{ search.indexed
-				? t('sockless_mail', 'Finds words in the text of indexed mail (Settings → Search), and in subjects, senders and recipients of other loaded mail.')
-				: t('sockless_mail', 'Finds subjects, senders and recipients of messages this app has already loaded. To search message text and older mail, search a single folder.') }}
-		</p>
+		<div v-if="searching && search.source === 'cache' && !search.loading" class="message-list__hint message-list__search-info">
+			<span>
+				{{ search.semantic
+					? t('sockless_mail', 'Finds words and meaning in the text of indexed mail (Settings → Search), and subjects, senders and recipients of other loaded mail.')
+					: search.indexed
+						? t('sockless_mail', 'Finds words in the text of indexed mail (Settings → Search), and in subjects, senders and recipients of other loaded mail.')
+						: t('sockless_mail', 'Finds subjects, senders and recipients of messages this app has already loaded. To search message text and older mail, search a single folder.') }}
+			</span>
+			<span v-if="search.indexed" class="message-list__sort" role="group" :aria-label="t('sockless_mail', 'Order')">
+				<button :aria-pressed="String(search.shownSort === 'relevance')"
+					:class="{ 'message-list__filter--active': search.shownSort === 'relevance' }"
+					class="message-list__filter"
+					@click="setSort('relevance')">
+					{{ t('sockless_mail', 'Best match') }}
+				</button>
+				<button :aria-pressed="String(search.shownSort === 'date')"
+					:class="{ 'message-list__filter--active': search.shownSort === 'date' }"
+					class="message-list__filter"
+					@click="setSort('date')">
+					{{ t('sockless_mail', 'Newest') }}
+				</button>
+			</span>
+		</div>
 		<NcNoteCard v-for="failure in accountErrors"
 			:key="failure.accountId"
 			type="warning"
@@ -240,7 +258,7 @@ import { forgetMembers, groupRows, loadMembers, rowIds } from '../store/conversa
 import { layout, readingPane } from '../store/layout.js'
 import { loadMore, mailboxState, openMessage } from '../store/mailbox.js'
 import { openMessageWindow } from '../store/windows.js'
-import { editDescription, filterTag, searchMore, searchState as search, setFilter, stopAsking } from '../store/search.js'
+import { editDescription, filterTag, searchMore, searchState as search, setFilter, setSort, stopAsking } from '../store/search.js'
 import { checkSenders, listWarning, reasonText, warningTitle } from '../store/senders.js'
 import { clearSelection, endSelectionMode, extendSelection, isSelected, pruneSelection, selectRange, selection, toggleRow } from '../store/selection.js'
 import { tagsOf, tagsState } from '../store/tags.js'
@@ -903,6 +921,18 @@ onBeforeUnmount(() => observer?.disconnect())
 	margin: 0 16px 6px;
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
+}
+
+.message-list__search-info {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+}
+
+.message-list__sort {
+	display: inline-flex;
+	gap: 4px;
 }
 
 .message-list__described {

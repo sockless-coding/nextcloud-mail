@@ -79,6 +79,38 @@ public sealed class AppSettings(IServiceScopeFactory scopes, TimeProvider clock)
         return await GetAsync(ct);
     }
 
+    /// <summary>One stored value (for settings kept by other parts of the app, like <see cref="Search.SemanticSettings"/>).</summary>
+    public async Task<string?> ValueAsync(string key, CancellationToken ct) => (await ValuesAsync(ct)).GetValueOrDefault(key);
+
+    /// <summary>Stores values (for settings kept by other parts of the app); a null value removes the key.</summary>
+    public async Task SaveValuesAsync(IReadOnlyDictionary<string, string?> values, CancellationToken ct)
+    {
+        await _lock.WaitAsync(ct);
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<MailDbContext>();
+            foreach (var (key, value) in values)
+            {
+                if (value is null)
+                {
+                    await db.AppSettings.Where(s => s.Key == key).ExecuteDeleteAsync(ct);
+                }
+                else
+                {
+                    await SetAsync(db, key, value, ct);
+                }
+            }
+
+            await db.SaveChangesAsync(ct);
+            _values = await db.AppSettings.AsNoTracking().ToDictionaryAsync(s => s.Key, s => s.Value, ct);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
     private async Task SetAsync(MailDbContext db, string key, string value, CancellationToken ct)
     {
         var setting = await db.AppSettings.SingleOrDefaultAsync(s => s.Key == key, ct);

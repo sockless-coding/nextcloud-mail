@@ -15,7 +15,7 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208175401_AccountIndexSettings";
+    public override string LastMigrationId => "20261208182847_AccountSemanticSearch";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -577,6 +577,9 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(64)
                     .HasColumnType("TEXT");
+
+                b.Property<bool>("Semantic")
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("AccountId");
 

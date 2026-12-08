@@ -65,3 +65,33 @@ export async function saveIndexSettings(accountId, settings) {
 
 /** For admins: { messages, folders, bytes } of the whole index. */
 export const loadIndexTotals = () => apiGet('/admin/search-index')
+
+/** For admins: searching by meaning ({ enabled, source, endpointUrl, endpointModel, hasEndpointKey, queryPrefix, documentPrefix }). */
+export async function loadSemanticSettings() {
+	try {
+		return await apiGet('/admin/semantic')
+	} catch (e) {
+		throw toError(e)
+	}
+}
+
+/** @param {object} input the settings to change; endpointKey: null keeps it, '' removes it */
+export async function saveSemanticSettings(input) {
+	try {
+		return await apiSend('PUT', '/admin/semantic', input)
+	} catch (e) {
+		throw toError(e)
+	}
+}
+
+/** For admins: { model ('missing' | 'downloading' | 'ready' | 'failed'), progress, error, ready, vectors, messages }. */
+export const loadSemanticStatus = () => apiGet('/admin/semantic/status')
+
+/** Embeds a word with the endpoint as entered; resolves to { dimensions }. */
+export async function testSemanticEndpoint(input) {
+	try {
+		return await apiSend('POST', '/admin/semantic/test', input)
+	} catch (e) {
+		throw toError(e)
+	}
+}

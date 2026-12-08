@@ -44,6 +44,65 @@ public static class AdminEndpoints
             return Results.Ok(saved);
         });
 
+        admin.MapGet("/semantic", (Search.SemanticSettings semantic, CancellationToken ct) => semantic.GetAsync(ct));
+
+        admin.MapPut("/semantic", async (Search.SemanticSettingsInput input, Search.SemanticSettings semantic, Search.BuiltInModel model,
+            Search.EmbeddingIndexer embedder, CancellationToken ct) =>
+        {
+            Search.SemanticSettingsDto saved;
+            try
+            {
+                saved = await semantic.SaveAsync(input, ct);
+            }
+            catch (Mailbox.MailboxValidationException e)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { [e.Field] = [e.Message] });
+            }
+
+            if (saved is { Enabled: true, Source: Search.SemanticSettings.BuiltIn })
+            {
+                model.EnsureStarted();
+            }
+
+            embedder.Poke();
+            return Results.Ok(saved);
+        });
+
+        admin.MapGet("/semantic/status", async (Search.SemanticSettings semantic, Search.BuiltInModel model, Search.EmbeddingIndexer embedder,
+            Search.SearchIndexStore store, CancellationToken ct) =>
+        {
+            var settings = await semantic.GetAsync(ct);
+            var (state, progress, error) = model.Status();
+            var (embedded, messages) = await store.EmbeddedCountAsync(null, ct);
+            var ready = settings.Enabled && (settings.Source == Search.SemanticSettings.Endpoint || state == "ready");
+            return new Search.SemanticStatusDto(state, progress, embedder.LastError ?? error, ready, embedded, messages);
+        });
+
+        // Embeds a word with the endpoint as entered (before saving), so the admin sees at once whether it works.
+        admin.MapPost("/semantic/test", async (Search.SemanticSettingsInput input, Search.SemanticSettings semantic, IHttpClientFactory http, CancellationToken ct) =>
+        {
+            var current = await semantic.GetAsync(ct);
+            var url = input.EndpointUrl ?? current.EndpointUrl;
+            var model = input.EndpointModel ?? current.EndpointModel;
+            if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(model) || !Uri.TryCreate(url, UriKind.Absolute, out _))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["endpointUrl"] = [L.T("Enter the endpoint's address and model.")] });
+            }
+
+            var key = input.EndpointKey is { Length: > 0 } entered ? entered : await semantic.EndpointKeyAsync(ct);
+            var embedder = new Search.EndpointEmbedder(http.CreateClient(Search.EndpointEmbedder.HttpClientName), url, model, key,
+                input.QueryPrefix ?? current.QueryPrefix, input.DocumentPrefix ?? current.DocumentPrefix);
+            try
+            {
+                var vectors = await embedder.EmbedAsync(["test"], query: true, ct);
+                return Results.Ok(new { dimensions = vectors[0].Length });
+            }
+            catch (Search.EmbeddingUnavailableException e)
+            {
+                return Results.Json(new { error = "endpoint", message = e.Message }, statusCode: StatusCodes.Status502BadGateway);
+            }
+        });
+
         admin.MapGet("/search-index", async (Search.SearchIndexStore store, CancellationToken ct) =>
         {
             var count = await store.CountAsync(null, ct);

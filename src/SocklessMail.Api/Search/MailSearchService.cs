@@ -16,10 +16,18 @@ namespace SocklessMail.Api.Search;
 /// </summary>
 public sealed class MailSearchService(
     AccountService accounts, MailboxService mailbox, FolderCache cache, SearchIndexStore store,
-    AppSettings appSettings, MailDbContext db, ILogger<MailSearchService> logger)
+    AppSettings appSettings, MailDbContext db, SemanticSettings semanticSettings, Embedders embedders, SemanticBaseline baseline, ILogger<MailSearchService> logger)
 {
-    public async Task<AllSearchResult> SearchAsync(string userId, MailSearch search, int limit, CancellationToken ct)
+    /// <summary>What a search by meaning may be about, in characters.</summary>
+    public const int MaxMeaningLength = 300;
+
+    /// <param name="sort">"relevance" or "date"; null: relevance when there are words, else date.</param>
+    /// <param name="about">What the search is about in the user's words (the description the
+    /// Assistant turned into the search); otherwise its free words are.</param>
+    public async Task<AllSearchResult> SearchAsync(string userId, MailSearch search, int limit, CancellationToken ct, string? sort = null, string? about = null)
     {
+        var freeWords = search.Clauses.SelectMany(c => c).Where(t => t is { Field: SearchField.Any, Negated: false }).Select(t => t.Text).Distinct().ToList();
+        var byRelevance = sort switch { "relevance" => true, "date" => false, _ => freeWords.Count > 0 };
         var list = await accounts.ListAsync(userId, ct);
         var ids = list.Select(a => a.Id).ToList();
         var cacheFolders = await cache.FolderIdsAsync(ids, ct);
@@ -51,6 +59,7 @@ public sealed class MailSearchService(
         var admin = await appSettings.GetAsync(ct);
         var own = await db.AccountIndexSettings.AsNoTracking().Where(s => ids.Contains(s.AccountId)).ToDictionaryAsync(s => s.AccountId, ct);
         var indexFolders = new Dictionary<Guid, IReadOnlyCollection<string>>();
+        var semanticFolders = new Dictionary<Guid, IReadOnlyCollection<string>>();
         if (admin.SearchIndex)
         {
             foreach (var account in list.Where(a => IndexSettings.Effective(admin, own.GetValueOrDefault(a.Id)).Enabled))
@@ -67,11 +76,34 @@ public sealed class MailSearchService(
                 }
 
                 indexFolders[account.Id] = folders;
+                if (own.GetValueOrDefault(account.Id)?.Semantic == true)
+                {
+                    semanticFolders[account.Id] = folders;
+                }
+            }
+        }
+
+        // The meaning: what the user described, or the search's free words.
+        float[]? meaning = null;
+        var floor = float.MinValue;
+        var meaningText = string.IsNullOrWhiteSpace(about) ? string.Join(' ', freeWords) : about.Trim();
+        if (semanticFolders.Count > 0 && meaningText.Length > 0 && (await semanticSettings.GetAsync(ct)).Enabled
+            && await embedders.CurrentAsync(ct) is { } embedder && await store.VectorIdentityAsync(ct) == embedder.Identity)
+        {
+            try
+            {
+                meaning = (await embedder.EmbedAsync([meaningText.Length > MaxMeaningLength ? meaningText[..MaxMeaningLength] : meaningText], query: true, ct))[0];
+                floor = await baseline.FloorAsync(embedder, meaning, ct);
+            }
+            catch (EmbeddingUnavailableException e)
+            {
+                // The words still find what they find.
+                logger.LogInformation("Search by meaning skipped: {Message}", e.Message);
             }
         }
 
         var indexed = indexFolders.Count > 0
-            ? await store.SearchAsync(userId, search, indexFolders, limit, ct)
+            ? await store.SearchAsync(userId, search, indexFolders, limit, ct, byRelevance, meaning, semanticFolders, floor)
             : ([], false);
 
         List<Guid>? cacheOnly = roleFolder is null ? null
@@ -108,8 +140,12 @@ public sealed class MailSearchService(
         }
 
         hits.AddRange(cached.Hits.Where(h => !known.Contains(Key(h)) && seen.Add(Key(h))));
-        var merged = hits.OrderByDescending(h => h.Message.Date).ToList();
-        return new AllSearchResult(merged.Take(limit).ToList(), indexed.Item2 || cached.More || merged.Count > limit, indexFolders.Count > 0);
+        // Best matches keep the index's order, with what only the cache found after them.
+        var merged = byRelevance
+            ? hits.Take(indexed.Item1.Count).Concat(hits.Skip(indexed.Item1.Count).OrderByDescending(h => h.Message.Date)).ToList()
+            : hits.OrderByDescending(h => h.Message.Date).ToList();
+        return new AllSearchResult(merged.Take(limit).ToList(), indexed.Item2 || cached.More || merged.Count > limit, indexFolders.Count > 0,
+            byRelevance ? "relevance" : "date", meaning is not null);
     }
 
     private static string Key(SearchHit hit) => $"{hit.AccountId:N}/{hit.FolderFullName}/{hit.Message.Id}";

@@ -101,6 +101,19 @@ its headers only: decrypted text is never written to disk. Deleting an account d
 entries at once; turning the index off for an account or folder drops them with the next pass
 (within 15 minutes); the admin's switch empties the whole index.
 
+## Search by meaning
+
+Off unless the admin turns it on and the user turns it on for an account.
+- **Built-in model**: the text never leaves the app. The model files are downloaded once from
+  Hugging Face, at a pinned revision, and refused unless their SHA-256 sums match the pinned
+  ones; they run in-process with ONNX Runtime.
+- **Endpoint**: the text of opted-in accounts' indexed mail (subject and own text, in chunks) is
+  sent to the admin's endpoint, and searches are too. Settings says so, with the endpoint's host,
+  where the user turns it on. The endpoint's API key is encrypted with the key ring and never
+  returned. The endpoint may be on the local network (Ollama, LocalAI): the admin chose it.
+- Vectors are stored with the search index and deleted with it, with the account, or when either
+  switch goes off. They are derived from the text and are not encrypted at rest.
+
 ## Encryption keys
 
 Private OpenPGP keys and S/MIME certificates are kept as imported: still encrypted with their own
