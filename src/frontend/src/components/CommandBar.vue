@@ -68,6 +68,16 @@
 					{{ t('sockless_mail', 'All accounts') }}
 				</option>
 			</select>
+			<button v-if="assistant.search && !mailboxState.selected.scheduled"
+				type="button"
+				class="command command--icon command-bar__describe"
+				:class="{ 'command-bar__describe--on': search.assistantMode }"
+				:aria-pressed="String(search.assistantMode)"
+				:aria-label="t('sockless_mail', 'Describe what you are looking for (Assistant)')"
+				:title="t('sockless_mail', 'Describe what you are looking for (Assistant)')"
+				@click="setAssistantMode(!search.assistantMode)">
+				<AssistantIcon :size="18" />
+			</button>
 			<input v-model="search.query"
 				type="search"
 				:disabled="!!mailboxState.selected.scheduled"
@@ -181,9 +191,11 @@ import { replyFrom } from '../store/conversation.js'
 import { rowIds } from '../store/conversationRows.js'
 import { folderPaneShown, layout, toggleFolderPane, viewport } from '../store/layout.js'
 import { mailboxState } from '../store/mailbox.js'
-import { clearQuery, currentScope, runSearch, searchState as search } from '../store/search.js'
+import { assistantState as assistant } from '../store/assistant.js'
+import { clearQuery, currentScope, runSearch, searchState as search, setAssistantMode } from '../store/search.js'
 import { commandTargets, selection } from '../store/selection.js'
 import { setViewStorage, viewState } from '../store/viewState.js'
+import AssistantIcon from './AssistantIcon.vue'
 
 const REPLIES = [
 	{ id: 'reply', icon: mdiReply, label: t('sockless_mail', 'Reply') },
@@ -227,6 +239,9 @@ const archiveFolder = computed(() => {
 })
 
 const searchLabel = computed(() => {
+	if (search.assistantMode && assistant.search) {
+		return t('sockless_mail', 'Describe the email you are looking for')
+	}
 	if (currentScope() === 'all') {
 		return t('sockless_mail', 'Search all accounts')
 	}
@@ -394,6 +409,16 @@ function archive() {
 	color: var(--color-main-text);
 	font: inherit;
 	box-shadow: none;
+}
+
+.command-bar__describe {
+	flex: none;
+	opacity: 0.6;
+}
+
+.command-bar__describe--on {
+	opacity: 1;
+	background: var(--color-primary-element-light);
 }
 
 .command-bar__search input::-webkit-search-cancel-button {

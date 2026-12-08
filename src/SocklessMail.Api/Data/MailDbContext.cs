@@ -75,6 +75,8 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
 
     public DbSet<LinkedTask> LinkedTasks => Set<LinkedTask>();
 
+    public DbSet<Search.AccountIndexSettings> AccountIndexSettings => Set<Search.AccountIndexSettings>();
+
     // SQLite cannot order or compare DateTimeOffset natively; store UTC ticks.
     private static readonly ValueConverter<DateTimeOffset, long> UtcTicks =
         new(v => v.UtcTicks, v => new DateTimeOffset(v, TimeSpan.Zero));
@@ -240,6 +242,17 @@ public sealed class MailDbContext(DbContextOptions<MailDbContext> options, ICurr
             age.Property(a => a.RegisteredAt).HasConversion(UtcTicks);
             age.Property(a => a.CheckedAt).HasConversion(UtcTicks);
             age.Property(a => a.ExpiresAt).HasConversion(UtcTicks);
+        });
+
+        model.Entity<Search.AccountIndexSettings>(settings =>
+        {
+            settings.ToTable("account_index_settings");
+            settings.HasKey(s => s.AccountId);
+            // Deleting an account drops its choices with it.
+            settings.HasOne<MailAccount>().WithMany().HasForeignKey(s => s.AccountId).OnDelete(DeleteBehavior.Cascade);
+            settings.Property(s => s.OwnerUserId).HasMaxLength(64);
+            settings.Property(s => s.ExcludedUses).HasMaxLength(200);
+            settings.HasQueryFilter(s => s.OwnerUserId == _userId);
         });
 
         model.Entity<AppSetting>(setting =>

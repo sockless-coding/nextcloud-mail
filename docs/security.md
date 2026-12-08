@@ -89,6 +89,18 @@ Messages scheduled to be sent later are encrypted with the same key ring (purpos
 scheduled message), as files under `scheduled/`. One that can no longer be decrypted is not sent:
 it shows as failed.
 
+## Search index
+
+With the search index on (the default; the admin can turn it off, users can turn it off or
+narrow it per account), the app keeps a copy of mail on its own volume, in `search_index.db`
+next to the database: subject, sender, recipients, a preview and the message's own text (quotes
+left out, at most 32,000 characters) of mail in range, by default the last 24 months, without
+Trash and Junk. This copy is not encrypted at rest, like the header cache; protect the volume
+accordingly. Queries are always limited to the user's own accounts. Encrypted mail is indexed by
+its headers only: decrypted text is never written to disk. Deleting an account deletes its
+entries at once; turning the index off for an account or folder drops them with the next pass
+(within 15 minutes); the admin's switch empties the whole index.
+
 ## Encryption keys
 
 Private OpenPGP keys and S/MIME certificates are kept as imported: still encrypted with their own

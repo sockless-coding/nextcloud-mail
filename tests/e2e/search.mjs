@@ -1,4 +1,5 @@
-// Search: the open folder on the server (message text included) and all accounts from the cache.
+// Search: the open folder on the server (message text included) and all accounts from the cache
+// (and the search index, see search-index.mjs).
 // Needs: dev/dev.sh up, the app deployed, and an account for alice@example.test (node mail.mjs creates one).
 import { execSync } from 'node:child_process'
 import { check, messageRows, openInbox, start } from './lib.mjs'
@@ -50,7 +51,9 @@ check(await until(async () => (await page.locator('.message-view').innerText().c
 
 await searchBox.fill(marker)
 await searchBox.press('Enter')
-check(await until(async () => (await header.innerText()).includes('No messages found') || (await page.getByText('No messages found').count()) > 0),
-	'the cache search does not look into message text')
+// Message text across accounts comes from the search index (search-index.mjs); without it, or
+// before the index has the message, only subjects and addresses are searched.
+check(await until(async () => (await page.getByText('No messages found').count()) > 0 || (await page.getByText('Finds words in the text of indexed mail').count()) > 0),
+	'across accounts, message text is searched only where the index has it')
 
 await finish()

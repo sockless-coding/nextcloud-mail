@@ -53,6 +53,17 @@ function answer(messages) {
 			? `{"verdict": "safe", "summary": "Stub: nothing suspicious (${language}).", "reasons": ["The domains match"], "advice": "No action needed."}`
 			: `\`\`\`json\n{"verdict": "scam", "summary": "Stub: this imitates someone (${language}).", "reasons": ${JSON.stringify(found.split('\n').map((l) => l.replace(/^- /, '')))}, "advice": "Delete it."}\n\`\`\``
 	}
+	// The plain-language search (AssistantPrompts.Search): "from <name>" becomes from:, other words stay;
+	// wrapped the way models like to answer, so the browser's clean-up is tested too.
+	if (user.startsWith('You turn what a user says about an email')) {
+		const request = [...user.matchAll(/Request: ([^\r\n]*)/g)].at(-1)?.[1] ?? ''
+		const query = request.toLowerCase()
+			.replace(/\bfrom (\w+)/, 'from:$1')
+			.split(/\s+/)
+			.filter((w) => w && !['the', 'mail', 'email', 'about', 'find', 'me', 'sent'].includes(w))
+			.join(' ')
+		return `\`Query: ${query}\``
+	}
 	if (user.includes('\n\nThe text:\n\n')) {
 		return `[rewritten] ${between('\n\nThe text:\n\n')}`
 	}

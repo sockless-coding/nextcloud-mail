@@ -165,6 +165,15 @@
 			</ul>
 		</NcAppSettingsSection>
 
+		<NcAppSettingsSection v-if="accountsState.accounts.length"
+			id="sockless-settings-search"
+			:name="t('sockless_mail', 'Search')">
+			<p class="settings__hint">
+				{{ t('sockless_mail', 'The search across all accounts looks into the text of indexed mail. The index is kept on this server; leave out what you never need to find.') }}
+			</p>
+			<SearchIndexSettings v-for="account in accountsState.accounts" :key="account.id" :account="account" />
+		</NcAppSettingsSection>
+
 		<NcAppSettingsSection id="sockless-settings-encryption" :name="t('sockless_mail', 'Encryption')">
 			<EncryptionSettings />
 		</NcAppSettingsSection>
@@ -191,6 +200,7 @@ import { moveAccountBy, unifiedAccountsChanged } from '../store/navigation.js'
 import { notificationState, setDesktopNotifications, testNotification } from '../store/notifications.js'
 import AccountBadge from './AccountBadge.vue'
 import EncryptionSettings from './EncryptionSettings.vue'
+import SearchIndexSettings from './SearchIndexSettings.vue'
 import { useAccountDrag } from './accountDrag.js'
 
 /**

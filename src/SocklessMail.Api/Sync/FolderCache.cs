@@ -277,22 +277,117 @@ public sealed class FolderCache(
     /// addresses contain every term and that match <paramref name="filter"/>, newest first. Only what
     /// the cache holds is found: messages of folders the user has opened, as far back as they paged.
     /// </summary>
-    public async Task<CachedSearchResult> SearchAsync(string userId, IReadOnlyList<string> terms, MessageFilter filter, int limit, CancellationToken ct)
+    /// <summary>
+    /// The search over the user's cached messages, newest first: <paramref name="limit"/> hits
+    /// and whether there are more. SQL narrows the rows down (dates, flags, and each clause's
+    /// words anywhere in subject, names and addresses); <see cref="MailSearch.Matches"/> then
+    /// checks the fields and left-out words. <paramref name="folderIds"/>: only these folders.
+    /// </summary>
+    public async Task<CachedSearchResult> SearchAsync(
+        string userId, MailSearch search, IReadOnlyCollection<Guid>? folderIds, int limit, CancellationToken ct)
     {
-        var messages = MessageFilters.Apply(db.Messages.AsNoTracking().Where(m => m.OwnerUserId == userId), filter);
-        foreach (var term in terms.Select(SearchTerms.Normalize))
+        var messages = db.Messages.AsNoTracking().Where(m => m.OwnerUserId == userId);
+        if (folderIds is not null)
         {
-            messages = messages.Where(m => m.SearchText.Contains(term));
+            messages = messages.Where(m => folderIds.Contains(m.FolderId));
         }
 
-        var rows = await messages
+        if (search.After is { } after)
+        {
+            var start = MailSearch.Start(after);
+            messages = messages.Where(m => m.Date >= start);
+        }
+
+        if (search.Before is { } before)
+        {
+            var end = MailSearch.Start(before);
+            messages = messages.Where(m => m.Date < end);
+        }
+
+        messages = search.Seen switch
+        {
+            true => messages.Where(m => (m.Flags & MessageFlags.Seen) != 0),
+            false => messages.Where(m => (m.Flags & MessageFlags.Seen) == 0),
+            null => messages,
+        };
+        if (search.Flagged)
+        {
+            messages = messages.Where(m => (m.Flags & MessageFlags.Flagged) != 0);
+        }
+
+        if (search.Attachments)
+        {
+            messages = messages.Where(m => m.HasAttachments);
+        }
+
+        // A clause without left-out words needs one of its words somewhere in the search text.
+        foreach (var clause in search.Clauses.Where(c => c.All(t => !t.Negated)))
+        {
+            messages = messages.Where(AnyContains(clause.Select(t => t.Text).Distinct().ToList()));
+        }
+
+        var exact = search.Clauses.All(c => c.All(t => t is { Field: SearchField.Any, Negated: false }));
+        var rows = messages
             .Join(db.Folders.AsNoTracking(), m => m.FolderId, f => f.Id, (m, f) => new { Message = m, f.AccountId, f.FullName, f.UidValidity })
-            .OrderByDescending(x => x.Message.Date)
-            .Take(limit + 1)
-            .ToListAsync(ct);
-        return new CachedSearchResult(
-            rows.Take(limit).Select(x => new SearchHit(x.AccountId, MailboxIds.FolderId(x.FullName), x.FullName, ToSummaryDto(x.UidValidity, x.Message))).ToList(),
-            rows.Count > limit);
+            .OrderByDescending(x => x.Message.Date);
+        var hits = new List<SearchHit>();
+        var more = false;
+        // The rows are read in date order and checked here until the page is full.
+        await foreach (var x in (exact ? rows.Take(limit + 1) : rows).AsAsyncEnumerable().WithCancellation(ct))
+        {
+            var m = x.Message;
+            if (!exact && !search.Matches(m.Subject, m.From, m.To, m.Date, null, null, null))
+            {
+                continue;
+            }
+
+            if (hits.Count == limit)
+            {
+                more = true;
+                break;
+            }
+
+            hits.Add(new SearchHit(x.AccountId, MailboxIds.FolderId(x.FullName), x.FullName, ToSummaryDto(x.UidValidity, m)));
+        }
+
+        return new CachedSearchResult(hits, more);
+    }
+
+    /// <summary>The cache's folder ids for these folders (account, cache key) of the user, as far as cached.</summary>
+    public async Task<Dictionary<(Guid AccountId, string FullName), (Guid Id, uint UidValidity)>> FolderIdsAsync(
+        IReadOnlyCollection<Guid> accountIds, CancellationToken ct) =>
+        (await db.Folders.AsNoTracking().Where(f => accountIds.Contains(f.AccountId))
+            .Select(f => new { f.AccountId, f.FullName, f.Id, f.UidValidity }).ToListAsync(ct))
+        .ToDictionary(f => (f.AccountId, f.FullName), f => (f.Id, f.UidValidity));
+
+    /// <summary>The cached rows of these messages (folder id, UID) as list rows, where cached.</summary>
+    public async Task<Dictionary<(Guid FolderId, uint Uid), MessageSummaryDto>> SummariesAsync(
+        IReadOnlyCollection<(Guid FolderId, uint UidValidity, uint Uid)> messages, CancellationToken ct)
+    {
+        var result = new Dictionary<(Guid, uint), MessageSummaryDto>();
+        foreach (var group in messages.GroupBy(m => (m.FolderId, m.UidValidity)))
+        {
+            var uids = group.Select(m => m.Uid).ToList();
+            var folderId = group.Key.FolderId;
+            foreach (var row in await db.Messages.AsNoTracking().Where(m => m.FolderId == folderId && uids.Contains(m.Uid)).ToListAsync(ct))
+            {
+                result[(folderId, row.Uid)] = ToSummaryDto(group.Key.UidValidity, row);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>m => m.SearchText.Contains(a) || m.SearchText.Contains(b) || …</summary>
+    private static System.Linq.Expressions.Expression<Func<CachedMessage, bool>> AnyContains(IReadOnlyList<string> words)
+    {
+        var m = System.Linq.Expressions.Expression.Parameter(typeof(CachedMessage), "m");
+        var text = System.Linq.Expressions.Expression.Property(m, nameof(CachedMessage.SearchText));
+        var contains = typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!;
+        var body = words
+            .Select(w => (System.Linq.Expressions.Expression)System.Linq.Expressions.Expression.Call(text, contains, System.Linq.Expressions.Expression.Constant(w)))
+            .Aggregate(System.Linq.Expressions.Expression.OrElse);
+        return System.Linq.Expressions.Expression.Lambda<Func<CachedMessage, bool>>(body, m);
     }
 
     /// <summary>

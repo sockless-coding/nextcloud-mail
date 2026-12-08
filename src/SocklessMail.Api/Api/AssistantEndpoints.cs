@@ -51,6 +51,11 @@ public static class AssistantEndpoints
             .AddEndpointFilter<AssistantErrorFilter>()
             .AddEndpointFilter<MailboxEndpoints.MailErrorFilter>();
 
+        api.MapPost("/assistant/search-query", async (SearchRequestInput input, ClaimsPrincipal user, AssistantService assistant, CancellationToken ct) =>
+                Results.Ok(await assistant.SearchRequestAsync(user.GetNextcloudUserId(), input, ct)))
+            .AddEndpointFilter<AssistantErrorFilter>()
+            .AddEndpointFilter<MailboxEndpoints.MailErrorFilter>();
+
         api.MapPost("/assistant/write", async (WriteInput input, ClaimsPrincipal user, AssistantService assistant, CancellationToken ct) =>
                 Results.Ok(await assistant.WriteAsync(user.GetNextcloudUserId(), input, ct)))
             .AddEndpointFilter<AssistantErrorFilter>()

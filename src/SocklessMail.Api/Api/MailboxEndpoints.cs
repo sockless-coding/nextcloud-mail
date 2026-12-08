@@ -5,6 +5,7 @@ using MailKit.Net.Imap;
 using SocklessMail.Api.Accounts;
 using SocklessMail.Api.AppApi;
 using SocklessMail.Api.Crypto;
+using SocklessMail.Api.Data;
 using SocklessMail.Api.Mail;
 using SocklessMail.Api.Mailbox;
 using SocklessMail.Api.OAuth;
@@ -182,23 +183,53 @@ public static class MailboxEndpoints
             return Results.NoContent();
         });
 
-        // Across all accounts and folders, from the header cache only: no IMAP traffic.
-        api.MapGet("/search", async (string? q, string? filter, int? limit, ClaimsPrincipal user, FolderCache cache, CancellationToken ct) =>
+        // Across all accounts and folders: the search index (message text) where an account has one,
+        // the header cache for the rest (see MailSearchService).
+        api.MapGet("/search", async (string? q, string? filter, int? limit, ClaimsPrincipal user,
+            Search.MailSearchService search, CancellationToken ct) =>
         {
-            IReadOnlyList<string> terms;
-            MessageFilter messageFilter;
+            MailSearch parsed;
             try
             {
-                terms = SearchTerms.Parse(q);
-                messageFilter = MessageFilters.Parse(filter);
+                var messageFilter = MessageFilters.Parse(filter);
+                parsed = SearchTerms.Parse(q, allowEmpty: messageFilter != MessageFilter.None).With(messageFilter);
             }
             catch (MailboxValidationException e)
             {
                 return Results.ValidationProblem(new Dictionary<string, string[]> { [e.Field] = [e.Message] });
             }
 
-            return Results.Ok(await cache.SearchAsync(user.GetNextcloudUserId(), terms, messageFilter,
+            return Results.Ok(await search.SearchAsync(user.GetNextcloudUserId(), parsed,
                 Math.Clamp(limit ?? MailboxService.DefaultPageSize, 1, MailboxService.MaxPageSize), ct));
+        });
+
+        // An account's search index: its own settings, what applies, and how far indexing got.
+        account.MapGet("/search-index", async (Guid accountId, ClaimsPrincipal user, AccountService accounts,
+                Search.IndexSettings settings, Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, CancellationToken ct) =>
+            await accounts.GetAsync(user.GetNextcloudUserId(), accountId, ct) is not null
+                ? Results.Ok(await IndexStateAsync(accountId, settings, indexer, store, appSettings, ct))
+                : NotFound());
+
+        account.MapPut("/search-index", async (Guid accountId, Search.AccountIndexSettingsDto input, ClaimsPrincipal user, AccountService accounts,
+                Search.IndexSettings settings, Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, CancellationToken ct) =>
+        {
+            var userId = user.GetNextcloudUserId();
+            if (await accounts.GetAsync(userId, accountId, ct) is null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                await settings.SaveAsync(accountId, userId, input with { ExcludedFolders = input.ExcludedFolders ?? [] }, ct);
+            }
+            catch (MailboxValidationException e)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { [e.Field] = [e.Message] });
+            }
+
+            indexer.Request(accountId);
+            return Results.Ok(await IndexStateAsync(accountId, settings, indexer, store, appSettings, ct));
         });
 
         // For lists that show one row per conversation: each conversation's messages in the row's folder, from the cache.
@@ -275,6 +306,26 @@ public static class MailboxEndpoints
             http.Response.Headers.ContentDisposition = "inline";
             return Results.Bytes(image.Content, image.ContentType);
         });
+    }
+
+    private static async Task<Search.AccountIndexDto> IndexStateAsync(Guid accountId, Search.IndexSettings settings,
+        Search.SearchIndexer indexer, Search.SearchIndexStore store, AppSettings appSettings, CancellationToken ct)
+    {
+        var admin = await appSettings.GetAsync(ct);
+        var effective = await settings.EffectiveAsync(accountId, ct);
+        var status = indexer.Status(accountId);
+        return new Search.AccountIndexDto(
+            await settings.GetAsync(accountId, ct),
+            admin.SearchIndex,
+            admin.SearchIndexMonths,
+            admin.SearchIndexExcluded,
+            effective.Enabled,
+            effective.Months,
+            effective.ExcludedUses.Order().ToList(),
+            effective.Enabled ? (await store.CountAsync(accountId, ct)).Messages : 0,
+            status?.Pending,
+            status?.LastRun,
+            status?.Error);
     }
 
     internal static IResult NotFound() => Results.Json(new { error = "not_found" }, statusCode: StatusCodes.Status404NotFound);

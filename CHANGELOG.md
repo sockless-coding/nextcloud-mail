@@ -7,6 +7,33 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-08
+
+### Added
+- Search index of message text: the search across all accounts finds words in the text of mail,
+  also mail never opened in the app, matching word beginnings and ignoring accents. A background
+  indexer fills it from the mail servers and keeps it current every 15 minutes.
+- Settings → Search: per account, index on or off, how far back, and which kinds of folders
+  (Inbox, Sent, Drafts, Archive, Junk, Trash) and which other folders are left out, with how far
+  indexing got.
+- Administration → Search index: the switch for the whole instance (turning it off deletes the
+  index), how far back by default and at most (24 months unless changed), the kinds of folders
+  left out by default (Trash and Junk), and the index's size.
+
+## [0.62.0] - 2026-12-08
+
+### Added
+- Search operators, in the search box of one folder and across all accounts: `from:`, `to:`
+  (also Cc), `subject:`, `after:YYYY-MM-DD`, `before:YYYY-MM-DD`, `has:attachment`,
+  `is:unread`, `is:read`, `is:flagged`, `in:inbox`/`sent`/`drafts`/`archive`/`junk`/`trash`,
+  `a OR b` for either, and `-word` to leave a word out. A search naming a folder with `in:` runs
+  across all accounts.
+- Describe what you are looking for: with the Assistant's button in the search box, a plain
+  description ("the invoice Bob sent me last spring") is turned by the Nextcloud Assistant into a
+  search with these operators, with alternative words and the user's language added. The search
+  box then shows that search to change or run again; "Change the description" goes back.
+  Nothing but the description, the date and the user's language goes to the Assistant.
+
 ## [0.61.0] - 2026-11-29
 
 ### Security

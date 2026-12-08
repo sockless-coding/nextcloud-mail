@@ -39,7 +39,11 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
   Sent, Archive, Junk or Trash in one list) and the smart folders Unread and Flagged. Each
   account can be left out of them.
 - Search in the open folder on the server (message text included), or across all accounts from
-  the cache.
+  the cache, with operators such as `from:`, `after:`, `has:attachment`, `in:sent` and `OR`. With
+  the Nextcloud Assistant, describe the mail you are looking for and it writes the search.
+- A search index of message text makes the search across all accounts find words in messages,
+  with how far back and which folders set by the admin and per account (Trash and Junk left out
+  by default).
 - The app remembers expanded folders and the last open folder per account, on the server or in
   the browser.
 
@@ -597,11 +601,13 @@ node accounts.mjs    # one script per area; see the list below
 | `viewstate.mjs` | remembered folders and last view |
 | `filters.mjs` | previews and quick filters, in a folder and in the unified inbox |
 | `search.mjs` | folder search, search across accounts, opening a result |
+| `search-index.mjs` | Settings → Search per account, indexing after a change, message text found across accounts |
 | `unified.mjs` | unified folders and smart folders |
 | `push.mjs` | WebSocket push through HaRP |
 | `oauth.mjs` | admin sign-in settings, Google popup with PKCE, callback through HaRP |
 | `files.mjs`, `contacts.mjs`, `calendar.mjs`, `tasks.mjs` | Nextcloud integration |
 | `assistant.mjs` | summaries, translation, scam checks (from the warning and the menu), cancelling, the admin switch (needs `dev/dev.sh ai`) |
+| `assistant-search.mjs` | searching by description, changing the description, typed operators (needs `dev/dev.sh ai`) |
 | `assistant-compose.mjs` | writing and rewriting in the composer, around the quote, in rich and plain text (needs `dev/dev.sh ai`) |
 | `senders.mjs` | suspicious-sender warnings |
 | `tags.mjs`, `rules.mjs` | tags and rules |

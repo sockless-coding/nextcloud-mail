@@ -133,7 +133,7 @@ export async function saveOAuthClient(provider, input) {
 	}
 }
 
-/** Instance-wide settings ({ domainAgeChecks, assistant }). */
+/** Instance-wide settings ({ domainAgeChecks, assistant, searchIndex, searchIndexMonths, searchIndexExcluded }). */
 export async function loadAdminSettings() {
 	try {
 		return await apiGet('/admin/settings')
@@ -143,7 +143,7 @@ export async function loadAdminSettings() {
 }
 
 /**
- * @param {{domainAgeChecks?: boolean, assistant?: boolean}} input the settings to change
+ * @param {{domainAgeChecks?: boolean, assistant?: boolean, searchIndex?: boolean, searchIndexMonths?: number, searchIndexExcluded?: string[]}} input the settings to change
  */
 export async function saveAdminSettings(input) {
 	try {

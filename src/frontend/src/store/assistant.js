@@ -9,7 +9,7 @@ import { push } from './push.js'
  * the server nudges the browser (push.js); without the push channel the browser asks itself.
  */
 
-const NOTHING = { available: false, summarize: false, write: false, rewrite: [], tones: [], languages: [], checkScam: false }
+const NOTHING = { available: false, summarize: false, write: false, rewrite: [], tones: [], languages: [], checkScam: false, search: false }
 
 export const assistantState = reactive({
 	/** The admin allows it and Nextcloud has a provider for at least one of the tasks. */
@@ -25,6 +25,8 @@ export const assistantState = reactive({
 	languages: [],
 	/** The reader's phishing and scam check. */
 	checkScam: false,
+	/** Searching in plain language (search.js askAssistant). */
+	search: false,
 })
 
 /** Tones for writing, and for rewriting without the provider's own; the values go to the server (AssistantPrompts.Tones). */
@@ -319,6 +321,33 @@ export const writeMessage = (input) => startRequest('/assistant/write', { ...inp
  * @param {{text: string, action: string, tone?: string, language?: string, instruction?: string}} input what to change
  */
 export const rewriteText = (input) => startRequest('/assistant/rewrite', input)
+
+/**
+ * A search in the app's search language for what the user describes (AssistantPrompts.Search);
+ * see searchQueryOf for the answer.
+ *
+ * @param {string} text what the user describes
+ */
+export const searchRequest = (text) => startRequest('/assistant/search-query', {
+	text,
+	timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+	language: userLanguageName(),
+})
+
+/**
+ * The search query in the Assistant's answer: its first line with text, without the code
+ * fences, backticks, "Query:" label or quotation marks models like to add. '' when none.
+ *
+ * @param {string} output the task's output
+ */
+export function searchQueryOf(output) {
+	const line = (output ?? '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('```')) ?? ''
+	let query = line.replace(/^`+|`+$/g, '').trim().replace(/^query\s*:\s*/i, '').trim()
+	if (/^(["']).*\1$/.test(query) || /^“.*”$/.test(query)) {
+		query = query.slice(1, -1).trim()
+	}
+	return query.slice(0, 500)
+}
 
 /** Stops waiting for a request or summary; its task is cancelled in Nextcloud too. */
 export async function cancelRequest(entry) {

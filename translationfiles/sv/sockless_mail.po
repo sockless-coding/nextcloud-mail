@@ -97,7 +97,7 @@ msgid "Resize the message list"
 msgstr "Ändra storlek på meddelandelistan"
 
 #: src/frontend/src/App.vue:81
-#: src/frontend/src/components/CommandBar.vue:92
+#: src/frontend/src/components/CommandBar.vue:102
 msgid "Reading pane"
 msgstr "Läsfönster"
 
@@ -155,6 +155,7 @@ msgstr "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte.
 #: src/frontend/src/components/DueDialog.vue:38
 #: src/frontend/src/components/FolderNameDialog.vue:32
 #: src/frontend/src/components/MailImportDialog.vue:136
+#: src/frontend/src/components/MessageList.vue:83
 #: src/frontend/src/components/MoveDialog.vue:50
 #: src/frontend/src/components/SendLaterDialog.vue:65
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:270
@@ -167,8 +168,8 @@ msgstr "Avbryt"
 #: src/frontend/src/components/CommandBar.vue:29
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
-#: src/frontend/src/components/MessageList.vue:162
-#: src/frontend/src/components/MessageList.vue:163
+#: src/frontend/src/components/MessageList.vue:178
+#: src/frontend/src/components/MessageList.vue:179
 #: src/frontend/src/components/MessageMenu.vue:62
 #: src/frontend/src/components/RulesDialog.vue:116
 #: src/frontend/src/components/TagsDialog.vue:90
@@ -320,7 +321,7 @@ msgstr "Lösenord"
 
 #: src/frontend/src/components/AccountDialog.vue:75
 #: src/frontend/src/components/AccountDialog.vue:101
-#: src/frontend/src/components/OAuthSettingsDialog.vue:60
+#: src/frontend/src/components/OAuthSettingsDialog.vue:94
 msgid "Unchanged"
 msgstr "Oförändrat"
 
@@ -454,12 +455,13 @@ msgstr "Assistenten är upptagen eller kör sina uppgifter i bakgrunden på den 
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
+#: src/frontend/src/store/search.js:237
 msgid "Cancelled."
 msgstr "Avbrutet."
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/assistant.js:362
+#: src/frontend/src/store/assistant.js:391
 msgid "The Assistant could not do this."
 msgstr "Assistenten kunde inte göra detta."
 
@@ -741,8 +743,8 @@ msgstr "Flytta till"
 
 #: src/frontend/src/components/CommandBar.vue:42
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:168
-#: src/frontend/src/components/MessageList.vue:169
+#: src/frontend/src/components/MessageList.vue:184
+#: src/frontend/src/components/MessageList.vue:185
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/rules.js:140
 #: src/frontend/src/store/shortcuts.js:21
@@ -751,8 +753,8 @@ msgstr "Markera som läst"
 
 #: src/frontend/src/components/CommandBar.vue:42
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:168
-#: src/frontend/src/components/MessageList.vue:169
+#: src/frontend/src/components/MessageList.vue:184
+#: src/frontend/src/components/MessageList.vue:185
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/shortcuts.js:22
 msgid "Mark as unread"
@@ -760,8 +762,8 @@ msgstr "Markera som oläst"
 
 #: src/frontend/src/components/CommandBar.vue:49
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:174
-#: src/frontend/src/components/MessageList.vue:175
+#: src/frontend/src/components/MessageList.vue:190
+#: src/frontend/src/components/MessageList.vue:191
 #: src/frontend/src/components/MessageMenu.vue:44
 #: src/frontend/src/store/rules.js:141
 msgid "Flag"
@@ -782,32 +784,37 @@ msgstr "Sökområde"
 msgid "This folder"
 msgstr "Den här mappen"
 
-#: src/frontend/src/components/CommandBar.vue:80
+#: src/frontend/src/components/CommandBar.vue:76
+#: src/frontend/src/components/CommandBar.vue:77
+msgid "Describe what you are looking for (Assistant)"
+msgstr "Beskriv vad du letar efter (Assistent)"
+
+#: src/frontend/src/components/CommandBar.vue:90
 msgid "Clear search"
 msgstr "Rensa sökningen"
 
-#: src/frontend/src/components/CommandBar.vue:87
-#: src/frontend/src/components/CommandBar.vue:88
+#: src/frontend/src/components/CommandBar.vue:97
+#: src/frontend/src/components/CommandBar.vue:98
 msgid "View settings"
 msgstr "Visningsinställningar"
 
-#: src/frontend/src/components/CommandBar.vue:103
+#: src/frontend/src/components/CommandBar.vue:113
 msgid "Density"
 msgstr "Täthet"
 
-#: src/frontend/src/components/CommandBar.vue:114
+#: src/frontend/src/components/CommandBar.vue:124
 msgid "Sender logos"
 msgstr "Avsändarlogotyper"
 
-#: src/frontend/src/components/CommandBar.vue:118
+#: src/frontend/src/components/CommandBar.vue:128
 msgid "Warn about suspicious senders"
 msgstr "Varna för misstänkta avsändare"
 
-#: src/frontend/src/components/CommandBar.vue:121
+#: src/frontend/src/components/CommandBar.vue:131
 msgid "Remember open folders"
 msgstr "Kom ihåg öppna mappar"
 
-#: src/frontend/src/components/CommandBar.vue:135
+#: src/frontend/src/components/CommandBar.vue:145
 #: src/frontend/src/components/FolderPane.vue:42
 #: src/frontend/src/components/FolderPane.vue:133
 #: src/frontend/src/components/MessageCard.vue:81
@@ -817,27 +824,27 @@ msgstr "Kom ihåg öppna mappar"
 msgid "Tags"
 msgstr "Taggar"
 
-#: src/frontend/src/components/CommandBar.vue:141
+#: src/frontend/src/components/CommandBar.vue:151
 #: src/frontend/src/components/TrustedSendersDialog.vue:2
 msgid "Trusted domains"
 msgstr "Betrodda domäner"
 
-#: src/frontend/src/components/CommandBar.vue:147
+#: src/frontend/src/components/CommandBar.vue:157
 #: src/frontend/src/components/ImageSendersDialog.vue:2
 msgid "Image senders"
 msgstr "Bildavsändare"
 
-#: src/frontend/src/components/CommandBar.vue:153
+#: src/frontend/src/components/CommandBar.vue:163
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:3
 msgid "Send later presets"
 msgstr "Förval för skicka senare"
 
-#: src/frontend/src/components/CommandBar.vue:159
+#: src/frontend/src/components/CommandBar.vue:169
 #: src/frontend/src/components/ShortcutsDialog.vue:2
 msgid "Keyboard shortcuts"
 msgstr "Kortkommandon"
 
-#: src/frontend/src/components/CommandBar.vue:189
+#: src/frontend/src/components/CommandBar.vue:201
 #: src/frontend/src/components/Composer.vue:370
 #: src/frontend/src/components/MessageCard.vue:399
 #: src/frontend/src/components/MessageMenu.vue:128
@@ -846,14 +853,14 @@ msgstr "Kortkommandon"
 msgid "Reply"
 msgstr "Svara"
 
-#: src/frontend/src/components/CommandBar.vue:190
+#: src/frontend/src/components/CommandBar.vue:202
 #: src/frontend/src/components/MessageCard.vue:400
 #: src/frontend/src/components/MessageMenu.vue:129
 #: src/frontend/src/store/shortcuts.js:18
 msgid "Reply all"
 msgstr "Svara alla"
 
-#: src/frontend/src/components/CommandBar.vue:191
+#: src/frontend/src/components/CommandBar.vue:203
 #: src/frontend/src/components/Composer.vue:372
 #: src/frontend/src/components/MessageCard.vue:401
 #: src/frontend/src/components/MessageMenu.vue:130
@@ -861,47 +868,51 @@ msgstr "Svara alla"
 msgid "Forward"
 msgstr "Vidarebefordra"
 
-#: src/frontend/src/components/CommandBar.vue:195
+#: src/frontend/src/components/CommandBar.vue:207
 msgid "Right"
 msgstr "Höger"
 
-#: src/frontend/src/components/CommandBar.vue:196
+#: src/frontend/src/components/CommandBar.vue:208
 msgid "Bottom"
 msgstr "Nederkant"
 
-#: src/frontend/src/components/CommandBar.vue:197
+#: src/frontend/src/components/CommandBar.vue:209
 msgid "Off"
 msgstr "Av"
 
-#: src/frontend/src/components/CommandBar.vue:201
+#: src/frontend/src/components/CommandBar.vue:213
 msgid "Comfortable"
 msgstr "Luftig"
 
-#: src/frontend/src/components/CommandBar.vue:202
+#: src/frontend/src/components/CommandBar.vue:214
 msgid "Compact"
 msgstr "Kompakt"
 
-#: src/frontend/src/components/CommandBar.vue:206
+#: src/frontend/src/components/CommandBar.vue:218
 msgid "On all devices"
 msgstr "På alla enheter"
 
-#: src/frontend/src/components/CommandBar.vue:207
+#: src/frontend/src/components/CommandBar.vue:219
 msgid "In this browser only"
 msgstr "Bara i den här webbläsaren"
 
-#: src/frontend/src/components/CommandBar.vue:231
+#: src/frontend/src/components/CommandBar.vue:243
+msgid "Describe the email you are looking for"
+msgstr "Beskriv mejlet du letar efter"
+
+#: src/frontend/src/components/CommandBar.vue:246
 msgid "Search all accounts"
 msgstr "Sök i alla konton"
 
-#: src/frontend/src/components/CommandBar.vue:235
+#: src/frontend/src/components/CommandBar.vue:250
 msgid "Search in {folder}"
 msgstr "Sök i {folder}"
 
-#: src/frontend/src/components/CommandBar.vue:235
+#: src/frontend/src/components/CommandBar.vue:250
 msgid "Search mail"
 msgstr "Sök e-post"
 
-#: src/frontend/src/components/CommandBar.vue:242
+#: src/frontend/src/components/CommandBar.vue:257
 #: src/frontend/src/components/MessageCard.vue:513
 #: src/frontend/src/components/MessageMenu.vue:149
 #: src/frontend/src/components/ReplyGuardDialog.vue:48
@@ -984,7 +995,7 @@ msgid "Write your message"
 msgstr "Skriv ditt meddelande"
 
 #: src/frontend/src/components/Composer.vue:108
-#: src/frontend/src/components/MessageList.vue:242
+#: src/frontend/src/components/MessageList.vue:259
 #: src/frontend/src/components/ScheduledView.vue:94
 #: src/frontend/src/store/rules.js:114
 msgid "Attachments"
@@ -1097,12 +1108,12 @@ msgid "Write with formatting"
 msgstr "Skriv med formatering"
 
 #: src/frontend/src/components/Composer.vue:276
-#: src/frontend/src/components/SettingsDialog.vue:270
+#: src/frontend/src/components/SettingsDialog.vue:280
 msgid "Plain text"
 msgstr "Oformaterad text"
 
 #: src/frontend/src/components/Composer.vue:276
-#: src/frontend/src/components/SettingsDialog.vue:269
+#: src/frontend/src/components/SettingsDialog.vue:279
 msgid "Rich text"
 msgstr "Formaterad text"
 
@@ -1286,8 +1297,8 @@ msgid "Conversation"
 msgstr "Konversation"
 
 #: src/frontend/src/components/ConversationView.vue:5
-#: src/frontend/src/components/MessageList.vue:337
-#: src/frontend/src/components/MessageList.vue:344
+#: src/frontend/src/components/MessageList.vue:354
+#: src/frontend/src/components/MessageList.vue:361
 #: src/frontend/src/components/ScheduledList.vue:6
 #: src/frontend/src/components/TagsDialog.vue:112
 msgid "{count} message"
@@ -1330,18 +1341,18 @@ msgid "− {name} left out"
 msgstr "− {name} utelämnad"
 
 #: src/frontend/src/components/ConversationView.vue:79
-#: src/frontend/src/components/MessageList.vue:145
+#: src/frontend/src/components/MessageList.vue:161
 #: src/frontend/src/components/ScheduledList.vue:44
 msgid "Has attachments"
 msgstr "Har bilagor"
 
 #: src/frontend/src/components/ConversationView.vue:83
-#: src/frontend/src/components/MessageList.vue:150
+#: src/frontend/src/components/MessageList.vue:166
 msgid "Encrypted"
 msgstr "Krypterat"
 
 #: src/frontend/src/components/ConversationView.vue:83
-#: src/frontend/src/components/MessageList.vue:150
+#: src/frontend/src/components/MessageList.vue:166
 msgid "Signed"
 msgstr "Signerat"
 
@@ -1356,7 +1367,7 @@ msgstr[0] "{count} nytt"
 msgstr[1] "{count} nya"
 
 #: src/frontend/src/components/ConversationView.vue:203
-#: src/frontend/src/components/MessageList.vue:390
+#: src/frontend/src/components/MessageList.vue:407
 #: src/frontend/src/folderUses.js:17
 msgid "Inbox"
 msgstr "Inkorg"
@@ -1387,7 +1398,7 @@ msgstr "Jag"
 
 #: src/frontend/src/components/ConversationView.vue:221
 #: src/frontend/src/components/MessageCard.vue:467
-#: src/frontend/src/components/MessageList.vue:654
+#: src/frontend/src/components/MessageList.vue:671
 #: src/frontend/src/store/notifications.js:78
 msgid "Unknown sender"
 msgstr "Okänd avsändare"
@@ -2279,14 +2290,14 @@ msgid "Show in original colours"
 msgstr "Visa i originalfärger"
 
 #: src/frontend/src/components/MessageCard.vue:102
-#: src/frontend/src/components/MessageList.vue:180
-#: src/frontend/src/components/MessageList.vue:181
+#: src/frontend/src/components/MessageList.vue:196
+#: src/frontend/src/components/MessageList.vue:197
 msgid "More actions"
 msgstr "Fler åtgärder"
 
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:174
-#: src/frontend/src/components/MessageList.vue:175
+#: src/frontend/src/components/MessageList.vue:190
+#: src/frontend/src/components/MessageList.vue:191
 #: src/frontend/src/components/MessageMenu.vue:44
 msgid "Remove flag"
 msgstr "Ta bort flagga"
@@ -2325,8 +2336,8 @@ msgid "Download message (.eml)"
 msgstr "Ladda ned meddelandet (.eml)"
 
 #: src/frontend/src/components/MessageCard.vue:177
-#: src/frontend/src/components/MessageList.vue:143
-#: src/frontend/src/components/MessageList.vue:241
+#: src/frontend/src/components/MessageList.vue:159
+#: src/frontend/src/components/MessageList.vue:258
 #: src/frontend/src/store/unified.js:25
 msgid "Flagged"
 msgstr "Flaggade"
@@ -2427,6 +2438,7 @@ msgid "Could not open the draft: {error}"
 msgstr "Det gick inte att öppna utkastet: {error}"
 
 #: src/frontend/src/components/MessageList.vue:4
+#: src/frontend/src/components/SettingsDialog.vue:170
 #: src/frontend/src/store/shortcuts.js:25
 msgid "Search"
 msgstr "Sök"
@@ -2450,12 +2462,12 @@ msgstr[0] "{count} markerat"
 msgstr[1] "{count} markerade"
 
 #: src/frontend/src/components/MessageList.vue:52
-#: src/frontend/src/components/MessageList.vue:239
+#: src/frontend/src/components/MessageList.vue:256
 msgid "All"
 msgstr "Alla"
 
 #: src/frontend/src/components/MessageList.vue:55
-#: src/frontend/src/components/SettingsDialog.vue:253
+#: src/frontend/src/components/SettingsDialog.vue:263
 msgid "None"
 msgstr "Inga"
 
@@ -2468,143 +2480,159 @@ msgstr "Inga"
 msgid "Done"
 msgstr "Klar"
 
-#: src/frontend/src/components/MessageList.vue:62
+#: src/frontend/src/components/MessageList.vue:63
+msgid "Search for “{text}”, worked out by the Assistant. Change the search above, or:"
+msgstr "Sökning efter ”{text}”, framtagen av Assistenten. Ändra sökningen ovan, eller:"
+
+#: src/frontend/src/components/MessageList.vue:65
+msgid "Change the description"
+msgstr "Ändra beskrivningen"
+
+#: src/frontend/src/components/MessageList.vue:70
+msgid "Finds words in the text of indexed mail (Settings → Search), and in subjects, senders and recipients of other loaded mail."
+msgstr "Hittar ord i texten i indexerad e-post (Inställningar → Sök) och i ämnen, avsändare och mottagare i annan inläst e-post."
+
+#: src/frontend/src/components/MessageList.vue:71
 msgid "Finds subjects, senders and recipients of messages this app has already loaded. To search message text and older mail, search a single folder."
 msgstr "Hittar ämnen, avsändare och mottagare för meddelanden som appen redan har läst in. Sök i en enskild mapp för att söka i meddelandetext och äldre e-post."
 
-#: src/frontend/src/components/MessageList.vue:68
+#: src/frontend/src/components/MessageList.vue:77
 msgid "{account}: {error} Showing the messages loaded before."
 msgstr "{account}: {error} Visar meddelandena som lästes in tidigare."
 
-#: src/frontend/src/components/MessageList.vue:74
+#: src/frontend/src/components/MessageList.vue:81
+msgid "The Assistant is working out the search …"
+msgstr "Assistenten tar fram sökningen …"
+
+#: src/frontend/src/components/MessageList.vue:90
 msgid "Search failed"
 msgstr "Sökningen misslyckades"
 
-#: src/frontend/src/components/MessageList.vue:74
+#: src/frontend/src/components/MessageList.vue:90
 msgid "Could not load the messages"
 msgstr "Det gick inte att läsa in meddelandena"
 
-#: src/frontend/src/components/MessageList.vue:83
+#: src/frontend/src/components/MessageList.vue:99
 msgid "Search results"
 msgstr "Sökresultat"
 
-#: src/frontend/src/components/MessageList.vue:83
+#: src/frontend/src/components/MessageList.vue:99
 msgid "Messages"
 msgstr "Meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:122
+#: src/frontend/src/components/MessageList.vue:138
 msgid "Selected"
 msgstr "Markerade"
 
-#: src/frontend/src/components/MessageList.vue:133
+#: src/frontend/src/components/MessageList.vue:149
 msgid "{count} message in this conversation"
 msgid_plural "{count} messages in this conversation"
 msgstr[0] "{count} meddelande i den här konversationen"
 msgstr[1] "{count} meddelanden i den här konversationen"
 
-#: src/frontend/src/components/MessageList.vue:144
+#: src/frontend/src/components/MessageList.vue:160
 msgid "Answered"
 msgstr "Besvarat"
 
-#: src/frontend/src/components/MessageList.vue:200
+#: src/frontend/src/components/MessageList.vue:216
 msgid "More results"
 msgstr "Fler resultat"
 
-#: src/frontend/src/components/MessageList.vue:200
+#: src/frontend/src/components/MessageList.vue:216
 msgid "Load older messages"
 msgstr "Läs in äldre meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:240
+#: src/frontend/src/components/MessageList.vue:257
 #: src/frontend/src/store/unified.js:24
 msgid "Unread"
 msgstr "Olästa"
 
-#: src/frontend/src/components/MessageList.vue:329
+#: src/frontend/src/components/MessageList.vue:346
 msgid "First {count} results"
 msgstr "De första {count} resultaten"
 
-#: src/frontend/src/components/MessageList.vue:336
+#: src/frontend/src/components/MessageList.vue:353
 msgid "{count} result"
 msgid_plural "{count} results"
 msgstr[0] "{count} resultat"
 msgstr[1] "{count} resultat"
 
-#: src/frontend/src/components/MessageList.vue:349
+#: src/frontend/src/components/MessageList.vue:366
 msgid "No messages found"
 msgstr "Inga meddelanden hittades"
 
-#: src/frontend/src/components/MessageList.vue:353
-#: src/frontend/src/components/MessageList.vue:362
+#: src/frontend/src/components/MessageList.vue:370
+#: src/frontend/src/components/MessageList.vue:379
 msgid "No messages tagged {tag}"
 msgstr "Inga meddelanden taggade med {tag}"
 
-#: src/frontend/src/components/MessageList.vue:356
-#: src/frontend/src/components/MessageList.vue:375
+#: src/frontend/src/components/MessageList.vue:373
+#: src/frontend/src/components/MessageList.vue:392
 msgid "No unread messages"
 msgstr "Inga olästa meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:357
-#: src/frontend/src/components/MessageList.vue:376
+#: src/frontend/src/components/MessageList.vue:374
+#: src/frontend/src/components/MessageList.vue:393
 msgid "No flagged messages"
 msgstr "Inga flaggade meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:358
+#: src/frontend/src/components/MessageList.vue:375
 msgid "No messages with attachments"
 msgstr "Inga meddelanden med bilagor"
 
-#: src/frontend/src/components/MessageList.vue:365
+#: src/frontend/src/components/MessageList.vue:382
 msgid "No open tasks made from messages"
 msgstr "Inga öppna uppgifter skapade från meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:369
+#: src/frontend/src/components/MessageList.vue:386
 msgid "No messages in your inboxes"
 msgstr "Inga meddelanden i dina inkorgar"
 
-#: src/frontend/src/components/MessageList.vue:370
+#: src/frontend/src/components/MessageList.vue:387
 msgid "No drafts"
 msgstr "Inga utkast"
 
-#: src/frontend/src/components/MessageList.vue:371
+#: src/frontend/src/components/MessageList.vue:388
 msgid "No sent messages"
 msgstr "Inga skickade meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:372
+#: src/frontend/src/components/MessageList.vue:389
 msgid "No archived messages"
 msgstr "Inga arkiverade meddelanden"
 
-#: src/frontend/src/components/MessageList.vue:373
+#: src/frontend/src/components/MessageList.vue:390
 msgid "No junk"
 msgstr "Ingen skräppost"
 
-#: src/frontend/src/components/MessageList.vue:374
+#: src/frontend/src/components/MessageList.vue:391
 msgid "Trash is empty"
 msgstr "Papperskorgen är tom"
 
-#: src/frontend/src/components/MessageList.vue:379
+#: src/frontend/src/components/MessageList.vue:396
 msgid "No messages in this folder"
 msgstr "Inga meddelanden i den här mappen"
 
-#: src/frontend/src/components/MessageList.vue:614
+#: src/frontend/src/components/MessageList.vue:631
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:19
 #: src/frontend/src/store/tasks.js:188
 #: src/frontend/src/store/tasks.js:271
 msgid "Today"
 msgstr "Idag"
 
-#: src/frontend/src/components/MessageList.vue:617
+#: src/frontend/src/components/MessageList.vue:634
 #: src/frontend/src/store/tasks.js:275
 msgid "Yesterday"
 msgstr "Igår"
 
-#: src/frontend/src/components/MessageList.vue:623
+#: src/frontend/src/components/MessageList.vue:640
 msgid "Last week"
 msgstr "Förra veckan"
 
-#: src/frontend/src/components/MessageList.vue:659
+#: src/frontend/src/components/MessageList.vue:676
 msgid "me"
 msgstr "jag"
 
-#: src/frontend/src/components/MessageList.vue:673
+#: src/frontend/src/components/MessageList.vue:690
 #: src/frontend/src/components/MessageSourceDialog.vue:10
 #: src/frontend/src/components/MessageView.vue:18
 #: src/frontend/src/components/RulesDialog.vue:40
@@ -2827,71 +2855,95 @@ msgid "Users can have messages and conversations summarized, translated and chec
 msgstr "Användarna kan låta sammanfatta, översätta och bedrägerikontrollera meddelanden och konversationer, och få hjälp att skriva och skriva om. Texten skickas till den AI-leverantör som har ställts in för Nextcloud Assistent (Administrationsinställningar → Artificiell intelligens) bara när de ber om det. Inget erbjuds så länge ingen leverantör är inställd."
 
 #: src/frontend/src/components/OAuthSettingsDialog.vue:32
+msgid "Search index"
+msgstr "Sökindex"
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:38
+msgid "Index message text for the search across all accounts"
+msgstr "Indexera meddelandetext för sökning i alla konton"
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:41
+msgid "Keeps the text of users’ mail in a search index on this server (in the app’s storage), so searches find words in messages, not only in subjects and addresses. Users can turn it off and narrow it for each account. Turning it off here deletes the index."
+msgstr "Sparar texten i användarnas e-post i ett sökindex på den här servern (i appens lagring), så att sökningar hittar ord i meddelanden, inte bara i ämnen och adresser. Användare kan stänga av det och begränsa det för varje konto. Stängs det av här raderas indexet."
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:45
+msgid "How far back (default and longest)"
+msgstr "Hur långt bakåt (standard och längst)"
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:53
+msgid "Left out unless users choose otherwise"
+msgstr "Utelämnas om inte användare väljer annat"
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:63
+msgid "{count} messages in {folders} folders, {size} on disk."
+msgstr "{count} meddelanden i {folders} mappar, {size} på disk."
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:66
 msgid "Sign-in providers"
 msgstr "Inloggningsleverantörer"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:34
+#: src/frontend/src/components/OAuthSettingsDialog.vue:68
 msgid "Let users add Google and Microsoft accounts by signing in, instead of typing app passwords. Register Sockless Mail as a web application with the provider, allow this callback URL, and enter the client id and secret here."
 msgstr "Låt användarna lägga till Google- och Microsoft-konton genom att logga in, i stället för att skriva in applösenord. Registrera Sockless Mail som en webbapplikation hos leverantören, tillåt den här återanrops-URL:en och ange klient-id och hemlighet här."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:37
+#: src/frontend/src/components/OAuthSettingsDialog.vue:71
 msgid "Callback URL to register"
 msgstr "Återanrops-URL att registrera"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:51
+#: src/frontend/src/components/OAuthSettingsDialog.vue:85
 msgid "enabled"
 msgstr "aktiverad"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:51
+#: src/frontend/src/components/OAuthSettingsDialog.vue:85
 msgid "not set up"
 msgstr "inte inställd"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:54
+#: src/frontend/src/components/OAuthSettingsDialog.vue:88
 msgid "Client id"
 msgstr "Klient-id"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:56
+#: src/frontend/src/components/OAuthSettingsDialog.vue:90
 msgid "Leave empty and save to turn this provider off."
 msgstr "Lämna tomt och spara för att stänga av den här leverantören."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:59
+#: src/frontend/src/components/OAuthSettingsDialog.vue:93
 msgid "Client secret"
 msgstr "Klienthemlighet"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:62
+#: src/frontend/src/components/OAuthSettingsDialog.vue:96
 msgid "Stored encrypted. Leave empty to keep it."
 msgstr "Sparas krypterad. Lämna tomt för att behålla den."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:66
+#: src/frontend/src/components/OAuthSettingsDialog.vue:100
 msgid "Tenant"
 msgstr "Klientorganisation"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:68
+#: src/frontend/src/components/OAuthSettingsDialog.vue:102
 msgid "“common” for work and personal accounts, “organizations”, “consumers”, or your tenant id."
 msgstr "”common” för jobb- och privatkonton, ”organizations”, ”consumers” eller ditt klientorganisations-id."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:71
+#: src/frontend/src/components/OAuthSettingsDialog.vue:105
 msgid "Callback URL"
 msgstr "Återanrops-URL"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:73
+#: src/frontend/src/components/OAuthSettingsDialog.vue:107
 msgid "Exactly as registered with the provider."
 msgstr "Exakt som den är registrerad hos leverantören."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:80
+#: src/frontend/src/components/OAuthSettingsDialog.vue:114
 msgid "Save {provider}"
 msgstr "Spara {provider}"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:124
-#: src/frontend/src/components/OAuthSettingsDialog.vue:161
+#: src/frontend/src/components/OAuthSettingsDialog.vue:162
+#: src/frontend/src/components/OAuthSettingsDialog.vue:199
 msgid "Could not save: {error}"
 msgstr "Det gick inte att spara: {error}"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:155
+#: src/frontend/src/components/OAuthSettingsDialog.vue:193
 msgid "{provider} sign-in saved"
 msgstr "Inloggning med {provider} sparades"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:156
+#: src/frontend/src/components/OAuthSettingsDialog.vue:194
 msgid "{provider} sign-in turned off"
 msgstr "Inloggning med {provider} stängdes av"
 
@@ -3506,6 +3558,79 @@ msgstr "Inte skickat. Meddelandet är tillbaka i Utkast."
 msgid "Keep it scheduled"
 msgstr "Behåll det schemalagt"
 
+#: src/frontend/src/components/SearchIndexSettings.vue:12
+msgid "Index the mail of {name}"
+msgstr "Indexera e-posten i {name}"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:14
+msgid "Index"
+msgstr "Indexera"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:18
+msgid "Loading …"
+msgstr "Läser in …"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:24
+msgid "The administrator turned the search index off."
+msgstr "Administratören har stängt av sökindexet."
+
+#: src/frontend/src/components/SearchIndexSettings.vue:31
+msgid "How far back"
+msgstr "Hur långt bakåt"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:34
+msgid "Default ({range})"
+msgstr "Standard ({range})"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:42
+msgid "Leave out"
+msgstr "Utelämna"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:54
+msgid "Back to the default"
+msgstr "Tillbaka till standard"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:58
+msgid "{count} other folder left out"
+msgid_plural "{count} other folders left out"
+msgstr[0] "{count} annan mapp utelämnad"
+msgstr[1] "{count} andra mappar utelämnade"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:71
+msgid "Not indexed: the search across all accounts finds subjects, senders and recipients of loaded mail only."
+msgstr "Inte indexerat: sökningen i alla konton hittar bara ämnen, avsändare och mottagare i inläst e-post."
+
+#: src/frontend/src/components/SearchIndexSettings.vue:104
+msgid "{count} message indexed"
+msgid_plural "{count} messages indexed"
+msgstr[0] "{count} meddelande indexerat"
+msgstr[1] "{count} meddelanden indexerade"
+
+#: src/frontend/src/components/SearchIndexSettings.vue:106
+msgid "{count}. The last attempt could not reach the mail server."
+msgstr "{count}. Senaste försöket nådde inte e-postservern."
+
+#: src/frontend/src/components/SearchIndexSettings.vue:109
+msgid "{count}. Indexing starts within a few minutes."
+msgstr "{count}. Indexeringen startar inom några minuter."
+
+#: src/frontend/src/components/SearchIndexSettings.vue:112
+msgid "{count}, {pending} more to go."
+msgid_plural "{count}, {pending} more to go."
+msgstr[0] "{count}, {pending} kvar."
+msgstr[1] "{count}, {pending} kvar."
+
+#: src/frontend/src/components/SearchIndexSettings.vue:113
+msgid "{count}, up to date."
+msgstr "{count}, uppdaterat."
+
+#: src/frontend/src/components/SearchIndexSettings.vue:121
+#: src/frontend/src/components/SettingsDialog.vue:226
+#: src/frontend/src/components/SettingsDialog.vue:237
+#: src/frontend/src/components/SettingsDialog.vue:254
+msgid "Could not save the change: {error}"
+msgstr "Det gick inte att spara ändringen: {error}"
+
 #: src/frontend/src/components/SendLaterDialog.vue:12
 msgid "Date and time"
 msgstr "Datum och tid"
@@ -3730,61 +3855,59 @@ msgstr "Konversationer"
 msgid "Show notifications for new mail of {name}"
 msgstr "Visa aviseringar för ny e-post i {name}"
 
-#: src/frontend/src/components/SettingsDialog.vue:168
+#: src/frontend/src/components/SettingsDialog.vue:172
+msgid "The search across all accounts looks into the text of indexed mail. The index is kept on this server; leave out what you never need to find."
+msgstr "Sökningen i alla konton letar i texten i indexerad e-post. Indexet sparas på den här servern; utelämna det du aldrig behöver hitta."
+
+#: src/frontend/src/components/SettingsDialog.vue:177
 msgid "Encryption"
 msgstr "Kryptering"
 
-#: src/frontend/src/components/SettingsDialog.vue:216
-#: src/frontend/src/components/SettingsDialog.vue:227
-#: src/frontend/src/components/SettingsDialog.vue:244
-msgid "Could not save the change: {error}"
-msgstr "Det gick inte att spara ändringen: {error}"
-
-#: src/frontend/src/components/SettingsDialog.vue:235
+#: src/frontend/src/components/SettingsDialog.vue:245
 msgid "This browser does not show notifications from a page."
 msgstr "Den här webbläsaren visar inte aviseringar från en sida."
 
-#: src/frontend/src/components/SettingsDialog.vue:251
+#: src/frontend/src/components/SettingsDialog.vue:261
 msgid "New mail since you last looked"
 msgstr "Ny e-post sedan du senast tittade"
 
-#: src/frontend/src/components/SettingsDialog.vue:251
+#: src/frontend/src/components/SettingsDialog.vue:261
 msgid "Unread mail that arrived while Sockless Mail was not in front, on any device"
 msgstr "Oläst e-post som kom medan Sockless Mail inte var i förgrunden, på valfri enhet"
 
-#: src/frontend/src/components/SettingsDialog.vue:252
+#: src/frontend/src/components/SettingsDialog.vue:262
 msgid "All unread mail"
 msgstr "All oläst e-post"
 
-#: src/frontend/src/components/SettingsDialog.vue:257
+#: src/frontend/src/components/SettingsDialog.vue:267
 msgid "Small, docked at the bottom"
 msgstr "Litet, dockat längst ned"
 
-#: src/frontend/src/components/SettingsDialog.vue:258
+#: src/frontend/src/components/SettingsDialog.vue:268
 msgid "Large, over the mailbox"
 msgstr "Stort, över postlådan"
 
-#: src/frontend/src/components/SettingsDialog.vue:259
+#: src/frontend/src/components/SettingsDialog.vue:269
 msgid "In a separate window"
 msgstr "I ett separat fönster"
 
-#: src/frontend/src/components/SettingsDialog.vue:263
+#: src/frontend/src/components/SettingsDialog.vue:273
 msgid "Keep it as a draft"
 msgstr "Behåll det som utkast"
 
-#: src/frontend/src/components/SettingsDialog.vue:263
+#: src/frontend/src/components/SettingsDialog.vue:273
 msgid "Saved in Drafts, to continue later"
 msgstr "Sparas i Utkast, för att fortsätta senare"
 
-#: src/frontend/src/components/SettingsDialog.vue:264
+#: src/frontend/src/components/SettingsDialog.vue:274
 msgid "Ask"
 msgstr "Fråga"
 
-#: src/frontend/src/components/SettingsDialog.vue:265
+#: src/frontend/src/components/SettingsDialog.vue:275
 msgid "Discard it"
 msgstr "Kasta det"
 
-#: src/frontend/src/components/SettingsDialog.vue:265
+#: src/frontend/src/components/SettingsDialog.vue:275
 msgid "The saved draft is deleted too"
 msgstr "Det sparade utkastet tas också bort"
 
@@ -4113,40 +4236,40 @@ msgstr "Mappen {name} togs bort"
 msgid "Deleting the folder"
 msgstr "Borttagning av mappen"
 
-#: src/frontend/src/store/assistant.js:32
+#: src/frontend/src/store/assistant.js:34
 msgid "Neutral"
 msgstr "Neutral"
 
-#: src/frontend/src/store/assistant.js:33
+#: src/frontend/src/store/assistant.js:35
 msgid "Friendly"
 msgstr "Vänlig"
 
-#: src/frontend/src/store/assistant.js:34
+#: src/frontend/src/store/assistant.js:36
 msgid "Formal"
 msgstr "Formell"
 
-#: src/frontend/src/store/assistant.js:35
+#: src/frontend/src/store/assistant.js:37
 msgid "Concise"
 msgstr "Koncis"
 
-#: src/frontend/src/store/assistant.js:36
+#: src/frontend/src/store/assistant.js:38
 msgid "Warm"
 msgstr "Varm"
 
-#: src/frontend/src/store/assistant.js:37
+#: src/frontend/src/store/assistant.js:39
 msgid "Apologetic"
 msgstr "Ursäktande"
 
-#: src/frontend/src/store/assistant.js:38
+#: src/frontend/src/store/assistant.js:40
 msgid "Confident"
 msgstr "Självsäker"
 
-#: src/frontend/src/store/assistant.js:39
+#: src/frontend/src/store/assistant.js:41
 msgid "Enthusiastic"
 msgstr "Entusiastisk"
 
-#: src/frontend/src/store/assistant.js:378
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:469
+#: src/frontend/src/store/assistant.js:407
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:496
 msgid "The Assistant task no longer exists."
 msgstr "Assistentens uppgift finns inte längre."
 
@@ -4367,6 +4490,26 @@ msgstr "Till {names}"
 #: src/frontend/src/store/scheduled.js:141
 msgid "The message could not be sent."
 msgstr "Meddelandet kunde inte skickas."
+
+#: src/frontend/src/store/search.js:237
+msgid "The Assistant gave no search."
+msgstr "Assistenten gav ingen sökning."
+
+#: src/frontend/src/store/searchIndex.js:22
+msgid "All mail"
+msgstr "All e-post"
+
+#: src/frontend/src/store/searchIndex.js:31
+msgid "The last year"
+msgstr "Senaste året"
+
+#: src/frontend/src/store/searchIndex.js:31
+msgid "The last {count} years"
+msgstr "Senaste {count} åren"
+
+#: src/frontend/src/store/searchIndex.js:32
+msgid "The last {count} months"
+msgstr "Senaste {count} månaderna"
 
 #: src/frontend/src/store/sendLater.js:20
 msgid "Tomorrow morning"
@@ -4690,9 +4833,19 @@ msgstr "Högst {max} utfällda mappar per konto."
 msgid "Not a folder id."
 msgstr "Inte ett mapp-id."
 
-#: src/SocklessMail.Api/Api/AccountEndpoints.cs:92
+#: src/SocklessMail.Api/Api/AccountEndpoints.cs:101
 msgid "The list must contain each of your accounts exactly once."
 msgstr "Listan måste innehålla vart och ett av dina konton exakt en gång."
+
+#: src/SocklessMail.Api/Api/AdminEndpoints.cs:24
+#: src/SocklessMail.Api/Search/IndexSettings.cs:105
+msgid "Choose between 0 (all mail) and {max} months."
+msgstr "Välj mellan 0 (all e-post) och {max} månader."
+
+#: src/SocklessMail.Api/Api/AdminEndpoints.cs:32
+#: src/SocklessMail.Api/Search/IndexSettings.cs:110
+msgid "\"{use}\" is not a kind of folder."
+msgstr "”{use}” är ingen mapptyp."
 
 #: src/SocklessMail.Api/Api/ComposeEndpoints.cs:35
 msgid "Attachments may be at most {megabytes} MB."
@@ -4739,20 +4892,20 @@ msgstr "Välj mellan 1 och {max} konton."
 msgid "Nextcloud did not answer as expected. Try again later."
 msgstr "Nextcloud svarade inte som väntat. Försök igen senare."
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:211
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:242
 msgid "Ask for at most {max} conversations."
 msgstr "Fråga efter högst {max} konversationer."
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:252
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:283
 msgid "Choose a filter."
 msgstr "Välj ett filter."
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:309
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:360
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:388
 msgid "The stored password cannot be decrypted. Enter it again in the account settings."
 msgstr "Det sparade lösenordet kan inte dekrypteras. Ange det igen i kontoinställningarna."
 
-#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:328
+#: src/SocklessMail.Api/Api/MailboxEndpoints.cs:379
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:390
 msgid "The mail server refused the request."
 msgstr "E-postservern avvisade begäran."
@@ -4822,53 +4975,57 @@ msgstr "Taggen kunde inte tas bort från {count} meddelanden. Försök igen sena
 msgid "Outlook could not remove the category for {account}: {error}"
 msgstr "Outlook kunde inte ta bort kategorin för {account}: {error}"
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:127
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:182
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:133
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:188
 msgid "Choose one of the offered tones."
 msgstr "Välj en av de erbjudna tonerna."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:135
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:141
 msgid "Say what the message should be about."
 msgstr "Säg vad meddelandet ska handla om."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:157
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:194
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:163
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:200
 msgid "Say how the text should change."
 msgstr "Säg hur texten ska ändras."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:166
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:172
 msgid "There is no text to rewrite."
 msgstr "Det finns ingen text att skriva om."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:241
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:244
+msgid "Describe the email you are looking for."
+msgstr "Beskriv mejlet du letar efter."
+
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:268
 msgid "Encrypted messages are not given to the Assistant."
 msgstr "Krypterade meddelanden lämnas inte till Assistenten."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:275
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:302
 msgid "Choose one of the offered languages."
 msgstr "Välj ett av de erbjudna språken."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:334
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:361
 msgid "This is too long for the Assistant (at most {max} characters)."
 msgstr "Det här är för långt för Assistenten (högst {max} tecken)."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:409
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:436
 msgid "Too many Assistant requests. Try again in a minute or two."
 msgstr "För många förfrågningar till Assistenten. Försök igen om en minut eller två."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:411
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:438
 msgid "Nextcloud did not accept the Assistant request."
 msgstr "Nextcloud godtog inte förfrågan till Assistenten."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:416
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:443
 msgid "Nextcloud could not be reached."
 msgstr "Nextcloud kunde inte nås."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:458
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:485
 msgid "Your administrator turned the Assistant off for mail."
 msgstr "Din administratör har stängt av Assistenten för e-post."
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:463
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:490
 msgid "The Nextcloud Assistant cannot do this here: no AI provider is set up for it."
 msgstr "Nextcloud Assistent kan inte göra det här: ingen AI-leverantör är inställd för den."
 
@@ -5229,7 +5386,7 @@ msgid "Enter a folder name."
 msgstr "Ange ett mappnamn."
 
 #: src/SocklessMail.Api/Mailbox/MailboxService.Actions.cs:289
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:23
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:111
 #: src/SocklessMail.Api/Rules/RuleStore.cs:187
 #: src/SocklessMail.Api/Rules/RuleStore.cs:277
 msgid "Use at most {max} characters."
@@ -5340,20 +5497,20 @@ msgstr "En tagg kan inte läggas till och tas bort samtidigt."
 msgid "This folder cannot keep tags."
 msgstr "Den här mappen kan inte spara taggar."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:486
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:511
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:483
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:508
 msgid "The calendar data is too large."
 msgstr "Kalenderdatan är för stor."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:677
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:674
 msgid "This message is too long to show in full. Download it to read the rest."
 msgstr "Meddelandet är för långt för att visas i sin helhet. Ladda ner det för att läsa resten."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:704
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:701
 msgid "Not part of the encrypted message: anyone could have added this text."
 msgstr "Inte en del av det krypterade meddelandet: vem som helst kan ha lagt till den här texten."
 
-#: src/SocklessMail.Api/Mailbox/MailboxService.cs:705
+#: src/SocklessMail.Api/Mailbox/MailboxService.cs:702
 msgid "Not part of the signed message: anyone could have added this text."
 msgstr "Inte en del av det signerade meddelandet: vem som helst kan ha lagt till den här texten."
 
@@ -5361,17 +5518,25 @@ msgstr "Inte en del av det signerade meddelandet: vem som helst kan ha lagt till
 msgid "Use unread, flagged or attachments."
 msgstr "Använd unread, flagged eller attachments."
 
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:33
-msgid "Enter something to search for."
-msgstr "Ange något att söka efter."
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:171
+msgid "{operator} does not know \"{value}\"."
+msgstr "{operator} känner inte till ”{value}”."
 
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:38
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:186
 msgid "Use at most {max} search words."
 msgstr "Använd högst {max} sökord."
 
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:205
+msgid "Enter something to search for."
+msgstr "Ange något att söka efter."
+
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:253
+msgid "Write the date for {operator} as YYYY-MM-DD."
+msgstr "Skriv datumet för {operator} som ÅÅÅÅ-MM-DD."
+
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:64
 #: src/SocklessMail.Api/Mailbox/UnifiedFolders.cs:280
-#: src/SocklessMail.Api/Tags/TagFolders.cs:204
+#: src/SocklessMail.Api/Tags/TagFolders.cs:201
 msgid "The cursor is not valid."
 msgstr "Markören är inte giltig."
 
@@ -5552,6 +5717,10 @@ msgstr "Välj en veckodag."
 #: src/SocklessMail.Api/Scheduling/SendLaterPresets.cs:120
 msgid "Days of the week are 0 (Sunday) to 6 (Saturday)."
 msgstr "Veckodagarna är 0 (söndag) till 6 (lördag)."
+
+#: src/SocklessMail.Api/Search/IndexSettings.cs:115
+msgid "Choose at most 500 folders."
+msgstr "Välj högst 500 mappar."
 
 #: src/SocklessMail.Api/Tags/GraphClient.cs:145
 msgid "Microsoft Graph could not be reached."

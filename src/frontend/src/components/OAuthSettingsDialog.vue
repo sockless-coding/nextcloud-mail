@@ -29,6 +29,40 @@
 			<p class="oauth-settings__hint">
 				{{ t('sockless_mail', 'Users can have messages and conversations summarized, translated and checked for scams, and get help writing and rewriting. Only when they ask, the text goes to the AI provider set up for the Nextcloud Assistant (Administration settings → Artificial intelligence). Nothing is offered while no provider is set up.') }}
 			</p>
+			<h2>{{ t('sockless_mail', 'Search index') }}</h2>
+			<NcCheckboxRadioSwitch v-if="settings"
+				:model-value="settings.searchIndex"
+				:loading="savingSettings"
+				type="switch"
+				@update:model-value="(value) => saveSettings({ searchIndex: value })">
+				{{ t('sockless_mail', 'Index message text for the search across all accounts') }}
+			</NcCheckboxRadioSwitch>
+			<p class="oauth-settings__hint">
+				{{ t('sockless_mail', 'Keeps the text of users’ mail in a search index on this server (in the app’s storage), so searches find words in messages, not only in subjects and addresses. Users can turn it off and narrow it for each account. Turning it off here deletes the index.') }}
+			</p>
+			<template v-if="settings?.searchIndex">
+				<label class="oauth-settings__field">
+					<span>{{ t('sockless_mail', 'How far back (default and longest)') }}</span>
+					<select :value="settings.searchIndexMonths" :disabled="savingSettings" @change="saveSettings({ searchIndexMonths: Number($event.target.value) })">
+						<option v-for="months in MONTH_CHOICES" :key="months" :value="months">
+							{{ monthsText(months) }}
+						</option>
+					</select>
+				</label>
+				<fieldset class="oauth-settings__uses">
+					<legend>{{ t('sockless_mail', 'Left out unless users choose otherwise') }}</legend>
+					<NcCheckboxRadioSwitch v-for="use in INDEX_USES"
+						:key="use"
+						:model-value="settings.searchIndexExcluded.includes(use)"
+						:disabled="savingSettings"
+						@update:model-value="(on) => saveSettings({ searchIndexExcluded: INDEX_USES.filter((u) => u === use ? on : settings.searchIndexExcluded.includes(u)) })">
+						{{ useName(use) }}
+					</NcCheckboxRadioSwitch>
+				</fieldset>
+				<p v-if="totals" class="oauth-settings__hint">
+					{{ t('sockless_mail', '{count} messages in {folders} folders, {size} on disk.', { count: totals.messages, folders: totals.folders, size: formatFileSize(totals.bytes) }) }}
+				</p>
+			</template>
 			<h2>{{ t('sockless_mail', 'Sign-in providers') }}</h2>
 			<p>
 				{{ t('sockless_mail', 'Let users add Google and Microsoft accounts by signing in, instead of typing app passwords. Register Sockless Mail as a web application with the provider, allow this callback URL, and enter the client id and secret here.') }}
@@ -96,7 +130,9 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { onMounted, reactive, ref } from 'vue'
+import { formatFileSize } from '../fileSize.js'
 import { loadAssistant } from '../store/assistant.js'
+import { INDEX_USES, loadIndexTotals, MONTH_CHOICES, monthsText, useName } from '../store/searchIndex.js'
 import { callbackUrl, loadAdminSettings, loadOAuthClients, saveAdminSettings, saveOAuthClient } from '../store/oauth.js'
 
 const emit = defineEmits(['close'])
@@ -112,6 +148,8 @@ const saving = ref(null)
 /** { domainAgeChecks, assistant }; null until loaded */
 const settings = ref(null)
 const savingSettings = ref(false)
+/** The whole index's size ({ messages, folders, bytes }); null until loaded. */
+const totals = ref(null)
 
 async function saveSettings(input) {
 	savingSettings.value = true
@@ -167,6 +205,7 @@ async function save(client) {
 
 onMounted(async () => {
 	loadAdminSettings().then((loaded) => { settings.value = loaded }).catch((e) => { loadError.value = e.message })
+	loadIndexTotals().then((loaded) => { totals.value = loaded }).catch(() => {})
 	try {
 		setClients(await loadOAuthClients())
 	} catch (e) {
@@ -192,6 +231,20 @@ onMounted(async () => {
 
 .oauth-settings h2:first-child {
 	margin-top: 0;
+}
+
+.oauth-settings__field span {
+	display: block;
+}
+
+.oauth-settings__uses {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12px;
+}
+
+.oauth-settings__uses legend {
+	width: 100%;
 }
 
 .oauth-settings__hint {

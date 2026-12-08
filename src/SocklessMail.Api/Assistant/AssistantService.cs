@@ -18,13 +18,13 @@ namespace SocklessMail.Api.Assistant;
 /// <see cref="Tones"/> are the provider's own tones for rewriting, when it has a task for that
 /// (otherwise <see cref="AssistantPrompts.Tones"/> apply); <see cref="Languages"/> are the
 /// translation targets (also for translating messages in the reader, when Rewrite has "translate").
-/// <see cref="CheckScam"/>: the reader's phishing and scam check.
+/// <see cref="CheckScam"/>: the reader's phishing and scam check. <see cref="Search"/>: searching in plain language.
 /// </summary>
 public sealed record AssistantDto(
     bool Available, bool Summarize, bool Write, IReadOnlyList<string> Rewrite,
-    IReadOnlyList<AssistantOption> Tones, IReadOnlyList<AssistantOption> Languages, bool CheckScam)
+    IReadOnlyList<AssistantOption> Tones, IReadOnlyList<AssistantOption> Languages, bool CheckScam, bool Search)
 {
-    public static readonly AssistantDto None = new(false, false, false, [], [], [], false);
+    public static readonly AssistantDto None = new(false, false, false, [], [], [], false, false);
 }
 
 /// <summary>
@@ -62,6 +62,11 @@ public sealed record MessageTranslationDto(AssistantTaskDto Task, bool Truncated
 /// <param name="Language">The user's language, by its English name, for the reasons ("German"); English when unusable.</param>
 public sealed record ScamCheckInput(string? Language);
 
+/// <param name="Text">What the user describes.</param>
+/// <param name="TimeZone">The user's IANA time zone, for "last month" and the like.</param>
+/// <param name="Language">The user's language by its English name, for alternative words.</param>
+public sealed record SearchRequestInput(string? Text, string? TimeZone, string? Language);
+
 public sealed record RewriteInput(string? Text, RewriteAction? Action, string? Tone, string? Language, string? Instruction);
 
 public sealed class AssistantException(string code, string message, int statusCode) : Exception(message)
@@ -77,7 +82,8 @@ public sealed class AssistantException(string code, string message, int statusCo
 /// <see cref="GetTaskAsync"/>, which is all it has without the push channel.
 /// </summary>
 public sealed partial class AssistantService(
-    NextcloudClient nextcloud, AssistantTypes types, AppSettings settings, MailboxService mailbox, AccountService accounts, AppApiOptions options)
+    NextcloudClient nextcloud, AssistantTypes types, AppSettings settings, MailboxService mailbox, AccountService accounts, AppApiOptions options,
+    TimeProvider clock)
 {
     /// <summary>Called by Nextcloud (through AppAPI, with the task's user) when one of our tasks ends.</summary>
     public const string WebhookPath = "/assistant/task-done";
@@ -109,7 +115,7 @@ public sealed partial class AssistantService(
         var languages = available.TryGetValue(TranslateType, out var translate) ? EnumValues(translate, "target_language")
             : free ? AssistantPrompts.Languages
             : [];
-        return new AssistantDto(summarize || free || rewrite.Count > 0, summarize, free, rewrite, tones, languages, free);
+        return new AssistantDto(summarize || free || rewrite.Count > 0, summarize, free, rewrite, tones, languages, free, free);
     }
 
     /// <summary>A reply, the note for a forward, or a new message, from what the user says it should say.</summary>
@@ -222,6 +228,27 @@ public sealed partial class AssistantService(
 
         var source = string.IsNullOrWhiteSpace(message.Subject) ? text : $"{message.Subject.Trim()}\n\n{text}";
         return new MessageTranslationDto(await TranslateAsync(userId, available, source, input.Language, "translate", ct), truncated);
+    }
+
+    /// <summary>A search in the app's search language (<see cref="SearchTerms"/>) for what the user describes.</summary>
+    public async Task<AssistantTaskDto> SearchRequestAsync(string userId, SearchRequestInput input, CancellationToken ct)
+    {
+        await RequireEnabledAsync(ct);
+        if (!(await types.GetAsync(nextcloud, userId, ct)).ContainsKey(FreePromptType))
+        {
+            throw Unavailable();
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Text))
+        {
+            throw Invalid("text", L.T("Describe the email you are looking for."));
+        }
+
+        CheckLength("text", input.Text, AssistantPrompts.MaxSearchRequestLength);
+        var today = Instant.FromDateTimeOffset(clock.GetUtcNow()).InZone(Zone(input.TimeZone)).Date;
+        var language = input.Language is { Length: > 0 and <= 40 } l && LanguageName().IsMatch(l) ? l : "English";
+        var prompt = AssistantPrompts.Search(input.Text, today, language);
+        return await ScheduleAsync(userId, FreePromptType, new Dictionary<string, object> { ["input"] = prompt }, "search", ct);
     }
 
     /// <summary>The Assistant's judgement whether a message is phishing or a scam (JSON, see <see cref="ScamEvidence"/>).</summary>

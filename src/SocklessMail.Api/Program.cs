@@ -124,6 +124,12 @@ builder.Services.AddHttpClient(GraphClient.HttpClientName, client => client.Time
 builder.Services.AddSingleton(new TagScannerOptions());
 builder.Services.AddSingleton<TagScanner>();
 builder.Services.AddHostedService(services => services.GetRequiredService<TagScanner>());
+builder.Services.AddSingleton<SocklessMail.Api.Search.SearchIndexStore>();
+builder.Services.AddScoped<SocklessMail.Api.Search.IndexSettings>();
+builder.Services.AddScoped<SocklessMail.Api.Search.MailSearchService>();
+builder.Services.AddSingleton(new SocklessMail.Api.Search.SearchIndexerOptions());
+builder.Services.AddSingleton<SocklessMail.Api.Search.SearchIndexer>();
+builder.Services.AddHostedService(services => services.GetRequiredService<SocklessMail.Api.Search.SearchIndexer>());
 builder.Services.AddScoped<RuleEngine>();
 builder.Services.AddSingleton(new RuleRunnerOptions());
 builder.Services.AddSingleton<RuleRunner>();

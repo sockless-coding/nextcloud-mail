@@ -15,7 +15,7 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129185304_AuthServId";
+    public override string LastMigrationId => "20261208175401_AccountIndexSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -552,6 +552,35 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("OwnerUserId");
 
                 b.ToTable("send_later_presets");
+            });
+
+        modelBuilder.Entity("SocklessMail.Api.Search.AccountIndexSettings", b =>
+            {
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ExcludedFolders")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ExcludedUses")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("Months")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("AccountId");
+
+                b.ToTable("account_index_settings");
             });
 
         modelBuilder.Entity("SocklessMail.Api.Senders.DomainAge", b =>
@@ -1132,6 +1161,15 @@ partial class MailDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("SocklessMail.Api.Scheduling.ScheduledMessage", b =>
+            {
+                b.HasOne("SocklessMail.Api.Accounts.MailAccount", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("SocklessMail.Api.Search.AccountIndexSettings", b =>
             {
                 b.HasOne("SocklessMail.Api.Accounts.MailAccount", null)
                     .WithMany()

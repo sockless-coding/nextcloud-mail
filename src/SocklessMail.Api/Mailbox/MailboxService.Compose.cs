@@ -749,7 +749,7 @@ public sealed partial class MailboxService
         }, ct);
 
     /// <summary>The message's text and HTML; each made from the other when the message has only one.</summary>
-    private static async Task<(string Text, string Html)> BodiesAsync(IMailFolder folder, UniqueId uid, IMessageSummary summary, CancellationToken ct)
+    internal static async Task<(string Text, string Html)> BodiesAsync(IMailFolder folder, UniqueId uid, IMessageSummary summary, CancellationToken ct)
     {
         var text = summary.TextBody is { } textPart && await FetchPartAsync(folder, uid, textPart, ct) is TextPart plain ? plain.Text : null;
         var html = summary.HtmlBody is { } htmlPart && await FetchPartAsync(folder, uid, htmlPart, ct) is TextPart rich ? rich.Text : null;

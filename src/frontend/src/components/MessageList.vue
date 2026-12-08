@@ -58,8 +58,17 @@
 				{{ t('sockless_mail', 'Done') }}
 			</button>
 		</div>
-		<p v-if="searching && search.source === 'cache'" class="message-list__hint">
-			{{ t('sockless_mail', 'Finds subjects, senders and recipients of messages this app has already loaded. To search message text and older mail, search a single folder.') }}
+		<p v-if="search.active && search.described" class="message-list__hint message-list__described">
+			<AssistantIcon :size="16" />
+			<span>{{ t('sockless_mail', 'Search for “{text}”, worked out by the Assistant. Change the search above, or:', { text: search.described }) }}</span>
+			<button class="message-list__hint-button" @click="editDescription">
+				{{ t('sockless_mail', 'Change the description') }}
+			</button>
+		</p>
+		<p v-if="searching && search.source === 'cache' && !search.loading" class="message-list__hint">
+			{{ search.indexed
+				? t('sockless_mail', 'Finds words in the text of indexed mail (Settings → Search), and in subjects, senders and recipients of other loaded mail.')
+				: t('sockless_mail', 'Finds subjects, senders and recipients of messages this app has already loaded. To search message text and older mail, search a single folder.') }}
 		</p>
 		<NcNoteCard v-for="failure in accountErrors"
 			:key="failure.accountId"
@@ -67,7 +76,14 @@
 			class="message-list__account-error">
 			{{ t('sockless_mail', '{account}: {error} Showing the messages loaded before.', { account: accountName(failure.accountId), error: failure.message }) }}
 		</NcNoteCard>
-		<div v-if="view.loading" class="message-list__center">
+		<div v-if="search.active && search.asking" class="message-list__center message-list__asking">
+			<NcLoadingIcon :size="44" />
+			<p>{{ t('sockless_mail', 'The Assistant is working out the search …') }}</p>
+			<button class="message-list__hint-button" @click="stopAsking">
+				{{ t('sockless_mail', 'Cancel') }}
+			</button>
+		</div>
+		<div v-else-if="view.loading" class="message-list__center">
 			<NcLoadingIcon :size="44" />
 		</div>
 		<NcEmptyContent v-else-if="view.error"
@@ -224,13 +240,14 @@ import { forgetMembers, groupRows, loadMembers, rowIds } from '../store/conversa
 import { layout, readingPane } from '../store/layout.js'
 import { loadMore, mailboxState, openMessage } from '../store/mailbox.js'
 import { openMessageWindow } from '../store/windows.js'
-import { filterTag, searchMore, searchState as search, setFilter } from '../store/search.js'
+import { editDescription, filterTag, searchMore, searchState as search, setFilter, stopAsking } from '../store/search.js'
 import { checkSenders, listWarning, reasonText, warningTitle } from '../store/senders.js'
 import { clearSelection, endSelectionMode, extendSelection, isSelected, pruneSelection, selectRange, selection, toggleRow } from '../store/selection.js'
 import { tagsOf, tagsState } from '../store/tags.js'
 import { now } from '../store/clock.js'
 import { dueGroup, dueTime, linkedState, taskOf } from '../store/tasks.js'
 import { loadMoreUnified, unifiedState as unified, viewOf } from '../store/unified.js'
+import AssistantIcon from './AssistantIcon.vue'
 import MessageMenu from './MessageMenu.vue'
 import DueChip from './DueChip.vue'
 import TagChips from './TagChips.vue'
@@ -886,6 +903,27 @@ onBeforeUnmount(() => observer?.disconnect())
 	margin: 0 16px 6px;
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
+}
+
+.message-list__described {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.message-list__hint-button {
+	min-height: 0;
+	margin: 0;
+	padding: 2px 8px;
+	font-size: inherit;
+}
+
+.message-list__asking {
+	align-items: center;
+	flex-direction: column;
+	gap: 8px;
+	color: var(--color-text-maxcontrast);
 }
 
 .message-list__account-error {
