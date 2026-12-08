@@ -7,6 +7,19 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.65.2] - 2026-12-08
+
+### Changed
+- Dependency updates: Entity Framework Core 11.0.1 (and the `dotnet-ef` tool), HtmlSanitizer
+  11.0.75, @nextcloud/vue 9.15.0, Vue 3.5.47, Tiptap 3.35.2, Vite 8.4.2 and @vitejs/plugin-vue
+  6.1.1; test packages ASP.NET Core 11.0.1, Microsoft.NET.Test.Sdk 18.13.0, xunit.v3 4.0.4,
+  xunit.runner.visualstudio 4.0.2 and playwright-core 1.65.2.
+
+### Security
+- Front-end build: `ws` updated past the pong-flood advisory (GHSA-37g9-w4hg-h9qr), and
+  `minimatch` forced to 11.0.12 (webdav pins 11.0.3) for GHSA-cf2h-pxjq-68xw,
+  GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75.
+
 ## [0.65.1] - 2026-12-08
 
 ### Fixed
