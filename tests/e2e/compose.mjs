@@ -4,7 +4,7 @@
 import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { accountAction, check, folderNames, folderRow, messageRows, openAccount, start } from './lib.mjs'
+import { accountAction, check, folderNames, folderRow, messageRows, openAccount, QUOTE, setConversations, start } from './lib.mjs'
 
 const { page, step, finish } = await start()
 const suffix = Date.now().toString().slice(-6)
@@ -54,6 +54,8 @@ async function sendAndWait(dialog) {
 
 await openAccount(page, /^Alice/)
 const aliceName = (await page.locator('.folder-pane__account-name').innerText()).trim()
+// One row per message: the steps open the original and its reply by their own subjects.
+const hadConversations = await setConversations(page, aliceName, false)
 await openFolder('Inbox')
 
 // Keep a copy in Sent: create the folder if the dev mailbox has none yet.
@@ -94,7 +96,7 @@ dialog = composerDialog()
 await dialog.waitFor()
 check(await dialog.getByLabel('Subject').inputValue() === `Re: ${subject}`, 'reply subject is "Re: …"')
 check((await dialog.getByRole('group', { name: 'To recipients' }).locator('.recipients__chip').first().getAttribute('title')) === 'alice@example.test', 'reply goes to the sender')
-check((await dialog.locator('.ProseMirror blockquote').innerText()).includes('Hello from the e2e check.'), 'the original is quoted')
+check((await dialog.locator('.ProseMirror').locator(QUOTE).first().innerText()).includes('Hello from the e2e check.'), 'the original is quoted')
 await dialog.getByLabel('Message').press('Control+Home')
 await dialog.getByLabel('Message').pressSequentially('Thanks!')
 await sendAndWait(dialog)
@@ -117,4 +119,5 @@ await openFolder('Sent')
 check(await until(async () => await exactItem(subject).count() > 0 && await exactItem(`Re: ${subject}`).count() > 0 && await exactItem(`Fwd: ${subject}`).count() > 0),
 	'all three are in Sent')
 
+await setConversations(page, aliceName, hadConversations)
 await finish()

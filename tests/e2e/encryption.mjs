@@ -5,7 +5,7 @@
 // Needs: dev/dev.sh up, the app deployed, and an account "Alice" for alice@example.test (node mail.mjs).
 import { readFileSync } from 'node:fs'
 import { createConnection } from 'node:net'
-import { check, messageRows, openInbox, start } from './lib.mjs'
+import { check, messageRows, openInbox, QUOTE, start } from './lib.mjs'
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const PASSPHRASE = 'e2e passphrase'
@@ -99,7 +99,7 @@ step('answer encrypted')
 await page.locator('.command-bar').getByRole('button', { name: 'Reply', exact: true }).click()
 const composer = page.getByRole('dialog').filter({ has: page.getByLabel('Subject') })
 await composer.waitFor()
-check((await composer.locator('.ProseMirror blockquote').innerText()).includes('4711'), 'the reply quotes the decrypted text')
+check((await composer.locator('.ProseMirror').locator(QUOTE).first().innerText()).includes('4711'), 'the reply quotes the decrypted text')
 const status = composer.locator('.composer-security')
 await status.getByText(/No OpenPGP key was found for bob@example\.org/).waitFor({ timeout: 30000 })
 check(true, 'the reply starts encrypted and names the recipient without a key')
@@ -152,7 +152,8 @@ for (let attempt = 0; attempt < 40 && !carolRow; attempt++) {
 }
 await carolRow.click()
 await page.getByRole('button', { name: 'Import carol.asc as a key' }).click()
-await page.getByText('Imported the key for carol@example.org').waitFor({ timeout: 20000 })
+// The toast, and the attachment card saying the same.
+await page.getByText('Imported the key for carol@example.org').first().waitFor({ timeout: 20000 })
 check(true, 'a key attached to a message is imported with one click')
 
 step('save a key to a contact')

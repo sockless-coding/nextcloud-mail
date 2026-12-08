@@ -7,6 +7,19 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.65.1] - 2026-12-08
+
+### Fixed
+- Encrypted and signed mail could show as plain attachments (and not be decrypted or checked)
+  after the app started, until something else first used encryption: MimeKit 5 builds its
+  encrypted and signed message parts only once its cryptography module is registered, which the
+  app now does at startup.
+
+### Changed
+- End-to-end tests: the quoted original is found in the composer's quote block, the tests that
+  open single messages turn conversations off for Alice while they run (and back on), and the
+  unified-folder test forgets the remembered last view first.
+
 ## [0.65.0] - 2026-12-08
 
 ### Added
