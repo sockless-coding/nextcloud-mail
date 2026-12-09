@@ -56,7 +56,7 @@ function withTargets(action) {
 }
 
 function focusSearch() {
-	document.querySelector('.command-bar__search input')?.focus()
+	document.querySelector('.search-box input')?.focus()
 }
 
 function escape() {

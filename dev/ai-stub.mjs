@@ -65,6 +65,7 @@ function answer(messages) {
 		const request = [...user.matchAll(/Request: ([^\r\n]*)/g)].at(-1)?.[1] ?? ''
 		const query = request.toLowerCase()
 			.replace(/\bfrom (\w+)/, 'from:$1')
+			.replace(/[?!,]/g, ' ')
 			.split(/\s+/)
 			.filter((w) => w && !['the', 'mail', 'email', 'about', 'find', 'me', 'sent'].includes(w))
 			.join(' ')

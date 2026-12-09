@@ -1,6 +1,6 @@
 <template>
-	<div class="command-bar">
-		<div class="command-bar__commands" role="toolbar" :aria-label="t('sockless_mail', 'Message actions')">
+	<div ref="bar" class="command-bar" :class="{ 'command-bar--compact': compact }">
+		<div ref="commands" class="command-bar__commands" role="toolbar" :aria-label="t('sockless_mail', 'Message actions')">
 			<button class="command command--icon"
 				:aria-label="folderPaneShown ? t('sockless_mail', 'Hide folders') : t('sockless_mail', 'Show folders')"
 				:aria-expanded="String(folderPaneShown)"
@@ -54,44 +54,7 @@
 			</button>
 		</div>
 
-		<form class="command-bar__search" role="search" @submit.prevent="runSearch">
-			<NcIconSvgWrapper :path="mdiMagnify" :size="20" />
-			<select v-if="!mailboxState.selected.unified && !mailboxState.selected.scheduled"
-				:value="search.scope"
-				class="command-bar__scope"
-				:aria-label="t('sockless_mail', 'Search scope')"
-				@change="setScope($event.target.value)">
-				<option value="folder">
-					{{ t('sockless_mail', 'This folder') }}
-				</option>
-				<option value="all">
-					{{ t('sockless_mail', 'All accounts') }}
-				</option>
-			</select>
-			<button v-if="assistant.search && !mailboxState.selected.scheduled"
-				type="button"
-				class="command command--icon command-bar__describe"
-				:class="{ 'command-bar__describe--on': search.assistantMode }"
-				:aria-pressed="String(search.assistantMode)"
-				:aria-label="t('sockless_mail', 'Describe what you are looking for (Assistant)')"
-				:title="t('sockless_mail', 'Describe what you are looking for (Assistant)')"
-				@click="setAssistantMode(!search.assistantMode)">
-				<AssistantIcon :size="18" />
-			</button>
-			<input v-model="search.query"
-				type="search"
-				:disabled="!!mailboxState.selected.scheduled"
-				:aria-label="searchLabel"
-				:placeholder="searchLabel"
-				@keydown.esc="clearQuery">
-			<button v-if="search.query !== ''"
-				type="button"
-				class="command command--icon"
-				:aria-label="t('sockless_mail', 'Clear search')"
-				@click="clearQuery">
-				<NcIconSvgWrapper :path="mdiClose" :size="18" />
-			</button>
-		</form>
+		<SearchBox />
 
 		<NcActions class="command-bar__view"
 			:aria-label="t('sockless_mail', 'View settings')"
@@ -173,7 +136,7 @@
 </template>
 
 <script setup>
-import { mdiArchiveArrowDownOutline, mdiClose, mdiDeleteOutline, mdiEmailOpenOutline, mdiEmailOutline, mdiFlag, mdiFlagOutline, mdiFolderMoveOutline, mdiImageCheckOutline, mdiKeyboardOutline, mdiMagnify, mdiMenu, mdiPencilOutline, mdiReply, mdiReplyAll, mdiSendClockOutline, mdiShare, mdiShieldCheckOutline, mdiTagMultipleOutline, mdiTagOutline, mdiViewSplitVertical } from '@mdi/js'
+import { mdiArchiveArrowDownOutline, mdiDeleteOutline, mdiEmailOpenOutline, mdiEmailOutline, mdiFlag, mdiFlagOutline, mdiFolderMoveOutline, mdiImageCheckOutline, mdiKeyboardOutline, mdiMenu, mdiPencilOutline, mdiReply, mdiReplyAll, mdiSendClockOutline, mdiShare, mdiShieldCheckOutline, mdiTagMultipleOutline, mdiTagOutline, mdiViewSplitVertical } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
@@ -183,7 +146,7 @@ import NcActionRadio from '@nextcloud/vue/components/NcActionRadio'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { accountsState } from '../store/accounts.js'
 import { askMoveRows, askTags, canMoveRows, dialogs, moveTo, removeRows, setFlaggedRows, setSeenRows } from '../store/actions.js'
 import { composeNew } from '../store/compose.js'
@@ -191,11 +154,9 @@ import { replyFrom } from '../store/conversation.js'
 import { rowIds } from '../store/conversationRows.js'
 import { folderPaneShown, layout, toggleFolderPane, viewport } from '../store/layout.js'
 import { mailboxState } from '../store/mailbox.js'
-import { assistantState as assistant } from '../store/assistant.js'
-import { clearQuery, currentScope, runSearch, searchState as search, setAssistantMode } from '../store/search.js'
 import { commandTargets, selection } from '../store/selection.js'
 import { setViewStorage, viewState } from '../store/viewState.js'
-import AssistantIcon from './AssistantIcon.vue'
+import SearchBox from './SearchBox.vue'
 
 const REPLIES = [
 	{ id: 'reply', icon: mdiReply, label: t('sockless_mail', 'Reply') },
@@ -238,18 +199,6 @@ const archiveFolder = computed(() => {
 	return folder && folder.id !== folderId ? folder : null
 })
 
-const searchLabel = computed(() => {
-	if (search.assistantMode && assistant.search) {
-		return t('sockless_mail', 'Describe the email you are looking for')
-	}
-	if (currentScope() === 'all') {
-		return t('sockless_mail', 'Search all accounts')
-	}
-	const { accountId, folderId } = mailboxState.selected
-	const folder = mailboxState.folders[accountId]?.list.find((f) => f.id === folderId)?.name
-	return folder ? t('sockless_mail', 'Search in {folder}', { folder }) : t('sockless_mail', 'Search mail')
-})
-
 async function reply(mode) {
 	try {
 		await replyFrom(mode)
@@ -258,13 +207,45 @@ async function reply(mode) {
 	}
 }
 
-/** Switching the scope searches again, or just remembers the choice when there is nothing to search. */
-function setScope(value) {
-	search.scope = value
-	if (search.query.trim()) {
-		runSearch()
+/**
+ * The commands show their labels only while the search box keeps its room next to them; then
+ * they collapse to icons (the labels stay for screen readers). The width with labels is
+ * measured while they show, so the switch does not flip back and forth.
+ */
+const bar = ref(null)
+const commands = ref(null)
+const compact = ref(false)
+let labelledWidth = 0
+/** The search box's least width, the view button and the gaps between them. */
+const SEARCH_ROOM = 320 + 44 + 32
+
+function measure() {
+	if (!bar.value || !commands.value) {
+		return
+	}
+	if (!compact.value) {
+		labelledWidth = Math.max(labelledWidth, commands.value.scrollWidth)
+	}
+	const fits = bar.value.clientWidth >= labelledWidth + SEARCH_ROOM
+	if (fits === compact.value) {
+		compact.value = !fits
 	}
 }
+
+let observer = null
+onMounted(() => {
+	observer = new ResizeObserver(measure)
+	observer.observe(bar.value)
+	measure()
+})
+onBeforeUnmount(() => observer?.disconnect())
+// A longer label (Mark as unread) can need more room: measure again with labels shown.
+watch(markRead, async () => {
+	if (!compact.value) {
+		await nextTick()
+		measure()
+	}
+})
 
 function archive() {
 	const rows = targets.value
@@ -360,85 +341,18 @@ function archive() {
 	background: var(--color-border);
 }
 
-.command-bar__search {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	margin-inline-start: auto;
-	min-width: 120px;
-	max-width: 380px;
-	flex: 1 1 380px;
-	height: 36px;
-	padding: 0 2px 0 10px;
-	border-radius: var(--border-radius-element, 8px);
-	background: var(--color-background-hover);
-	color: var(--color-text-maxcontrast);
+/* Without room for the labels the commands keep their icons; the labels stay for screen readers. */
+.command-bar--compact .command:not(.command--primary) .command__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
-.command-bar__search:focus-within {
-	outline: 2px solid var(--color-primary-element);
-	background: var(--color-main-background);
-}
-
-.command-bar__scope {
-	flex: none;
-	width: auto;
-	height: 28px;
-	min-height: 0;
-	margin: 0;
-	padding: 0 4px;
-	border: 0;
-	border-inline-end: 1px solid var(--color-border);
-	border-radius: 0;
-	background: none;
-	color: var(--color-main-text);
-	font: inherit;
-	font-size: 13px;
-}
-
-.command-bar__search input {
-	flex: 1;
-	min-width: 0;
-	height: 32px;
-	min-height: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	outline: none;
-	background: none;
-	color: var(--color-main-text);
-	font: inherit;
-	box-shadow: none;
-}
-
-.command-bar__describe {
-	flex: none;
-	opacity: 0.6;
-}
-
-.command-bar__describe--on {
-	opacity: 1;
-	background: var(--color-primary-element-light);
-}
-
-.command-bar__search input::-webkit-search-cancel-button {
-	display: none;
-}
-
-/* Narrow command bars keep the icons; the labels stay for screen readers. */
-@container (max-width: 1100px) {
-	.command:not(.command--primary) .command__label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.command:not(.command--primary) {
-		padding: 0 8px;
-	}
+.command-bar--compact .command:not(.command--primary) {
+	padding: 0 8px;
 }
 
 @container (max-width: 640px) {

@@ -39,8 +39,10 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
   Sent, Archive, Junk or Trash in one list) and the smart folders Unread and Flagged. Each
   account can be left out of them.
 - Search in the open folder on the server (message text included), or across all accounts from
-  the cache, with operators such as `from:`, `after:`, `has:attachment`, `in:sent` and `OR`. With
-  the Nextcloud Assistant, describe the mail you are looking for and it writes the search.
+  the cache, with operators such as `from:`, `after:`, `has:attachment`, `in:sent`, `account:`
+  and `OR`. The search box offers recent searches and the operators, and an advanced search form
+  that reads and writes the same search. With the Nextcloud Assistant, describe the mail you are
+  looking for and it writes the search.
 - A search index of message text makes the search across all accounts find words in messages,
   with how far back and which folders set by the admin and per account (Trash and Junk left out
   by default).
@@ -48,7 +50,8 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
   across languages, with a built-in model that keeps the text on the server or an
   OpenAI-compatible embedding endpoint. Results come best match first or newest first.
 - Ask about search results ("When does my lease end?"): the Assistant answers from the first
-  results and cites the messages it used.
+  results and cites the messages it used. Or chat with your mail in the advanced search: each
+  question finds its own messages across all accounts, and follow-up questions keep the context.
 - The app remembers expanded folders and the last open folder per account, on the server or in
   the browser.
 
@@ -615,6 +618,7 @@ node accounts.mjs    # one script per area; see the list below
 | `files.mjs`, `contacts.mjs`, `calendar.mjs`, `tasks.mjs` | Nextcloud integration |
 | `assistant.mjs` | summaries, translation, scam checks (from the warning and the menu), cancelling, the admin switch (needs `dev/dev.sh ai`) |
 | `assistant-search.mjs` | searching by description, changing the description, typed operators (needs `dev/dev.sh ai`) |
+| `search-panel.mjs` | the search box's room and panel, recent searches, advanced search both ways, `account:`, chatting with your mail (chat needs `dev/dev.sh ai`) |
 | `assistant-ask.mjs` | asking about search results, citations opening their message (needs `dev/dev.sh ai`) |
 | `assistant-compose.mjs` | writing and rewriting in the composer, around the quote, in rich and plain text (needs `dev/dev.sh ai`) |
 | `senders.mjs` | suspicious-sender warnings |

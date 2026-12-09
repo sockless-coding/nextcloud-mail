@@ -7,6 +7,28 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-09
+
+### Added
+- Search panel: clicking into the search box opens a panel to choose where to search, pick up a
+  recent search (the last ten, kept in this browser) or add a search word (`from:`,
+  `has:attachment`, `after:` …). The arrow keys move through it, and Esc closes it.
+- Advanced search (⚙ in the search box): a form with sender, recipient, subject, words to find
+  or leave out, a date range, folder, account, read state, attachments, flag and tag. It starts
+  from what the search box says and writes the search back into it, so the two always match,
+  and it suggests addresses from Contacts.
+- `account:` search word: `account:work` or `account:jimmy@example.org` searches only the
+  accounts whose address or name contains it.
+- Ask your mail: a chat in the advanced search, when the Assistant can search and answer. Each
+  question finds its own messages across all accounts, and the answer cites them; follow-up
+  questions keep the conversation in mind. "Show these messages" lists the messages the answer
+  came from. The chat is not saved.
+
+### Changed
+- The search box no longer gets squeezed: it keeps at least 320 px, the commands drop their
+  labels for icons first, and it widens over the commands while in use. The choice between
+  this folder and all accounts moved from the box into the panel.
+
 ## [0.65.2] - 2026-12-08
 
 ### Changed

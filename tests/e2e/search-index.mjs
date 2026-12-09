@@ -3,7 +3,7 @@
 // Needs: dev/dev.sh up, the app deployed, and an account for alice@example.test (node mail.mjs).
 // Leaves Alice's index settings as they were (the default).
 import { execSync } from 'node:child_process'
-import { check, openInbox, start } from './lib.mjs'
+import { check, openInbox, setSearchScope, start } from './lib.mjs'
 
 const suffix = Date.now().toString().slice(-6)
 const word = `persimmon${suffix}`
@@ -51,7 +51,7 @@ await settings.waitFor({ state: 'detached' })
 await page.waitForTimeout(400)
 
 step('search across accounts')
-await page.getByLabel('Search scope').selectOption('all')
+await setSearchScope(page, 'all')
 await searchBox.fill(word.slice(0, -2))
 await searchBox.press('Enter')
 const list = page.locator('.message-list')

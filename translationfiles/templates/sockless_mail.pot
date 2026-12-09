@@ -87,7 +87,7 @@ msgid "Resize the message list"
 msgstr ""
 
 #: src/frontend/src/App.vue:81
-#: src/frontend/src/components/CommandBar.vue:102
+#: src/frontend/src/components/CommandBar.vue:65
 msgid "Reading pane"
 msgstr ""
 
@@ -144,6 +144,7 @@ msgstr ""
 #: src/frontend/src/components/DeceptiveLinkDialog.vue:33
 #: src/frontend/src/components/DueDialog.vue:38
 #: src/frontend/src/components/FolderNameDialog.vue:32
+#: src/frontend/src/components/MailChat.vue:42
 #: src/frontend/src/components/MailImportDialog.vue:136
 #: src/frontend/src/components/MessageList.vue:108
 #: src/frontend/src/components/MoveDialog.vue:50
@@ -191,6 +192,8 @@ msgstr ""
 #: src/frontend/src/components/Composer.vue:562
 #: src/frontend/src/components/MailImportDialog.vue:136
 #: src/frontend/src/components/OAuthSettingsDialog.vue:6
+#: src/frontend/src/components/SearchBox.vue:174
+#: src/frontend/src/components/SearchBox.vue:175
 msgid "Close"
 msgstr ""
 
@@ -362,8 +365,9 @@ msgstr ""
 
 #: src/frontend/src/components/AccountRail.vue:6
 #: src/frontend/src/components/AccountRail.vue:8
-#: src/frontend/src/components/CommandBar.vue:68
+#: src/frontend/src/components/AdvancedSearch.vue:84
 #: src/frontend/src/components/FolderPane.vue:8
+#: src/frontend/src/components/SearchBox.vue:211
 msgid "All accounts"
 msgstr ""
 
@@ -442,12 +446,221 @@ msgstr ""
 msgid "{address} was added to {name}"
 msgstr ""
 
+#: src/frontend/src/components/AdvancedSearch.vue:6
+#: src/frontend/src/components/Composer.vue:56
+#: src/frontend/src/components/MessageCard.vue:490
+#: src/frontend/src/components/ScheduledView.vue:36
+#: src/frontend/src/store/rules.js:107
+msgid "From"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:12
+msgid "Name or address"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:20
+#: src/frontend/src/components/Composer.vue:64
+#: src/frontend/src/components/MessageCard.vue:491
+#: src/frontend/src/components/ScheduledView.vue:157
+#: src/frontend/src/store/rules.js:108
+msgid "To"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:26
+msgid "Name or address, also Cc"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:34
+#: src/frontend/src/components/Composer.vue:77
+#: src/frontend/src/components/SearchBox.vue:222
+#: src/frontend/src/store/rules.js:111
+msgid "Subject"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:37
+msgid "Has the words"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:41
+msgid "Anywhere in the message; “exact phrase”, a OR b"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:43
+msgid "Doesn't have"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:46
+#: src/frontend/src/components/DuePicker.vue:18
+msgid "Date"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:56
+msgid "From this day"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:61
+msgid "Before this day"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:66
+#: src/frontend/src/components/SearchBox.vue:65
+msgid "Search in"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:70
+msgid "This folder ({folder})"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:73
+msgid "All folders"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:81
+msgid "Account"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:92
+msgid "Only"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:94
+msgid "Read or unread"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:96
+msgid "Read and unread"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:99
+#: src/frontend/src/components/MessageList.vue:284
+#: src/frontend/src/components/SearchBox.vue:224
+#: src/frontend/src/store/unified.js:24
+msgid "Unread"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:102
+msgid "Read"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:105
+#: src/frontend/src/components/SearchBox.vue:223
+msgid "With attachments"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:106
+#: src/frontend/src/components/MessageCard.vue:177
+#: src/frontend/src/components/MessageList.vue:184
+#: src/frontend/src/components/MessageList.vue:285
+#: src/frontend/src/components/SearchBox.vue:225
+#: src/frontend/src/store/unified.js:25
+msgid "Flagged"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:110
+#: src/frontend/src/components/CommandBar.vue:53
+#: src/frontend/src/components/MessageList.vue:30
+#: src/frontend/src/components/RulesDialog.vue:227
+#: src/frontend/src/store/shortcuts.js:24
+msgid "Tag"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:114
+msgid "Any or none"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:120
+msgid "Tags are searched in the folder shown."
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:126
+msgid "Search box:"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:128
+msgid "Fill in at least one field."
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:133
+msgid "Clear"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:139
+#: src/frontend/src/components/MessageList.vue:4
+#: src/frontend/src/components/SearchBox.vue:215
+#: src/frontend/src/components/SettingsDialog.vue:170
+#: src/frontend/src/store/shortcuts.js:25
+msgid "Search"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:161
+msgid "Any time"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:162
+msgid "Last 7 days"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:163
+msgid "Last 30 days"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:164
+msgid "Last 6 months"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:165
+msgid "Last year"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:166
+msgid "Choose dates …"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:170
+#: src/frontend/src/components/ConversationView.vue:203
+#: src/frontend/src/components/MessageList.vue:434
+#: src/frontend/src/folderUses.js:17
+msgid "Inbox"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:171
+#: src/frontend/src/components/ConversationView.vue:204
+#: src/frontend/src/folderUses.js:19
+msgid "Sent"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:172
+#: src/frontend/src/components/ConversationView.vue:206
+#: src/frontend/src/folderUses.js:18
+msgid "Drafts"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:173
+#: src/frontend/src/components/CommandBar.vue:33
+#: src/frontend/src/components/ConversationView.vue:205
+#: src/frontend/src/folderUses.js:22
+msgid "Archive"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:174
+#: src/frontend/src/components/ConversationView.vue:208
+#: src/frontend/src/folderUses.js:20
+msgid "Junk"
+msgstr ""
+
+#: src/frontend/src/components/AdvancedSearch.vue:175
+#: src/frontend/src/components/ConversationView.vue:207
+#: src/frontend/src/folderUses.js:21
+msgid "Trash"
+msgstr ""
+
 #: src/frontend/src/components/AskCard.vue:4
 #: src/frontend/src/components/MessageList.vue:94
 msgid "Ask about these results"
 msgstr ""
 
 #: src/frontend/src/components/AskCard.vue:12
+#: src/frontend/src/components/MailChat.vue:91
 msgid "Your question"
 msgstr ""
 
@@ -456,6 +669,7 @@ msgid "Ask about these messages, like “When does the lease end?”"
 msgstr ""
 
 #: src/frontend/src/components/AskCard.vue:15
+#: src/frontend/src/components/MailChat.vue:95
 #: src/frontend/src/components/SettingsDialog.vue:274
 msgid "Ask"
 msgstr ""
@@ -483,6 +697,7 @@ msgid "Copy the answer"
 msgstr ""
 
 #: src/frontend/src/components/AskCard.vue:44
+#: src/frontend/src/components/MailChat.vue:54
 #: src/frontend/src/components/MessageList.vue:717
 #: src/frontend/src/components/MessageSourceDialog.vue:10
 #: src/frontend/src/components/MessageView.vue:18
@@ -499,11 +714,13 @@ msgid "not read: encrypted or gone"
 msgstr ""
 
 #: src/frontend/src/components/AskCard.vue:86
+#: src/frontend/src/components/MailChat.vue:161
 msgid "Open source {n}: {subject}"
 msgstr ""
 
 #: src/frontend/src/components/AskCard.vue:86
 #: src/frontend/src/components/AssistantText.vue:58
+#: src/frontend/src/components/MailChat.vue:161
 msgid "Source {n}"
 msgstr ""
 
@@ -513,27 +730,32 @@ msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/search.js:253
+#: src/frontend/src/store/mailChat.js:87
+#: src/frontend/src/store/search.js:259
 msgid "Cancelled."
 msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/assistant.js:452
+#: src/frontend/src/components/MailChat.vue:75
+#: src/frontend/src/store/assistant.js:475
 msgid "The Assistant could not do this."
 msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:45
 #: src/frontend/src/components/AssistantComposeDialog.vue:222
 #: src/frontend/src/components/ConversationView.vue:92
+#: src/frontend/src/components/MailChat.vue:77
 msgid "Try again"
 msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:87
+#: src/frontend/src/components/MailChat.vue:175
 msgid "Copied"
 msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:89
+#: src/frontend/src/components/MailChat.vue:177
 msgid "Could not copy"
 msgstr ""
 
@@ -604,6 +826,7 @@ msgid "The Assistant is writing…"
 msgstr ""
 
 #: src/frontend/src/components/AssistantComposeDialog.vue:91
+#: src/frontend/src/components/MailChat.vue:38
 msgid "The Assistant is busy or runs its tasks in the background on this server. This can take a few minutes."
 msgstr ""
 
@@ -789,12 +1012,6 @@ msgstr ""
 msgid "New message"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:33
-#: src/frontend/src/components/ConversationView.vue:205
-#: src/frontend/src/folderUses.js:22
-msgid "Archive"
-msgstr ""
-
 #: src/frontend/src/components/CommandBar.vue:37
 msgid "Move to"
 msgstr ""
@@ -827,52 +1044,28 @@ msgstr ""
 msgid "Flag"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:53
-#: src/frontend/src/components/MessageList.vue:30
-#: src/frontend/src/components/RulesDialog.vue:227
-#: src/frontend/src/store/shortcuts.js:24
-msgid "Tag"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:62
-msgid "Search scope"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:65
-msgid "This folder"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:76
-#: src/frontend/src/components/CommandBar.vue:77
-msgid "Describe what you are looking for (Assistant)"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:90
-msgid "Clear search"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:97
-#: src/frontend/src/components/CommandBar.vue:98
+#: src/frontend/src/components/CommandBar.vue:60
+#: src/frontend/src/components/CommandBar.vue:61
 msgid "View settings"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:113
+#: src/frontend/src/components/CommandBar.vue:76
 msgid "Density"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:124
+#: src/frontend/src/components/CommandBar.vue:87
 msgid "Sender logos"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:128
+#: src/frontend/src/components/CommandBar.vue:91
 msgid "Warn about suspicious senders"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:131
+#: src/frontend/src/components/CommandBar.vue:94
 msgid "Remember open folders"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:145
+#: src/frontend/src/components/CommandBar.vue:108
 #: src/frontend/src/components/FolderPane.vue:42
 #: src/frontend/src/components/FolderPane.vue:133
 #: src/frontend/src/components/MessageCard.vue:81
@@ -882,27 +1075,27 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:151
+#: src/frontend/src/components/CommandBar.vue:114
 #: src/frontend/src/components/TrustedSendersDialog.vue:2
 msgid "Trusted domains"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:157
+#: src/frontend/src/components/CommandBar.vue:120
 #: src/frontend/src/components/ImageSendersDialog.vue:2
 msgid "Image senders"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:163
+#: src/frontend/src/components/CommandBar.vue:126
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:3
 msgid "Send later presets"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:169
+#: src/frontend/src/components/CommandBar.vue:132
 #: src/frontend/src/components/ShortcutsDialog.vue:2
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:201
+#: src/frontend/src/components/CommandBar.vue:162
 #: src/frontend/src/components/Composer.vue:370
 #: src/frontend/src/components/MessageCard.vue:399
 #: src/frontend/src/components/MessageMenu.vue:128
@@ -911,14 +1104,14 @@ msgstr ""
 msgid "Reply"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:202
+#: src/frontend/src/components/CommandBar.vue:163
 #: src/frontend/src/components/MessageCard.vue:400
 #: src/frontend/src/components/MessageMenu.vue:129
 #: src/frontend/src/store/shortcuts.js:18
 msgid "Reply all"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:203
+#: src/frontend/src/components/CommandBar.vue:164
 #: src/frontend/src/components/Composer.vue:372
 #: src/frontend/src/components/MessageCard.vue:401
 #: src/frontend/src/components/MessageMenu.vue:130
@@ -926,51 +1119,35 @@ msgstr ""
 msgid "Forward"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:207
+#: src/frontend/src/components/CommandBar.vue:168
 msgid "Right"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:208
+#: src/frontend/src/components/CommandBar.vue:169
 msgid "Bottom"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:209
+#: src/frontend/src/components/CommandBar.vue:170
 msgid "Off"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:213
+#: src/frontend/src/components/CommandBar.vue:174
 msgid "Comfortable"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:214
+#: src/frontend/src/components/CommandBar.vue:175
 msgid "Compact"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:218
+#: src/frontend/src/components/CommandBar.vue:179
 msgid "On all devices"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:219
+#: src/frontend/src/components/CommandBar.vue:180
 msgid "In this browser only"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:243
-msgid "Describe the email you are looking for"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:246
-msgid "Search all accounts"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:250
-msgid "Search in {folder}"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:250
-msgid "Search mail"
-msgstr ""
-
-#: src/frontend/src/components/CommandBar.vue:257
+#: src/frontend/src/components/CommandBar.vue:206
 #: src/frontend/src/components/MessageCard.vue:513
 #: src/frontend/src/components/MessageMenu.vue:149
 #: src/frontend/src/components/ReplyGuardDialog.vue:48
@@ -1007,20 +1184,6 @@ msgstr ""
 msgid "Enlarge"
 msgstr ""
 
-#: src/frontend/src/components/Composer.vue:56
-#: src/frontend/src/components/MessageCard.vue:490
-#: src/frontend/src/components/ScheduledView.vue:36
-#: src/frontend/src/store/rules.js:107
-msgid "From"
-msgstr ""
-
-#: src/frontend/src/components/Composer.vue:64
-#: src/frontend/src/components/MessageCard.vue:491
-#: src/frontend/src/components/ScheduledView.vue:157
-#: src/frontend/src/store/rules.js:108
-msgid "To"
-msgstr ""
-
 #: src/frontend/src/components/Composer.vue:69
 msgid "Cc/Bcc"
 msgstr ""
@@ -1035,11 +1198,6 @@ msgstr ""
 #: src/frontend/src/components/Composer.vue:74
 #: src/frontend/src/components/ScheduledView.vue:159
 msgid "Bcc"
-msgstr ""
-
-#: src/frontend/src/components/Composer.vue:77
-#: src/frontend/src/store/rules.js:111
-msgid "Subject"
 msgstr ""
 
 #: src/frontend/src/components/Composer.vue:94
@@ -1424,32 +1582,6 @@ msgid_plural "{count} new"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/ConversationView.vue:203
-#: src/frontend/src/components/MessageList.vue:434
-#: src/frontend/src/folderUses.js:17
-msgid "Inbox"
-msgstr ""
-
-#: src/frontend/src/components/ConversationView.vue:204
-#: src/frontend/src/folderUses.js:19
-msgid "Sent"
-msgstr ""
-
-#: src/frontend/src/components/ConversationView.vue:206
-#: src/frontend/src/folderUses.js:18
-msgid "Drafts"
-msgstr ""
-
-#: src/frontend/src/components/ConversationView.vue:207
-#: src/frontend/src/folderUses.js:21
-msgid "Trash"
-msgstr ""
-
-#: src/frontend/src/components/ConversationView.vue:208
-#: src/frontend/src/folderUses.js:20
-msgid "Junk"
-msgstr ""
-
 #: src/frontend/src/components/ConversationView.vue:218
 msgid "Me"
 msgstr ""
@@ -1512,10 +1644,6 @@ msgid "{count} task overdue or due today"
 msgid_plural "{count} tasks overdue or due today"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/frontend/src/components/DuePicker.vue:18
-msgid "Date"
-msgstr ""
 
 #: src/frontend/src/components/DuePicker.vue:21
 msgid "At a time"
@@ -2212,6 +2340,72 @@ msgstr ""
 msgid "Passphrase"
 msgstr ""
 
+#: src/frontend/src/components/MailChat.vue:4
+#: src/frontend/src/components/MailChat.vue:8
+#: src/frontend/src/components/SearchBox.vue:145
+#: src/frontend/src/components/SearchBox.vue:216
+msgid "Ask your mail"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:9
+msgid "Ask a question in your own words. The Assistant searches all your accounts and answers from the messages it finds, with links to them."
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:32
+msgid "Searching your mail …"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:32
+msgid "Working out what to look for …"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:35
+msgid "Reading {count} message …"
+msgid_plural "Reading {count} messages …"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontend/src/components/MailChat.vue:61
+msgid "Show these messages"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:64
+#: src/frontend/src/components/MessageSourceDialog.vue:117
+msgid "Copy"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:70
+msgid "No messages about this were found. Try other words, or search with the Search tab."
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:92
+msgid "Ask a follow-up question …"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:92
+msgid "Ask anything about your mail …"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:99
+msgid "The messages found are sent to the Assistant to answer. Encrypted mail never is."
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:101
+msgid "New chat"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:121
+msgid "Which invoices did I get last month?"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:122
+msgid "When is my next flight?"
+msgstr ""
+
+#: src/frontend/src/components/MailChat.vue:123
+msgid "What did we agree on in the last meeting?"
+msgstr ""
+
 #: src/frontend/src/components/MailImportDialog.vue:14
 msgid "Importing from Nextcloud Mail needs the Sockless Mail companion app (socklessmail). Nextcloud Mail keeps its passwords encrypted with Nextcloud's secret, and only an app inside Nextcloud can read them."
 msgstr ""
@@ -2393,13 +2587,6 @@ msgstr ""
 msgid "Download message (.eml)"
 msgstr ""
 
-#: src/frontend/src/components/MessageCard.vue:177
-#: src/frontend/src/components/MessageList.vue:184
-#: src/frontend/src/components/MessageList.vue:285
-#: src/frontend/src/store/unified.js:25
-msgid "Flagged"
-msgstr ""
-
 #: src/frontend/src/components/MessageCard.vue:204
 msgid "The domain is spelled {ascii} in plain letters."
 msgstr ""
@@ -2493,12 +2680,6 @@ msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:540
 msgid "Could not open the draft: {error}"
-msgstr ""
-
-#: src/frontend/src/components/MessageList.vue:4
-#: src/frontend/src/components/SettingsDialog.vue:170
-#: src/frontend/src/store/shortcuts.js:25
-msgid "Search"
 msgstr ""
 
 #: src/frontend/src/components/MessageList.vue:10
@@ -2614,11 +2795,6 @@ msgstr ""
 
 #: src/frontend/src/components/MessageList.vue:241
 msgid "Load older messages"
-msgstr ""
-
-#: src/frontend/src/components/MessageList.vue:284
-#: src/frontend/src/store/unified.js:24
-msgid "Unread"
 msgstr ""
 
 #: src/frontend/src/components/MessageList.vue:373
@@ -2862,10 +3038,6 @@ msgstr ""
 
 #: src/frontend/src/components/MessageSourceDialog.vue:116
 msgid "Download .eml"
-msgstr ""
-
-#: src/frontend/src/components/MessageSourceDialog.vue:117
-msgid "Copy"
 msgstr ""
 
 #: src/frontend/src/components/MessageView.vue:13
@@ -3126,6 +3298,7 @@ msgid "Apply"
 msgstr ""
 
 #: src/frontend/src/components/RichEditor.vue:107
+#: src/frontend/src/components/SearchBox.vue:115
 msgid "Remove"
 msgstr ""
 
@@ -3626,6 +3799,116 @@ msgstr ""
 
 #: src/frontend/src/components/ScheduledView.vue:229
 msgid "Keep it scheduled"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:17
+#: src/frontend/src/components/SearchBox.vue:18
+msgid "Describe what you are looking for (Assistant)"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:37
+#: src/frontend/src/components/SearchBox.vue:38
+msgid "Clear search"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:47
+#: src/frontend/src/components/SearchBox.vue:48
+#: src/frontend/src/components/SearchBox.vue:59
+#: src/frontend/src/components/SearchBox.vue:141
+#: src/frontend/src/components/SearchBox.vue:170
+msgid "Advanced search"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:59
+msgid "Search options"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:66
+msgid "Search scope"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:79
+msgid "in: and account: search all accounts."
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:83
+msgid "Describe it, for example"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:97
+msgid "Recent searches"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:99
+msgid "Clear all"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:106
+msgid "Described to the Assistant"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:114
+msgid "Remove “{search}” from recent searches"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:123
+msgid "Narrow it down"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:147
+msgid "Enter to search · Esc to close"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:210
+msgid "This folder"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:220
+msgid "Sender"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:221
+msgid "Recipient"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:226
+msgid "Since a day"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:227
+msgid "Sent mail"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:228
+msgid "Leave out a word"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:232
+msgid "The invoice with a PDF from last month"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:233
+msgid "What I sent to my landlord this year"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:234
+msgid "Unread newsletters"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:255
+msgid "Describe the email you are looking for"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:258
+msgid "Search all accounts"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:262
+msgid "Search in {folder}"
+msgstr ""
+
+#: src/frontend/src/components/SearchBox.vue:262
+msgid "Search mail"
 msgstr ""
 
 #: src/frontend/src/components/SearchIndexSettings.vue:12
@@ -4434,8 +4717,8 @@ msgstr ""
 msgid "Enthusiastic"
 msgstr ""
 
-#: src/frontend/src/store/assistant.js:468
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:593
+#: src/frontend/src/store/assistant.js:491
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:600
 msgid "The Assistant task no longer exists."
 msgstr ""
 
@@ -4525,6 +4808,15 @@ msgid "{count} attachment could not be saved"
 msgid_plural "{count} attachments could not be saved"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/frontend/src/store/mailChat.js:87
+#: src/frontend/src/store/search.js:259
+msgid "The Assistant gave no search."
+msgstr ""
+
+#: src/frontend/src/store/mailChat.js:113
+msgid "The Assistant could not answer."
+msgstr ""
 
 #: src/frontend/src/store/navigation.js:103
 msgid "Could not reorder the accounts: {error}"
@@ -4655,10 +4947,6 @@ msgstr ""
 
 #: src/frontend/src/store/scheduled.js:141
 msgid "The message could not be sent."
-msgstr ""
-
-#: src/frontend/src/store/search.js:253
-msgid "The Assistant gave no search."
 msgstr ""
 
 #: src/frontend/src/store/searchIndex.js:22
@@ -5149,69 +5437,69 @@ msgstr ""
 msgid "Outlook could not remove the category for {account}: {error}"
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:143
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:198
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:148
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:203
 msgid "Choose one of the offered tones."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:151
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:156
 msgid "Say what the message should be about."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:173
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:210
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:178
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:215
 msgid "Say how the text should change."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:182
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:187
 msgid "There is no text to rewrite."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:264
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:269
 msgid "Write what you want to know."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:270
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:275
 msgid "Search first: the answer comes from the messages found."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:293
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:298
 msgid "None of these messages can be given to the Assistant."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:341
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:346
 msgid "Describe the email you are looking for."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:365
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:372
 msgid "Encrypted messages are not given to the Assistant."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:399
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:406
 msgid "Choose one of the offered languages."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:458
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:465
 msgid "This is too long for the Assistant (at most {max} characters)."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:533
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:540
 msgid "Too many Assistant requests. Try again in a minute or two."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:535
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:542
 msgid "Nextcloud did not accept the Assistant request."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:540
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:547
 msgid "Nextcloud could not be reached."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:582
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:589
 msgid "Your administrator turned the Assistant off for mail."
 msgstr ""
 
-#: src/SocklessMail.Api/Assistant/AssistantService.cs:587
+#: src/SocklessMail.Api/Assistant/AssistantService.cs:594
 msgid "The Nextcloud Assistant cannot do this here: no AI provider is set up for it."
 msgstr ""
 
@@ -5572,7 +5860,7 @@ msgid "Enter a folder name."
 msgstr ""
 
 #: src/SocklessMail.Api/Mailbox/MailboxService.Actions.cs:289
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:111
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:114
 #: src/SocklessMail.Api/Rules/RuleStore.cs:187
 #: src/SocklessMail.Api/Rules/RuleStore.cs:277
 #: src/SocklessMail.Api/Search/Embeddings.cs:106
@@ -5705,19 +5993,19 @@ msgstr ""
 msgid "Use unread, flagged or attachments."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:171
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:177
 msgid "{operator} does not know \"{value}\"."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:186
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:192
 msgid "Use at most {max} search words."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:205
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:211
 msgid "Enter something to search for."
 msgstr ""
 
-#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:253
+#: src/SocklessMail.Api/Mailbox/SearchTerms.cs:259
 msgid "Write the date for {operator} as YYYY-MM-DD."
 msgstr ""
 

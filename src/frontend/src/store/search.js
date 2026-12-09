@@ -3,6 +3,7 @@ import { reactive, watch } from 'vue'
 import { apiGet } from '../api.js'
 import { assistantState, cancelRequest, closeAsk, isWorking, resetAnswer, searchQueryOf, searchRequest } from './assistant.js'
 import { mailboxState } from './mailbox.js'
+import { needsAllAccounts, rememberSearch } from './searchQuery.js'
 import { hasTag, tagsState } from './tags.js'
 import { viewOf } from './unified.js'
 
@@ -110,13 +111,14 @@ function folderHits(page) {
 	return page.messages.map((message) => ({ accountId, folderId, folderFullName: null, message }))
 }
 
-/** The scope a search runs in: a unified folder has no single folder, so it searches everywhere. */
+/**
+ * The scope a search runs in: a unified folder has no single folder, so it searches everywhere;
+ * so does a query naming a folder or an account (in:sent, account:work), which only the search
+ * across all accounts can follow.
+ */
 export function currentScope() {
-	return mailboxState.selected.unified || namesFolder(searchState.query) ? 'all' : searchState.scope
+	return mailboxState.selected.unified || needsAllAccounts(searchState.query) ? 'all' : searchState.scope
 }
-
-/** Whether the query names a folder (in:sent), which only the search across all accounts can follow. */
-const namesFolder = (query) => /(^|\s)in:\S/i.test(query)
 
 /** Whether a message passes the filter, for merging polled changes. */
 function passes(message) {
@@ -145,6 +147,9 @@ export async function runSearch() {
 	if (!query && !searchState.filter) {
 		clearSearch()
 		return
+	}
+	if (query && !searchState.described) {
+		rememberSearch(query)
 	}
 	const run = ++generation
 	const source = searchState.filter.startsWith('tag:')
@@ -234,6 +239,7 @@ export function clearSearch() {
  */
 export function askAssistant(text) {
 	stopAsking()
+	rememberSearch(text, true)
 	const run = ++generation
 	const entry = searchRequest(text)
 	Object.assign(searchState, { active: true, source: null, loading: true, error: null, hits: [], total: 0, nextBefore: null, more: false, asking: entry })
@@ -270,6 +276,40 @@ export function stopAsking() {
 /** Back to the description the shown search came from, to change it and ask again. */
 export function editDescription() {
 	Object.assign(searchState, { query: searchState.described ?? searchState.query, assistantMode: true })
+}
+
+/**
+ * Runs a search as given: from the advanced search or a recent search.
+ *
+ * @param {string} query the search (or a description, when described)
+ * @param {{scope?: string, filter?: string, described?: boolean}} options the scope, the list filter, and whether the Assistant is to work it out
+ */
+export function searchFor(query, { scope, filter, described = false } = {}) {
+	Object.assign(searchState, { query, described: null, describedQuery: null })
+	if (scope) {
+		searchState.scope = scope
+	}
+	if (filter !== undefined) {
+		searchState.filter = filter
+	}
+	if (described && assistantState.search) {
+		searchState.assistantMode = true
+		askAssistant(query)
+		return
+	}
+	searchState.assistantMode = false
+	runSearch()
+}
+
+/**
+ * Shows the messages a question of the chat with the mailbox was answered from: its search,
+ * across all accounts, as if the Assistant had worked it out from the question.
+ *
+ * @param {{question: string, query: string}} turn the chat's turn
+ */
+export function showChatResults(turn) {
+	Object.assign(searchState, { query: turn.query, described: turn.question, describedQuery: turn.query, assistantMode: false, scope: 'all', filter: '', sort: null })
+	runSearch()
 }
 
 /** @param {'relevance'|'date'} sort the order of the search across all accounts */
