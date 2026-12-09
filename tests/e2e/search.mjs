@@ -2,7 +2,7 @@
 // (and the search index, see search-index.mjs).
 // Needs: dev/dev.sh up, the app deployed, and an account for alice@example.test (node mail.mjs creates one).
 import { execSync } from 'node:child_process'
-import { check, messageRows, openInbox, start } from './lib.mjs'
+import { check, messageRows, openInbox, setSearchScope, start } from './lib.mjs'
 
 const suffix = Date.now().toString().slice(-6)
 const marker = `kumquat${suffix}`
@@ -40,7 +40,7 @@ check((await items.allInnerTexts()).join('\n').includes(bodySubject), `the resul
 await page.getByRole('button', { name: 'Clear search' }).click()
 check(await until(async () => (await header.innerText()).includes('Inbox')), 'clearing the search shows the inbox again')
 
-await page.getByLabel('Search scope').selectOption('all')
+await setSearchScope(page, 'all')
 await searchBox.fill('ZOË')
 await searchBox.press('Enter')
 check(await until(async () => (await items.allInnerTexts()).join('\n').includes(nameSubject)), 'search across accounts matches the sender name, case-insensitively')

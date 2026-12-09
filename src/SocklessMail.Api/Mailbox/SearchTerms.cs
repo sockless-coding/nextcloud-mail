@@ -22,7 +22,8 @@ public sealed record SearchWord(SearchField Field, string Text, bool Negated);
 /// when any of its terms does ("a OR b"). <see cref="After"/> is inclusive and
 /// <see cref="Before"/> exclusive, as IMAP SENTSINCE and SENTBEFORE are; both are days of the
 /// message's Date header. <see cref="In"/> is a folder role ("inbox", "sent", …), for the search
-/// across all accounts; searching one folder ignores it.
+/// across all accounts; searching one folder ignores it, as it does <see cref="Account"/>: part of
+/// an account's address or name (lower case), to search that account alone.
 /// </summary>
 public sealed record MailSearch(
     IReadOnlyList<IReadOnlyList<SearchWord>> Clauses,
@@ -31,11 +32,12 @@ public sealed record MailSearch(
     bool? Seen = null,
     bool Flagged = false,
     bool Attachments = false,
-    string? In = null)
+    string? In = null,
+    string? Account = null)
 {
     public static readonly MailSearch Empty = new([]);
 
-    public bool IsEmpty => Clauses.Count == 0 && After is null && Before is null && Seen is null && !Flagged && !Attachments && In is null;
+    public bool IsEmpty => Clauses.Count == 0 && After is null && Before is null && Seen is null && !Flagged && !Attachments && In is null && Account is null;
 
     /// <summary>The search with the list's quick filter added.</summary>
     public MailSearch With(MessageFilter filter) => filter switch
@@ -88,7 +90,8 @@ public sealed record MailSearch(
 /// words and "quoted phrases" that must all match; <c>a OR b</c> for either; <c>-word</c> to
 /// leave out; <c>from:</c>, <c>to:</c>, <c>subject:</c> for one field; <c>after:2026-03-01</c>
 /// and <c>before:</c>; <c>has:attachment</c>; <c>is:unread</c>, <c>is:read</c>,
-/// <c>is:flagged</c>; <c>in:sent</c> and the other folder roles. Brackets are ignored, so
+/// <c>is:flagged</c>; <c>in:sent</c> and the other folder roles; <c>account:</c> with part of
+/// an account's address or name. Brackets are ignored, so
 /// "(a OR b) c" reads as "a OR b c". Unknown prefixes are plain words ("re:").
 /// </summary>
 public static partial class SearchTerms
@@ -166,6 +169,9 @@ public static partial class SearchTerms
                         continue;
                     case "in" when Roles.Contains(value):
                         search = search with { In = value };
+                        continue;
+                    case "account" when value.Trim().Length > 0:
+                        search = search with { Account = value.Trim() };
                         continue;
                     case "has" or "is" or "in":
                         throw Invalid(L.T("{operator} does not know \"{value}\".", ("operator", token.Field + ":"), ("value", token.Value)));

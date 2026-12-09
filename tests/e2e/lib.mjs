@@ -195,3 +195,13 @@ export async function setConversations(page, name, on) {
 	await page.waitForTimeout(400)
 	return was
 }
+
+/**
+ * Chooses where the search box searches ('folder' or 'all'), in its panel; the panel stays open
+ * with the focus in the box.
+ */
+export async function setSearchScope(page, scope) {
+	await page.getByRole('searchbox').click()
+	await page.getByRole('group', { name: 'Search scope' })
+		.getByRole('button', { name: scope === 'all' ? 'All accounts' : 'This folder' }).click()
+}

@@ -65,14 +65,19 @@ public sealed record ScamCheckInput(string? Language);
 /// <param name="Text">What the user describes.</param>
 /// <param name="TimeZone">The user's IANA time zone, for "last month" and the like.</param>
 /// <param name="Language">The user's language by its English name, for alternative words.</param>
-public sealed record SearchRequestInput(string? Text, string? TimeZone, string? Language);
+/// <param name="Context">Earlier questions of the same chat, oldest first: what the request may refer to.</param>
+public sealed record SearchRequestInput(string? Text, string? TimeZone, string? Language, IReadOnlyList<string>? Context = null);
+
+/// <summary>An earlier question of a chat with the mailbox, and the Assistant's answer.</summary>
+public sealed record ChatTurn(string? Question, string? Answer);
 
 /// <summary>A message the answer may use (one of the search results the user sees).</summary>
 public sealed record AnswerSource(Guid AccountId, string FolderId, string MessageId);
 
 /// <param name="Question">What the user asks.</param>
 /// <param name="Sources">The messages to answer from, best first; they are numbered from 1 in this order.</param>
-public sealed record AnswerInput(string? Question, IReadOnlyList<AnswerSource>? Sources, string? TimeZone, string? Language);
+/// <param name="History">Earlier turns of the same chat, oldest first, so follow-up questions make sense.</param>
+public sealed record AnswerInput(string? Question, IReadOnlyList<AnswerSource>? Sources, string? TimeZone, string? Language, IReadOnlyList<ChatTurn>? History = null);
 
 /// <summary>The scheduled answer. <see cref="Skipped"/>: numbers of sources left out (encrypted, or gone).</summary>
 public sealed record AnswerDto(AssistantTaskDto Task, IReadOnlyList<int> Skipped);
@@ -295,7 +300,7 @@ public sealed partial class AssistantService(
 
         var today = Instant.FromDateTimeOffset(clock.GetUtcNow()).InZone(zone).Date;
         var language = input.Language is { Length: > 0 and <= 40 } l && LanguageName().IsMatch(l) ? l : "English";
-        var prompt = AssistantPrompts.Answer(input.Question, blocks, today, language);
+        var prompt = AssistantPrompts.Answer(input.Question, blocks, today, language, AssistantPrompts.History(input.History));
         return new AnswerDto(await ScheduleAsync(userId, FreePromptType, new Dictionary<string, object> { ["input"] = prompt }, "answer", ct), skipped);
     }
 
@@ -344,7 +349,9 @@ public sealed partial class AssistantService(
         CheckLength("text", input.Text, AssistantPrompts.MaxSearchRequestLength);
         var today = Instant.FromDateTimeOffset(clock.GetUtcNow()).InZone(Zone(input.TimeZone)).Date;
         var language = input.Language is { Length: > 0 and <= 40 } l && LanguageName().IsMatch(l) ? l : "English";
-        var prompt = AssistantPrompts.Search(input.Text, today, language);
+        var context = (input.Context ?? []).Where(c => !string.IsNullOrWhiteSpace(c)).TakeLast(AssistantPrompts.MaxChatTurns)
+            .Select(c => c.Length > AssistantPrompts.MaxQuestionLength ? c[..AssistantPrompts.MaxQuestionLength] : c).ToList();
+        var prompt = AssistantPrompts.Search(input.Text, today, language, context);
         return await ScheduleAsync(userId, FreePromptType, new Dictionary<string, object> { ["input"] = prompt }, "search", ct);
     }
 

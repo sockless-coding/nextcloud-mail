@@ -5,7 +5,7 @@
 // Needs: dev/dev.sh up, dev/dev.sh ai (the stub), the app deployed, and an account for
 // alice@example.test (node mail.mjs). The admin user is Alice's owner in the dev stack.
 import { execSync } from 'node:child_process'
-import { check, openInbox, start } from './lib.mjs'
+import { check, openInbox, setSearchScope, start } from './lib.mjs'
 
 const suffix = Date.now().toString().slice(-6)
 const subject = `Weekend plans ${suffix}`
@@ -70,7 +70,7 @@ check(await until(async () => {
 await closeDialog(settings)
 
 step('search by meaning')
-await page.getByLabel('Search scope').selectOption('all')
+await setSearchScope(page, 'all')
 const searchBox = page.getByRole('searchbox')
 await searchBox.fill('travel')
 await searchBox.press('Enter')

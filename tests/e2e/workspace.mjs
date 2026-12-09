@@ -116,6 +116,6 @@ if (await until(async () => (await permanent.count()) > 0 || (await item(first).
 }
 check(await until(async () => (await item(first).count()) === 0), 'Delete deletes the message')
 await page.keyboard.press('/')
-check(await page.locator('.command-bar__search input').evaluate((e) => e === document.activeElement), '/ goes to the search box')
+check(await page.locator('.search-box input').evaluate((e) => e === document.activeElement), '/ goes to the search box')
 
 await finish()

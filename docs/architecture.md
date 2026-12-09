@@ -357,7 +357,7 @@ Internals for people working on the app. Installing and configuring it is in the
 
 ## Search, quick filters and unified views
 
-- **Search** has two scopes, chosen next to the search box in the command bar:
+- **Search** has two scopes, chosen in the search box's panel (see *The search box* below):
   - **This folder** (`GET …/folders/{id}/search?q=…&before=<uid>`) asks the mail server:
     `UID SEARCH TEXT <term> TEXT <term> …` (operators below). It matches headers and message text, finds old mail
     the cache has never seen, and pages newest first by UID (`?before=<uid>`). The
@@ -377,11 +377,13 @@ Internals for people working on the app. Installing and configuring it is in the
     `-word` to leave out; `from:`, `to:` (also Cc; the cache knows To only), `subject:`;
     `after:YYYY-MM-DD` (inclusive) and `before:` (exclusive), by the Date header, as IMAP
     `SENTSINCE`/`SENTBEFORE`; `has:attachment`; `is:unread|read|flagged`; `in:<role>` (inbox,
-    sent, drafts, archive, junk/spam, trash). Brackets are ignored; unknown prefixes are words
+    sent, drafts, archive, junk/spam, trash); `account:<part>` (part of an account's address or
+    display name, lower-cased; no match gives no hits). Brackets are ignored; unknown prefixes are words
     (`re:`). On the server `from:`/`to:` are `HEADER From`/`HEADER To`+`Cc`, which RFC 3501 makes
     the same as `FROM`/`TO`, because GreenMail matches those against whole addresses only.
-    `in:` is only followed across all accounts: the browser switches to that scope when the query
-    names a folder, and the server finds each account's folder for the role. Tag folders follow
+    `in:` and `account:` are only followed across all accounts: the browser switches to that scope
+    when the query names a folder or an account, and the server finds each account's folder for
+    the role, and leaves out the other accounts (also from the cache search). Tag folders follow
     the words, dates and `is:read|unread` (their index has no flags or attachments).
   - **Describing** (Assistant button in the search box, `POST /api/assistant/search-query`):
     the free prompt (`AssistantPrompts.Search`) gets the description, the user's date (from their
@@ -521,6 +523,36 @@ Internals for people working on the app. Installing and configuring it is in the
   BM25 with weights subject 10, sender 5, recipients 3, body 1) and the meaning ranking by
   reciprocal rank (k = 60); `sort=date` takes the union newest first. Hits the cache adds come
   after the ranked ones. The result says `sort` and whether the meaning was used (`semantic`).
+
+## The search box
+
+- **Room** (`SearchBox.vue` in `CommandBar.vue`): the box keeps at least 320 px. The command bar
+  measures its commands with labels (ResizeObserver) and hides the labels (`command-bar--compact`,
+  still read by screen readers) when they and the box do not fit. While in use the box widens
+  over the commands to 560 px (680 px for the advanced view), never past the bar.
+- **Panel** (on focus): the scope (This folder / All accounts, greyed when `in:`/`account:` force
+  all accounts), recent searches (the last 10 in `localStorage`, a description marked as such and
+  asked again as one; filtered by what is typed), search words to add, examples when describing,
+  and links to the advanced view. Arrow keys walk the items; Esc closes the panel first and
+  clears the search only when it is closed (the browser's own clearing on Esc is prevented).
+  Leaving the box and the panel closes it.
+- **Advanced search** (⚙, `AdvancedSearch.vue`): a form over the search language
+  (`searchQuery.js`). `parseQuery` reads the box into fields: the first `from:`, `to:`,
+  `subject:`, `after:`/`before:` (a single `after:` matching a preset becomes that preset),
+  `has:attachment`, `is:…`, `in:`, `account:` and plain `-word`s; everything else (OR groups,
+  repeated or negated operators) stays in "Has the words" as typed. `buildQuery` writes it back;
+  the form shows the result as it changes. The tag is the list's tag filter, which searches the
+  folder shown. From/To suggest addresses from Contacts (a `datalist`).
+- **Ask your mail** (the advanced view's second tab, when the Assistant can search and answer;
+  `MailChat.vue`, `mailChat.js`): a chat kept in the page until "New chat" or a reload, never
+  saved. Each question: `POST /api/assistant/search-query` with the earlier questions as
+  `context` (so "and the deposit?" can be understood); the search across all accounts with that
+  query (`sort=relevance`, `about=` the question, 20 hits); if nothing matches and the query has
+  several free words, again with them as alternatives (`a OR b`); the previous answer's messages
+  are added after the new hits; then `POST /api/assistant/answer` with the first 8 and the last 4
+  turns as `history` (answers cut to 1,500 characters, without their citations, as the numbers
+  belonged to other messages). "Show these messages" runs the turn's search in the list as a
+  described search.
 
 ## Asking about search results
 

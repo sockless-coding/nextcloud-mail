@@ -350,8 +350,13 @@ export function dismiss(map, key) {
  * @param {object} body the request (WriteInput or RewriteInput on the server)
  */
 function startRequest(path, body) {
-	const entry = reactive({ taskId: null, status: 'starting', output: null, error: null, startedAt: Date.now() })
-	apiSend('POST', path, body).then((task) => {
+	const entry = reactive({ taskId: null, status: 'starting', output: null, error: null, skipped: [], startedAt: Date.now() })
+	apiSend('POST', path, body).then((result) => {
+		// An answer comes as { task, skipped }; the rest as the task itself.
+		const task = result.task ?? result
+		if (result.skipped) {
+			entry.skipped = result.skipped
+		}
 		// Cancelled meanwhile: the task started all the same, so stop it too.
 		if (entry.status !== 'starting') {
 			apiSend('POST', `/assistant/tasks/${task.id}/cancel`).catch(() => {})
@@ -388,9 +393,27 @@ export const rewriteText = (input) => startRequest('/assistant/rewrite', input)
  * see searchQueryOf for the answer.
  *
  * @param {string} text what the user describes
+ * @param {string[]} context earlier questions of a chat with the mailbox, oldest first
  */
-export const searchRequest = (text) => startRequest('/assistant/search-query', {
+export const searchRequest = (text, context = []) => startRequest('/assistant/search-query', {
 	text,
+	context,
+	timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+	language: userLanguageName(),
+})
+
+/**
+ * An answer to a question of the chat with the mailbox, from these hits: a request entry, with
+ * skipped (numbers of sources left out) once the task is scheduled.
+ *
+ * @param {string} question what the user asks
+ * @param {Array<{accountId: string, folderId: string, message: object}>} sources the messages, numbered from 1
+ * @param {Array<{question: string, answer: string}>} history earlier turns, oldest first
+ */
+export const answerRequest = (question, sources, history) => startRequest('/assistant/answer', {
+	question,
+	sources: sources.map((h) => ({ accountId: h.accountId, folderId: h.folderId, messageId: h.message.id })),
+	history,
 	timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 	language: userLanguageName(),
 })
