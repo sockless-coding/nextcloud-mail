@@ -7,6 +7,15 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.66.1] - 2026-12-09
+
+### Fixed
+- Asking about something to come ("is anything happening tomorrow?") found nothing: the
+  Assistant limited the search to mail sent from that day on, while mail about it came before.
+  Search dates now mean when the mail was sent and never lie ahead; a question about what is
+  coming searches the last two weeks. When the chat still finds nothing, it tries again
+  without the dates. The answer reads "tomorrow" in an email from the day that email was sent.
+
 ## [0.66.0] - 2026-12-09
 
 ### Added

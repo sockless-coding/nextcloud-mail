@@ -20,6 +20,17 @@ public sealed class AssistantChatPromptTests
     }
 
     [Fact]
+    public void Questions_about_what_comes_search_the_mail_sent_before()
+    {
+        var search = AssistantPrompts.Search("Händer det något imorgon?", Today, "Swedish");
+        Assert.Contains("never later than today", search);
+        Assert.Contains("Request: is anything happening tomorrow?\nQuery: after:2026-11-25\n", search);
+
+        var answer = AssistantPrompts.Answer("Händer det något imorgon?", ["[1]"], Today, "Swedish");
+        Assert.Contains("count from that email's Date", answer);
+    }
+
+    [Fact]
     public void Earlier_answers_go_without_their_citations_and_only_the_last_few()
     {
         var turns = Enumerable.Range(1, 6).Select(i => new ChatTurn($"Question {i}", $"Answer {i} [1][2].")).ToList();

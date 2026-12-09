@@ -64,7 +64,36 @@ export function looseQuery(query) {
 	return [free.map((tok) => tok.text).join(' OR '), ...rest.map((tok) => tok.text)].join(' ')
 }
 
-export const chatWorking = () => chatState.turns.some((turn) => turn.status === 'searching' || turn.status === 'answering')
+const DATE_FIELDS = ['after', 'since', 'before']
+
+/** How far back the mail goes when only the dates of a search were wrong. */
+const RECENT_DAYS = 14
+
+/**
+ * The query without its dates (only dates: the last RECENT_DAYS days); null when it has none.
+ * The Assistant may take a question's day ("tomorrow") for the day the mail was sent, while the
+ * mail came before it.
+ *
+ * @param {string} query the Assistant's search
+ * @param {Date} now the current time
+ */
+export function undatedQuery(query, now = new Date()) {
+	const list = tokens(query)
+	const kept = list.filter((tok) => !DATE_FIELDS.includes(tok.field))
+	if (kept.length === list.length) {
+		return null
+	}
+	// An OR left at either end, or doubled, by a date that was taken out.
+	const cleaned = kept.filter((tok, i) => tok.text !== 'OR' || (i > 0 && i < kept.length - 1 && kept[i - 1].text !== 'OR'))
+	if (cleaned.some((tok) => tok.text !== 'OR' && tok.value.trim())) {
+		return cleaned.map((tok) => tok.text).join(' ')
+	}
+	const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - RECENT_DAYS)
+	const day = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`
+	return query.trim() === `after:${day}` ? null : `after:${day}`
+}
+
+export const chatWorking =() => chatState.turns.some((turn) => turn.status === 'searching' || turn.status === 'answering')
 
 /** @param {string} text what the user asks */
 export async function askMailbox(text) {
@@ -91,6 +120,11 @@ export async function askMailbox(text) {
 		const loose = looseQuery(turn.query)
 		if (!hits.length && loose && !gone()) {
 			hits = await search(loose, question)
+		}
+		// Still nothing: the dates may be wrong (the day of an event rather than of its mail).
+		const undated = undatedQuery(loose ?? turn.query)
+		if (!hits.length && undated && !gone()) {
+			hits = await search(undated, question)
 		}
 		if (gone()) {
 			return
