@@ -29,6 +29,16 @@ public sealed class MailSearchService(
         var freeWords = search.Clauses.SelectMany(c => c).Where(t => t is { Field: SearchField.Any, Negated: false }).Select(t => t.Text).Distinct().ToList();
         var byRelevance = sort switch { "relevance" => true, "date" => false, _ => freeWords.Count > 0 };
         var list = await accounts.ListAsync(userId, ct);
+        if (search.Account is { } accountPart)
+        {
+            list = list.Where(a => SearchTerms.Normalize(a.EmailAddress).Contains(accountPart, StringComparison.Ordinal)
+                || SearchTerms.Normalize(a.DisplayName).Contains(accountPart, StringComparison.Ordinal)).ToList();
+            if (list.Count == 0)
+            {
+                return new AllSearchResult([], false, false, byRelevance ? "relevance" : "date", false);
+            }
+        }
+
         var ids = list.Select(a => a.Id).ToList();
         var cacheFolders = await cache.FolderIdsAsync(ids, ct);
 
@@ -106,8 +116,9 @@ public sealed class MailSearchService(
             ? await store.SearchAsync(userId, search, indexFolders, limit, ct, byRelevance, meaning, semanticFolders, floor)
             : ([], false);
 
-        List<Guid>? cacheOnly = roleFolder is null ? null
-            : roleFolder.Select(r => cacheFolders.TryGetValue((r.Key, r.Value), out var c) ? c.Id : Guid.Empty).Where(g => g != Guid.Empty).ToList();
+        List<Guid>? cacheOnly = roleFolder is not null
+            ? roleFolder.Select(r => cacheFolders.TryGetValue((r.Key, r.Value), out var c) ? c.Id : Guid.Empty).Where(g => g != Guid.Empty).ToList()
+            : search.Account is not null ? cacheFolders.Values.Select(c => c.Id).ToList() : null;
         var cached = cacheOnly is { Count: 0 }
             ? new CachedSearchResult([], false)
             : await cache.SearchAsync(userId, search, cacheOnly, limit, ct);

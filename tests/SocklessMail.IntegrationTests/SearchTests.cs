@@ -147,6 +147,11 @@ public sealed class SearchTests(GreenMailFixture greenMail, DovecotFixture dovec
         Assert.Equal(3, Count(await Search($"invoice after:{DateTime.UtcNow.AddDays(-2):yyyy-MM-dd}")));
         Assert.Equal(0, Count(await Search($"invoice before:{DateTime.UtcNow.AddDays(-2):yyyy-MM-dd}")));
         Assert.Equal(4, Count(await Search("in:inbox")));
+        var first = (await Search($"account:\"{users[0]}\" invoice")).GetProperty("hits").EnumerateArray().ToList();
+        Assert.Equal(2, first.Count);
+        Assert.All(first, h => Assert.Equal(accounts[0], h.GetProperty("accountId").GetGuid()));
+        Assert.Equal(1, Count(await Search($"account:\"{users[1]}\" in:inbox invoice")));
+        Assert.Equal(0, Count(await Search("account:nobody-here invoice")));
 
         var empty = await client.GetAsync("/api/search?q=", Ct);
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);

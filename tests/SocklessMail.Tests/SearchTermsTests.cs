@@ -48,6 +48,16 @@ public sealed class SearchTermsTests
         Assert.Equal("sent", SearchTerms.Parse("IN:Sent").In);
     }
 
+    [Fact]
+    public void Account_names_one_account()
+    {
+        var search = SearchTerms.Parse("account:\"Jimmy@Example.org\" invoice");
+        Assert.Equal("jimmy@example.org", search.Account);
+        Assert.Equal(new[] { "invoice" }, Clauses(search));
+        Assert.False(SearchTerms.Parse("account:work").IsEmpty);
+        Assert.Null(SearchTerms.Parse("account: invoice").Account);
+    }
+
     [Theory]
     [InlineData("after:yesterday")]
     [InlineData("before:2026-13-01")]
