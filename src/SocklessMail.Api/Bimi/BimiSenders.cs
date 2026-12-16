@@ -13,12 +13,12 @@ public sealed record BimiDto(string Domain, string? Selector);
 /// receiving mail server says it passed DMARC for the From domain, or, when it states no DMARC
 /// result, that it verified a DKIM signature or SPF aligned with that domain. Only the receiving
 /// server's Authentication-Results header counts: the one by an authserv-id the admin named
-/// (<see cref="SocklessMailOptions.BimiAuthServIds"/>), or else by the one learnt for the account
+/// (<see cref="Mail.MailServerSettings.Values.BimiAuthServIds"/>), or else by the one learnt for the account
 /// (<see cref="AuthServIds"/>), the first such from the top, so a sender's own forged header
 /// further down is never read. Until one is known, nothing passes. The logo itself is looked up
 /// later (<see cref="BimiResolver"/>), which also checks that the domain enforces DMARC.
 /// </summary>
-public sealed class BimiSenders(SocklessMailOptions options)
+public sealed class BimiSenders(Mail.MailServerSettings settings)
 {
     /// <summary>The headers a message list fetches along with the envelope.</summary>
     public static readonly string[] Headers = ["Authentication-Results", "BIMI-Selector"];
@@ -62,8 +62,9 @@ public sealed class BimiSenders(SocklessMailOptions options)
 
     private AuthenticationResults? TrustedResults(HeaderList headers, string? learnt, bool topmostUntilKnown)
     {
-        Func<AuthenticationResults, bool>? trusted = options.BimiAuthServIds.Count > 0
-            ? r => r.AuthenticationServiceIdentifier is { } id && options.BimiAuthServIds.Contains(id)
+        var configured = settings.Current.BimiAuthServIds;
+        Func<AuthenticationResults, bool>? trusted = configured.Count > 0
+            ? r => r.AuthenticationServiceIdentifier is { } id && configured.Contains(id)
             : learnt is not null ? r => AuthServIds.Matches(r.AuthenticationServiceIdentifier, learnt) : null;
         foreach (var header in headers.Where(h => h.Id == HeaderId.AuthenticationResults))
         {

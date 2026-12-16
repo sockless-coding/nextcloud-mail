@@ -376,16 +376,24 @@ be a way to probe the network the app runs in (HaRP, Nextcloud, cloud metadata e
   already connected socket to MailKit, so DNS cannot change between the check and the connection
   (DNS rebinding), and TLS still verifies the certificate against the host name.
 - Link-local (incl. `169.254.169.254`), multicast and unspecified addresses are always refused.
-  Private, loopback, unique-local and carrier-grade NAT addresses are refused unless
+  Private, loopback, unique-local and carrier-grade NAT addresses are refused unless an admin
+  turns on "Allow mail servers on local networks" (Administration → Mail servers) or sets
   `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS=true`.
 - IPv6 addresses that carry an IPv4 address (IPv4-mapped and -compatible, NAT64 `64:ff9b::/96`,
   6to4 `2002::/16`) are judged by that IPv4 address. Local-use NAT64 (`64:ff9b:1::/48`) counts as
   local, and Teredo is always refused.
-- `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` is for the user's own mail servers (and their key
+- Allowing local servers is for the user's own mail servers (and their key
   directories, and images of web pages they paste into the composer). What a message names (remote images, BIMI logos, RDAP lookups) is fetched from
   public addresses only, whatever it says, so a message cannot make the app fetch from its own
   network.
 - Connection tests are rate-limited to 10 per minute per user, and every connection has a
   20-second timeout.
-- TLS certificates are validated strictly. Self-signed certificates are rejected with an
-  explanation (name mismatch, untrusted chain).
+- TLS certificates are validated against the system's authorities plus the ones admins add under
+  Administration → Mail servers (those count for mail servers only, never for what messages name).
+  The host name must always match. A certificate whose revocation status cannot be determined
+  (CRL or OCSP unreachable, `ldap://` addresses) is accepted unless an admin makes revocation
+  strict; a revoked one is always rejected. Rejections are explained (unknown authority, missing
+  intermediate, expired, revoked, name mismatch) with the certificate's subject and issuer.
+- Trusted certificates are public data and stored unencrypted in the app's database. Adding one
+  lets the app accept any mail server certificate it issues, so only admins can, and only
+  certificates (no keys) are accepted.

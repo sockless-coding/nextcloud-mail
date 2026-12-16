@@ -7,6 +7,8 @@
 		:open="true"
 		@update:open="(open) => !open && emit('close')">
 		<div class="oauth-settings">
+			<h2>{{ t('sockless_mail', 'Mail servers') }}</h2>
+			<MailServerAdminSettings />
 			<h2>{{ t('sockless_mail', 'Suspicious senders') }}</h2>
 			<NcCheckboxRadioSwitch v-if="settings"
 				:model-value="settings.domainAgeChecks"
@@ -135,6 +137,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { formatFileSize } from '../fileSize.js'
 import { loadAssistant } from '../store/assistant.js'
 import { INDEX_USES, loadIndexTotals, MONTH_CHOICES, monthsText, useName } from '../store/searchIndex.js'
+import MailServerAdminSettings from './MailServerAdminSettings.vue'
 import SemanticAdminSettings from './SemanticAdminSettings.vue'
 import { callbackUrl, loadAdminSettings, loadOAuthClients, saveAdminSettings, saveOAuthClient } from '../store/oauth.js'
 

@@ -14,7 +14,7 @@ It runs as an External App (AppAPI), so it needs a deploy daemon, preferably HaR
 
 For the address `/apps/socklessmail/` and installing the page as a browser app, also install the companion app (id `socklessmail`).]]></description>
 	<!-- Keep <version> and <image-tag> equal: AppAPI deploys <image-tag>, app:update compares <version>. -->
-	<version>0.66.1</version>
+	<version>0.67.0</version>
 	<licence>MIT</licence>
 	<author>Jimmy Everling</author>
 	<namespace>SocklessMail</namespace>
@@ -40,7 +40,7 @@ For the address `/apps/socklessmail/` and installing the page as a browser app, 
 			     maps this registry to "local", so it deploys images built by dev/dev.sh instead. -->
 			<registry>ghcr.io</registry>
 			<image>sockless-coding/sockless_mail</image>
-			<image-tag>0.66.1</image-tag>
+			<image-tag>0.67.0</image-tag>
 		</docker-install>
 		<routes>
 			<!-- Bundles and icons; no secrets. The top-menu icon is fetched without user context. -->
@@ -85,13 +85,13 @@ For the address `/apps/socklessmail/` and installing the page as a browser app, 
 			<variable>
 				<name>SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS</name>
 				<display-name>Allow mail servers on local networks</display-name>
-				<description>"true" lets users connect to mail servers on private, loopback or carrier-grade NAT addresses (for an internal mail server). Off by default, so users cannot probe the network the app runs in.</description>
+				<description>"true" lets users connect to mail servers on private, loopback or carrier-grade NAT addresses (for an internal mail server). Off by default, so users cannot probe the network the app runs in. Admins can also turn this on in the app (Administration → Mail servers) without registering again.</description>
 				<default>false</default>
 			</variable>
 			<variable>
 				<name>SOCKLESS_MAIL_BIMI_AUTHSERV_IDS</name>
 				<display-name>Trusted Authentication-Results servers (BIMI)</display-name>
-				<description>Comma-separated host names (authserv-ids) whose Authentication-Results headers decide whether a message may show its sender's logo, e.g. "mx.example.com". Unset: the topmost header counts. Set it if your mail server does not add Authentication-Results itself. See the README, "Sender logos (BIMI)".</description>
+				<description>Comma-separated host names (authserv-ids) whose Authentication-Results headers decide whether a message may show its sender's logo, e.g. "mx.example.com". Unset: the topmost header counts. Set it if your mail server does not add Authentication-Results itself. Can also be set in the app (Administration → Mail servers); this variable wins when set. See the README, "Sender logos (BIMI)".</description>
 			</variable>
 		</environment-variables>
 	</external-app>

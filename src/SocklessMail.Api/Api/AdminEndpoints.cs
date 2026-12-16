@@ -44,7 +44,23 @@ public static class AdminEndpoints
             return Results.Ok(saved);
         });
 
-        admin.MapGet("/semantic", (Search.SemanticSettings semantic, CancellationToken ct) => semantic.GetAsync(ct));
+        // Local servers, trusted certificate authorities, revocation and BIMI's trusted servers;
+        // the environment variables of info.xml still win where set.
+        admin.MapGet("/mail-servers", (Mail.MailServerSettingsStore store, CancellationToken ct) => store.GetAsync(ct));
+
+        admin.MapPut("/mail-servers", async (Mail.MailServerSettingsInput input, Mail.MailServerSettingsStore store, CancellationToken ct) =>
+        {
+            try
+            {
+                return Results.Ok(await store.SaveAsync(input, ct));
+            }
+            catch (Mailbox.MailboxValidationException e)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]> { [e.Field] = [e.Message] });
+            }
+        });
+
+        admin.MapGet("/semantic",(Search.SemanticSettings semantic, CancellationToken ct) => semantic.GetAsync(ct));
 
         admin.MapPut("/semantic", async (Search.SemanticSettingsInput input, Search.SemanticSettings semantic, Search.BuiltInModel model,
             Search.EmbeddingIndexer embedder, CancellationToken ct) =>

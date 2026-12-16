@@ -34,7 +34,7 @@ public sealed class PolicySocketConnector(ServerAddressPolicy policy)
         if (addresses.Length > 0 && allowed.Length == 0)
         {
             throw new MailConnectionException("address_not_allowed",
-                $"\"{host}\" points to a private or reserved network address. An administrator can allow local mail servers with SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS.");
+                L.T("\"{host}\" points to a private or reserved network address. An administrator can allow mail servers on local networks under Administration → Mail servers.", ("host", host)));
         }
 
         SocketException? last = null;

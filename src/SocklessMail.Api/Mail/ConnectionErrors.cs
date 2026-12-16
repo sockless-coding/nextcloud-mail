@@ -1,5 +1,6 @@
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using MailKit;
 using MailKit.Net.Imap;
 using MailKit.Net.Smtp;
@@ -13,7 +14,7 @@ namespace SocklessMail.Api.Mail;
 /// </summary>
 public static class ConnectionErrors
 {
-    public static MailConnectionException Classify(Exception e, MailEndpoint endpoint, SslPolicyErrors? certificateErrors, bool timedOut)
+    public static MailConnectionException Classify(Exception e, MailEndpoint endpoint, CertificateCheck? certificate, bool timedOut)
     {
         var where = $"{endpoint.Host}:{endpoint.Port}";
         return e switch
@@ -24,7 +25,7 @@ public static class ConnectionErrors
             AuthenticationException => new("auth_failed",
                 L.T("The server rejected the username or password."), e),
 
-            SslHandshakeException => new("tls_failed", TlsMessage(where, certificateErrors), e),
+            SslHandshakeException => new("tls_failed", TlsMessage(where, certificate), e),
 
             SocketException { SocketErrorCode: SocketError.ConnectionRefused } => new("connection_refused",
                 $"{where} refused the connection. Check the port.", e),
@@ -51,29 +52,76 @@ public static class ConnectionErrors
         };
     }
 
-    private static string TlsMessage(string where, SslPolicyErrors? errors)
+    private static string TlsMessage(string where, CertificateCheck? check)
     {
-        if (errors is null or SslPolicyErrors.None)
+        if (check is null || (check.Errors == SslPolicyErrors.None && check.ChainStatus == X509ChainStatusFlags.NoError))
         {
             return L.T("The secure connection to {server} failed. The port or security setting may be wrong.", ("server", where));
         }
 
         var problems = new List<string>();
-        if (errors.Value.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch))
+        var trust = false;
+        if (check.Errors.HasFlag(SslPolicyErrors.RemoteCertificateNotAvailable))
         {
-            problems.Add("it was issued for a different host name");
+            problems.Add(L.T("the server sent none"));
         }
 
-        if (errors.Value.HasFlag(SslPolicyErrors.RemoteCertificateChainErrors))
+        if (check.Errors.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch))
         {
-            problems.Add("it is not trusted (self-signed, expired or from an unknown authority)");
+            problems.Add(check.Subject is { } subject
+                ? L.T("it was issued for {name}, a different host name", ("name", subject))
+                : L.T("it was issued for a different host name"));
         }
 
-        if (errors.Value.HasFlag(SslPolicyErrors.RemoteCertificateNotAvailable))
+        var status = check.ChainStatus;
+        if (status.HasFlag(X509ChainStatusFlags.Revoked))
         {
-            problems.Add("the server sent none");
+            problems.Add(L.T("it has been revoked"));
         }
 
-        return $"The certificate of {where} was rejected: {string.Join("; ", problems)}.";
+        if (status.HasFlag(X509ChainStatusFlags.NotTimeValid))
+        {
+            problems.Add(check.NotAfter is { } until && until < DateTime.UtcNow
+                ? L.T("it expired on {date}", ("date", until.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)))
+                : L.T("it is not valid yet, or a certificate of its chain has expired"));
+        }
+
+        if (status.HasFlag(X509ChainStatusFlags.UntrustedRoot))
+        {
+            trust = true;
+            problems.Add(check.Issuer is { } issuer
+                ? L.T("it comes from an authority that is not trusted ({issuer}), or is self-signed", ("issuer", issuer))
+                : L.T("it comes from an authority that is not trusted, or is self-signed"));
+        }
+
+        if (status.HasFlag(X509ChainStatusFlags.PartialChain))
+        {
+            trust = true;
+            problems.Add(check.Issuer is { } issuer
+                ? L.T("no trusted authority was found for its issuer {issuer} (an intermediate certificate may be missing on the server)", ("issuer", issuer))
+                : L.T("no trusted authority was found for its issuer (an intermediate certificate may be missing on the server)"));
+        }
+
+        if ((status & CertificateCheck.RevocationUnknown) != 0)
+        {
+            problems.Add(L.T("whether it was revoked could not be checked (strict revocation checks are on)"));
+        }
+
+        var known = X509ChainStatusFlags.Revoked | X509ChainStatusFlags.NotTimeValid | X509ChainStatusFlags.UntrustedRoot
+            | X509ChainStatusFlags.PartialChain | CertificateCheck.RevocationUnknown;
+        if ((status & ~known) != X509ChainStatusFlags.NoError)
+        {
+            problems.Add(L.T("its chain is not valid ({status})", ("status", (status & ~known).ToString())));
+        }
+
+        if (problems.Count == 0)
+        {
+            problems.Add(L.T("it is not trusted"));
+        }
+
+        var message = L.T("The certificate of {server} was rejected: {problems}.", ("server", where), ("problems", string.Join("; ", problems)));
+        return trust
+            ? message + " " + L.T("An administrator can trust its authority under Administration → Mail servers.")
+            : message;
     }
 }

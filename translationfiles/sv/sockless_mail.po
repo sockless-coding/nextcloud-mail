@@ -268,6 +268,7 @@ msgstr "Om kontot utesluts finns dess e-post inte i de samlade mapparna eller de
 #: src/frontend/src/components/AccountAppearanceDialog.vue:166
 #: src/frontend/src/components/AccountDialog.vue:232
 #: src/frontend/src/components/DueDialog.vue:40
+#: src/frontend/src/components/MailServerAdminSettings.vue:92
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:271
 msgid "Save"
 msgstr "Spara"
@@ -326,7 +327,7 @@ msgstr "Lösenord"
 
 #: src/frontend/src/components/AccountDialog.vue:75
 #: src/frontend/src/components/AccountDialog.vue:101
-#: src/frontend/src/components/OAuthSettingsDialog.vue:96
+#: src/frontend/src/components/OAuthSettingsDialog.vue:98
 #: src/frontend/src/components/SemanticAdminSettings.vue:48
 msgid "Unchanged"
 msgstr "Oförändrat"
@@ -740,7 +741,7 @@ msgstr "Assistenten är upptagen eller kör sina uppgifter i bakgrunden på den 
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/mailChat.js:87
+#: src/frontend/src/store/mailChat.js:116
 #: src/frontend/src/store/search.js:259
 msgid "Cancelled."
 msgstr "Avbrutet."
@@ -1313,7 +1314,7 @@ msgstr "Bifoga min publika nyckel"
 #: src/frontend/src/components/Composer.vue:248
 #: src/frontend/src/components/MessageCard.vue:56
 #: src/frontend/src/components/MessageCard.vue:57
-#: src/frontend/src/components/OAuthSettingsDialog.vue:21
+#: src/frontend/src/components/OAuthSettingsDialog.vue:23
 msgid "Assistant"
 msgstr "Assistent"
 
@@ -2327,6 +2328,7 @@ msgid "From an Autocrypt header"
 msgstr "Från ett Autocrypt-huvud"
 
 #: src/frontend/src/components/KeyRow.vue:96
+#: src/frontend/src/components/MailServerAdminSettings.vue:33
 msgid "Expired {date}"
 msgstr "Gick ut {date}"
 
@@ -2489,6 +2491,95 @@ msgstr "Redan tillagt"
 #: src/frontend/src/components/MailImportDialog.vue:185
 msgid "Cannot be imported"
 msgstr "Kan inte importeras"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:12
+msgid "Allow mail servers on local networks"
+msgstr "Tillåt e-postservrar i lokala nätverk"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:16
+msgid "Turned on by SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS in the app’s deploy options."
+msgstr "Påslaget av SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS i appens distributionsalternativ."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:17
+msgid "Lets users connect to mail servers on private, loopback or carrier-grade NAT addresses, such as an internal mail server. Off, users cannot use the app to probe the network it runs in. Never applies to what messages link to."
+msgstr "Låter användare ansluta till e-postservrar på privata adresser, loopback- eller CGNAT-adresser, till exempel en intern e-postserver. Avslaget kan användarna inte använda appen för att undersöka nätverket den kör i. Gäller aldrig det som meddelanden länkar till."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:20
+msgid "Trusted certificate authorities"
+msgstr "Betrodda certifikatutfärdare"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:22
+msgid "Mail server certificates issued by these are trusted, in addition to the public authorities, e.g. for an internal mail server with your organization’s own CA. The host name must still match. A self-signed server certificate can be added here as well."
+msgstr "Certifikat för e-postservrar som dessa har utfärdat betros, utöver de publika utfärdarna, till exempel för en intern e-postserver med organisationens egen CA. Värdnamnet måste fortfarande stämma. Ett självsignerat servercertifikat kan också läggas till här."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:29
+msgid "Self-signed"
+msgstr "Självsignerat"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:29
+msgid "Issued by {issuer}"
+msgstr "Utfärdat av {issuer}"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:34
+msgid "Valid until {date}"
+msgstr "Giltigt till {date}"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:39
+msgid "Stop trusting {name}"
+msgstr "Sluta lita på {name}"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:42
+#: src/frontend/src/components/RichEditor.vue:107
+#: src/frontend/src/components/SearchBox.vue:115
+msgid "Remove"
+msgstr "Ta bort"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:47
+msgid "Certificate (PEM)"
+msgstr "Certifikat (PEM)"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:49
+msgid "Paste the authority’s certificate, starting with -----BEGIN CERTIFICATE-----, or choose its file."
+msgstr "Klistra in utfärdarens certifikat, som börjar med -----BEGIN CERTIFICATE-----, eller välj dess fil."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:59
+msgid "Choose file"
+msgstr "Välj fil"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:65
+msgid "Trust"
+msgstr "Lita på"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:73
+msgid "Reject certificates whose revocation cannot be checked"
+msgstr "Avvisa certifikat vars spärrstatus inte kan kontrolleras"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:76
+msgid "Off, a revoked certificate is still rejected, but one whose revocation list or OCSP responder cannot be reached is accepted, as browsers do. Internal authorities often publish their lists where this server cannot fetch them (e.g. ldap:// addresses)."
+msgstr "Avslaget avvisas ett spärrat certifikat fortfarande, men ett vars spärrlista eller OCSP-tjänst inte går att nå godtas, som webbläsare gör. Interna utfärdare publicerar ofta sina listor där den här servern inte kan hämta dem (t.ex. ldap://-adresser)."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:79
+msgid "Trusted Authentication-Results servers"
+msgstr "Betrodda Authentication-Results-servrar"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:82
+msgid "Host names, separated by commas"
+msgstr "Värdnamn, åtskilda med kommatecken"
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:86
+msgid "Set by SOCKLESS_MAIL_BIMI_AUTHSERV_IDS in the app’s deploy options."
+msgstr "Satt av SOCKLESS_MAIL_BIMI_AUTHSERV_IDS i appens distributionsalternativ."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:87
+msgid "Whose Authentication-Results headers decide whether a message shows its sender’s logo and passed DMARC, e.g. mx.example.com. Empty: learnt for each account."
+msgstr "Vars Authentication-Results-rubriker avgör om ett meddelande visar avsändarens logotyp och klarade DMARC, t.ex. mx.example.com. Tomt: lärs in för varje konto."
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:139
+#: src/frontend/src/components/OAuthSettingsDialog.vue:168
+#: src/frontend/src/components/OAuthSettingsDialog.vue:205
+#: src/frontend/src/components/SemanticAdminSettings.vue:122
+msgid "Could not save: {error}"
+msgstr "Det gick inte att spara: {error}"
 
 #: src/frontend/src/components/MessageBody.vue:6
 msgid "Message content"
@@ -3080,122 +3171,120 @@ msgid "Move"
 msgstr "Flytta"
 
 #: src/frontend/src/components/OAuthSettingsDialog.vue:10
+msgid "Mail servers"
+msgstr "E-postservrar"
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:12
 msgid "Suspicious senders"
 msgstr "Misstänkta avsändare"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:16
+#: src/frontend/src/components/OAuthSettingsDialog.vue:18
 msgid "Warn about newly registered sender domains"
 msgstr "Varna för nyregistrerade avsändardomäner"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:19
+#: src/frontend/src/components/OAuthSettingsDialog.vue:21
 msgid "Asks the domain registry (RDAP) when an unfamiliar sender’s domain was registered. The registries learn which domains your users receive mail from, not who receives it."
 msgstr "Frågar domänregistret (RDAP) när en okänd avsändares domän registrerades. Registren får veta vilka domäner dina användare får e-post från, inte vem som tar emot den."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:27
+#: src/frontend/src/components/OAuthSettingsDialog.vue:29
 msgid "Offer the Nextcloud Assistant in mail"
 msgstr "Erbjud Nextcloud Assistent i e-posten"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:30
+#: src/frontend/src/components/OAuthSettingsDialog.vue:32
 msgid "Users can have messages and conversations summarized, translated and checked for scams, and get help writing and rewriting. Only when they ask, the text goes to the AI provider set up for the Nextcloud Assistant (Administration settings → Artificial intelligence). Nothing is offered while no provider is set up."
 msgstr "Användarna kan låta sammanfatta, översätta och bedrägerikontrollera meddelanden och konversationer, och få hjälp att skriva och skriva om. Texten skickas till den AI-leverantör som har ställts in för Nextcloud Assistent (Administrationsinställningar → Artificiell intelligens) bara när de ber om det. Inget erbjuds så länge ingen leverantör är inställd."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:32
+#: src/frontend/src/components/OAuthSettingsDialog.vue:34
 msgid "Search index"
 msgstr "Sökindex"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:38
+#: src/frontend/src/components/OAuthSettingsDialog.vue:40
 msgid "Index message text for the search across all accounts"
 msgstr "Indexera meddelandetext för sökning i alla konton"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:41
+#: src/frontend/src/components/OAuthSettingsDialog.vue:43
 msgid "Keeps the text of users’ mail in a search index on this server (in the app’s storage), so searches find words in messages, not only in subjects and addresses. Users can turn it off and narrow it for each account. Turning it off here deletes the index."
 msgstr "Sparar texten i användarnas e-post i ett sökindex på den här servern (i appens lagring), så att sökningar hittar ord i meddelanden, inte bara i ämnen och adresser. Användare kan stänga av det och begränsa det för varje konto. Stängs det av här raderas indexet."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:45
+#: src/frontend/src/components/OAuthSettingsDialog.vue:47
 msgid "How far back (default and longest)"
 msgstr "Hur långt bakåt (standard och längst)"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:53
+#: src/frontend/src/components/OAuthSettingsDialog.vue:55
 msgid "Left out unless users choose otherwise"
 msgstr "Utelämnas om inte användare väljer annat"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:63
+#: src/frontend/src/components/OAuthSettingsDialog.vue:65
 msgid "{count} messages in {folders} folders, {size} on disk."
 msgstr "{count} meddelanden i {folders} mappar, {size} på disk."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:65
+#: src/frontend/src/components/OAuthSettingsDialog.vue:67
 #: src/frontend/src/components/SearchIndexSettings.vue:62
 msgid "Search by meaning"
 msgstr "Sök efter innebörd"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:68
+#: src/frontend/src/components/OAuthSettingsDialog.vue:70
 msgid "Sign-in providers"
 msgstr "Inloggningsleverantörer"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:70
+#: src/frontend/src/components/OAuthSettingsDialog.vue:72
 msgid "Let users add Google and Microsoft accounts by signing in, instead of typing app passwords. Register Sockless Mail as a web application with the provider, allow this callback URL, and enter the client id and secret here."
 msgstr "Låt användarna lägga till Google- och Microsoft-konton genom att logga in, i stället för att skriva in applösenord. Registrera Sockless Mail som en webbapplikation hos leverantören, tillåt den här återanrops-URL:en och ange klient-id och hemlighet här."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:73
+#: src/frontend/src/components/OAuthSettingsDialog.vue:75
 msgid "Callback URL to register"
 msgstr "Återanrops-URL att registrera"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:87
+#: src/frontend/src/components/OAuthSettingsDialog.vue:89
 msgid "enabled"
 msgstr "aktiverad"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:87
+#: src/frontend/src/components/OAuthSettingsDialog.vue:89
 msgid "not set up"
 msgstr "inte inställd"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:90
+#: src/frontend/src/components/OAuthSettingsDialog.vue:92
 msgid "Client id"
 msgstr "Klient-id"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:92
+#: src/frontend/src/components/OAuthSettingsDialog.vue:94
 msgid "Leave empty and save to turn this provider off."
 msgstr "Lämna tomt och spara för att stänga av den här leverantören."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:95
+#: src/frontend/src/components/OAuthSettingsDialog.vue:97
 msgid "Client secret"
 msgstr "Klienthemlighet"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:98
+#: src/frontend/src/components/OAuthSettingsDialog.vue:100
 #: src/frontend/src/components/SemanticAdminSettings.vue:49
 msgid "Stored encrypted. Leave empty to keep it."
 msgstr "Sparas krypterad. Lämna tomt för att behålla den."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:102
+#: src/frontend/src/components/OAuthSettingsDialog.vue:104
 msgid "Tenant"
 msgstr "Klientorganisation"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:104
+#: src/frontend/src/components/OAuthSettingsDialog.vue:106
 msgid "“common” for work and personal accounts, “organizations”, “consumers”, or your tenant id."
 msgstr "”common” för jobb- och privatkonton, ”organizations”, ”consumers” eller ditt klientorganisations-id."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:107
+#: src/frontend/src/components/OAuthSettingsDialog.vue:109
 msgid "Callback URL"
 msgstr "Återanrops-URL"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:109
+#: src/frontend/src/components/OAuthSettingsDialog.vue:111
 msgid "Exactly as registered with the provider."
 msgstr "Exakt som den är registrerad hos leverantören."
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:116
+#: src/frontend/src/components/OAuthSettingsDialog.vue:118
 msgid "Save {provider}"
 msgstr "Spara {provider}"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:165
-#: src/frontend/src/components/OAuthSettingsDialog.vue:202
-#: src/frontend/src/components/SemanticAdminSettings.vue:122
-msgid "Could not save: {error}"
-msgstr "Det gick inte att spara: {error}"
-
-#: src/frontend/src/components/OAuthSettingsDialog.vue:196
+#: src/frontend/src/components/OAuthSettingsDialog.vue:199
 msgid "{provider} sign-in saved"
 msgstr "Inloggning med {provider} sparades"
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:197
+#: src/frontend/src/components/OAuthSettingsDialog.vue:200
 msgid "{provider} sign-in turned off"
 msgstr "Inloggning med {provider} stängdes av"
 
@@ -3306,11 +3395,6 @@ msgstr "Länkadress"
 #: src/frontend/src/components/RulesDialog.vue:547
 msgid "Apply"
 msgstr "Verkställ"
-
-#: src/frontend/src/components/RichEditor.vue:107
-#: src/frontend/src/components/SearchBox.vue:115
-msgid "Remove"
-msgstr "Ta bort"
 
 #: src/frontend/src/components/RichEditor.vue:113
 #: src/frontend/src/components/RichEditor.vue:114
@@ -4819,12 +4903,12 @@ msgid_plural "{count} attachments could not be saved"
 msgstr[0] "{count} bilaga kunde inte sparas"
 msgstr[1] "{count} bilagor kunde inte sparas"
 
-#: src/frontend/src/store/mailChat.js:87
+#: src/frontend/src/store/mailChat.js:116
 #: src/frontend/src/store/search.js:259
 msgid "The Assistant gave no search."
 msgstr "Assistenten gav ingen sökning."
 
-#: src/frontend/src/store/mailChat.js:113
+#: src/frontend/src/store/mailChat.js:147
 msgid "The Assistant could not answer."
 msgstr "Assistenten kunde inte svara."
 
@@ -5311,7 +5395,7 @@ msgstr "Välj mellan 0 (all e-post) och {max} månader."
 msgid "\"{use}\" is not a kind of folder."
 msgstr "”{use}” är ingen mapptyp."
 
-#: src/SocklessMail.Api/Api/AdminEndpoints.cs:89
+#: src/SocklessMail.Api/Api/AdminEndpoints.cs:105
 msgid "Enter the endpoint's address and model."
 msgstr "Ange tjänstens adress och modell."
 
@@ -5795,29 +5879,109 @@ msgstr "Hittade inget ledigt filnamn i den här mappen. Försök igen."
 msgid "Nextcloud did not create a public link for this file. Public links may be turned off, or need a password; share it from the Files app instead."
 msgstr "Nextcloud skapade ingen publik länk för den här filen. Publika länkar kan vara avstängda eller kräva ett lösenord; dela den från appen Filer i stället."
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:25
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:26
 msgid "The server rejected the username or password."
 msgstr "Servern avvisade användarnamnet eller lösenordet."
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:42
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:43
 msgid "The server does not offer a supported way to log in."
 msgstr "Servern erbjuder inget sätt att logga in som stöds."
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:50
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:51
 msgid "Connecting to {server} failed unexpectedly."
 msgstr "Anslutningen till {server} misslyckades oväntat."
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:58
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:59
 msgid "The secure connection to {server} failed. The port or security setting may be wrong."
 msgstr "Den säkra anslutningen till {server} misslyckades. Porten eller säkerhetsinställningen kan vara fel."
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:66
+msgid "the server sent none"
+msgstr "servern skickade inget"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:72
+msgid "it was issued for {name}, a different host name"
+msgstr "det är utfärdat för {name}, ett annat värdnamn"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:73
+msgid "it was issued for a different host name"
+msgstr "det är utfärdat för ett annat värdnamn"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:79
+msgid "it has been revoked"
+msgstr "det har spärrats"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:85
+msgid "it expired on {date}"
+msgstr "det gick ut {date}"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:86
+msgid "it is not valid yet, or a certificate of its chain has expired"
+msgstr "det är inte giltigt än, eller så har ett certifikat i dess kedja gått ut"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:93
+msgid "it comes from an authority that is not trusted ({issuer}), or is self-signed"
+msgstr "det kommer från en utfärdare som inte är betrodd ({issuer}), eller är självsignerat"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:94
+msgid "it comes from an authority that is not trusted, or is self-signed"
+msgstr "det kommer från en utfärdare som inte är betrodd, eller är självsignerat"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:101
+msgid "no trusted authority was found for its issuer {issuer} (an intermediate certificate may be missing on the server)"
+msgstr "ingen betrodd utfärdare hittades för dess utfärdare {issuer} (ett mellanliggande certifikat kan saknas på servern)"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:102
+msgid "no trusted authority was found for its issuer (an intermediate certificate may be missing on the server)"
+msgstr "ingen betrodd utfärdare hittades för dess utfärdare (ett mellanliggande certifikat kan saknas på servern)"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:107
+msgid "whether it was revoked could not be checked (strict revocation checks are on)"
+msgstr "det gick inte att kontrollera om det är spärrat (strikt spärrkontroll är påslagen)"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:114
+msgid "its chain is not valid ({status})"
+msgstr "dess kedja är inte giltig ({status})"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:119
+msgid "it is not trusted"
+msgstr "det är inte betrott"
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:122
+msgid "The certificate of {server} was rejected: {problems}."
+msgstr "Certifikatet för {server} avvisades: {problems}."
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:124
+msgid "An administrator can trust its authority under Administration → Mail servers."
+msgstr "En administratör kan lita på dess utfärdare under Administration → E-postservrar."
 
 #: src/SocklessMail.Api/Mail/ImapConnections.cs:59
 msgid "The connection to {server} was lost. Try again."
 msgstr "Anslutningen till {server} bröts. Försök igen."
 
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:134
+msgid "At most {max} certificates can be trusted."
+msgstr "Högst {max} certifikat kan betros."
+
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:145
+msgid "\"{host}\" is not a host name."
+msgstr "\"{host}\" är inte ett värdnamn."
+
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:163
+msgid "The text is too long for certificates."
+msgstr "Texten är för lång för certifikat."
+
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:179
+msgid "No certificate found. Paste one in PEM form, starting with \"-----BEGIN CERTIFICATE-----\"."
+msgstr "Inget certifikat hittades. Klistra in ett i PEM-form, som börjar med \"-----BEGIN CERTIFICATE-----\"."
+
 #: src/SocklessMail.Api/Mail/PolicySocketConnector.cs:29
 msgid "The server name \"{host}\" could not be resolved."
 msgstr "Servernamnet ”{host}” kunde inte slås upp."
+
+#: src/SocklessMail.Api/Mail/PolicySocketConnector.cs:37
+msgid "\"{host}\" points to a private or reserved network address. An administrator can allow mail servers on local networks under Administration → Mail servers."
+msgstr "\"{host}\" pekar på en privat eller reserverad nätverksadress. En administratör kan tillåta e-postservrar i lokala nätverk under Administration → E-postservrar."
 
 #: src/SocklessMail.Api/Mailbox/MailboxService.Actions.cs:21
 msgid "Set seen, flagged or both."

@@ -152,3 +152,26 @@ export async function saveAdminSettings(input) {
 		throw errorOf(e)
 	}
 }
+
+/**
+ * Mail server settings ({ allowLocalServers, allowLocalServersFromEnvironment, strictRevocation,
+ * trustedCas: [{ id, subject, issuer, notBefore, notAfter, isAuthority }], bimiAuthServIds, bimiAuthServIdsFromEnvironment }).
+ */
+export async function loadMailServerSettings() {
+	try {
+		return await apiGet('/admin/mail-servers')
+	} catch (e) {
+		throw errorOf(e)
+	}
+}
+
+/**
+ * @param {{allowLocalServers?: boolean, strictRevocation?: boolean, addCertificates?: string, removeCertificates?: string[], bimiAuthServIds?: string[]}} input the settings to change
+ */
+export async function saveMailServerSettings(input) {
+	try {
+		return await apiSend('PUT', '/admin/mail-servers', input)
+	} catch (e) {
+		throw errorOf(e)
+	}
+}

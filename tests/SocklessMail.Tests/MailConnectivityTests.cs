@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using MailKit.Security;
 using Microsoft.Extensions.DependencyInjection;
 using SocklessMail.Api.Accounts;
@@ -104,13 +105,19 @@ public sealed class MailConnectivityTests
     }
 
     [Theory]
-    [InlineData(SslPolicyErrors.RemoteCertificateNameMismatch, "different host name")]
-    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, "not trusted")]
-    public void Certificate_problems_are_explained(SslPolicyErrors errors, string expected)
+    [InlineData(SslPolicyErrors.RemoteCertificateNameMismatch, X509ChainStatusFlags.NoError, "mail.other.test, a different host name")]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.UntrustedRoot, "authority that is not trusted (Corp CA)")]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.PartialChain, "intermediate certificate may be missing")]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.Revoked, "has been revoked")]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.RevocationStatusUnknown, "could not be checked")]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.NotTimeValid, "expired on 2020-01-31")]
+    public void Certificate_problems_are_explained(SslPolicyErrors errors, X509ChainStatusFlags status, string expected)
     {
-        var e = ConnectionErrors.Classify(new SslHandshakeException(), Endpoint, errors, timedOut: false);
+        var check = new CertificateCheck(false, errors, status, "mail.other.test", "Corp CA", new DateTime(2019, 1, 1), new DateTime(2020, 1, 31));
+        var e = ConnectionErrors.Classify(new SslHandshakeException(), Endpoint, check, timedOut: false);
         Assert.Equal("tls_failed", e.Code);
         Assert.Contains(expected, e.Message);
+        Assert.Equal(status is X509ChainStatusFlags.UntrustedRoot or X509ChainStatusFlags.PartialChain, e.Message.Contains("Administration"));
     }
 
     [Fact]

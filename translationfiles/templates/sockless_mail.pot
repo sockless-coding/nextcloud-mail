@@ -258,6 +258,7 @@ msgstr ""
 #: src/frontend/src/components/AccountAppearanceDialog.vue:166
 #: src/frontend/src/components/AccountDialog.vue:232
 #: src/frontend/src/components/DueDialog.vue:40
+#: src/frontend/src/components/MailServerAdminSettings.vue:92
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:271
 msgid "Save"
 msgstr ""
@@ -316,7 +317,7 @@ msgstr ""
 
 #: src/frontend/src/components/AccountDialog.vue:75
 #: src/frontend/src/components/AccountDialog.vue:101
-#: src/frontend/src/components/OAuthSettingsDialog.vue:96
+#: src/frontend/src/components/OAuthSettingsDialog.vue:98
 #: src/frontend/src/components/SemanticAdminSettings.vue:48
 msgid "Unchanged"
 msgstr ""
@@ -730,7 +731,7 @@ msgstr ""
 
 #: src/frontend/src/components/AssistantCard.vue:43
 #: src/frontend/src/components/AssistantComposeDialog.vue:110
-#: src/frontend/src/store/mailChat.js:87
+#: src/frontend/src/store/mailChat.js:116
 #: src/frontend/src/store/search.js:259
 msgid "Cancelled."
 msgstr ""
@@ -1303,7 +1304,7 @@ msgstr ""
 #: src/frontend/src/components/Composer.vue:248
 #: src/frontend/src/components/MessageCard.vue:56
 #: src/frontend/src/components/MessageCard.vue:57
-#: src/frontend/src/components/OAuthSettingsDialog.vue:21
+#: src/frontend/src/components/OAuthSettingsDialog.vue:23
 msgid "Assistant"
 msgstr ""
 
@@ -2317,6 +2318,7 @@ msgid "From an Autocrypt header"
 msgstr ""
 
 #: src/frontend/src/components/KeyRow.vue:96
+#: src/frontend/src/components/MailServerAdminSettings.vue:33
 msgid "Expired {date}"
 msgstr ""
 
@@ -2478,6 +2480,95 @@ msgstr ""
 
 #: src/frontend/src/components/MailImportDialog.vue:185
 msgid "Cannot be imported"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:12
+msgid "Allow mail servers on local networks"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:16
+msgid "Turned on by SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS in the app’s deploy options."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:17
+msgid "Lets users connect to mail servers on private, loopback or carrier-grade NAT addresses, such as an internal mail server. Off, users cannot use the app to probe the network it runs in. Never applies to what messages link to."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:20
+msgid "Trusted certificate authorities"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:22
+msgid "Mail server certificates issued by these are trusted, in addition to the public authorities, e.g. for an internal mail server with your organization’s own CA. The host name must still match. A self-signed server certificate can be added here as well."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:29
+msgid "Self-signed"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:29
+msgid "Issued by {issuer}"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:34
+msgid "Valid until {date}"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:39
+msgid "Stop trusting {name}"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:42
+#: src/frontend/src/components/RichEditor.vue:107
+#: src/frontend/src/components/SearchBox.vue:115
+msgid "Remove"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:47
+msgid "Certificate (PEM)"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:49
+msgid "Paste the authority’s certificate, starting with -----BEGIN CERTIFICATE-----, or choose its file."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:59
+msgid "Choose file"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:65
+msgid "Trust"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:73
+msgid "Reject certificates whose revocation cannot be checked"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:76
+msgid "Off, a revoked certificate is still rejected, but one whose revocation list or OCSP responder cannot be reached is accepted, as browsers do. Internal authorities often publish their lists where this server cannot fetch them (e.g. ldap:// addresses)."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:79
+msgid "Trusted Authentication-Results servers"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:82
+msgid "Host names, separated by commas"
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:86
+msgid "Set by SOCKLESS_MAIL_BIMI_AUTHSERV_IDS in the app’s deploy options."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:87
+msgid "Whose Authentication-Results headers decide whether a message shows its sender’s logo and passed DMARC, e.g. mx.example.com. Empty: learnt for each account."
+msgstr ""
+
+#: src/frontend/src/components/MailServerAdminSettings.vue:139
+#: src/frontend/src/components/OAuthSettingsDialog.vue:168
+#: src/frontend/src/components/OAuthSettingsDialog.vue:205
+#: src/frontend/src/components/SemanticAdminSettings.vue:122
+msgid "Could not save: {error}"
 msgstr ""
 
 #: src/frontend/src/components/MessageBody.vue:6
@@ -3070,122 +3161,120 @@ msgid "Move"
 msgstr ""
 
 #: src/frontend/src/components/OAuthSettingsDialog.vue:10
+msgid "Mail servers"
+msgstr ""
+
+#: src/frontend/src/components/OAuthSettingsDialog.vue:12
 msgid "Suspicious senders"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:16
+#: src/frontend/src/components/OAuthSettingsDialog.vue:18
 msgid "Warn about newly registered sender domains"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:19
+#: src/frontend/src/components/OAuthSettingsDialog.vue:21
 msgid "Asks the domain registry (RDAP) when an unfamiliar sender’s domain was registered. The registries learn which domains your users receive mail from, not who receives it."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:27
+#: src/frontend/src/components/OAuthSettingsDialog.vue:29
 msgid "Offer the Nextcloud Assistant in mail"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:30
+#: src/frontend/src/components/OAuthSettingsDialog.vue:32
 msgid "Users can have messages and conversations summarized, translated and checked for scams, and get help writing and rewriting. Only when they ask, the text goes to the AI provider set up for the Nextcloud Assistant (Administration settings → Artificial intelligence). Nothing is offered while no provider is set up."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:32
+#: src/frontend/src/components/OAuthSettingsDialog.vue:34
 msgid "Search index"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:38
+#: src/frontend/src/components/OAuthSettingsDialog.vue:40
 msgid "Index message text for the search across all accounts"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:41
+#: src/frontend/src/components/OAuthSettingsDialog.vue:43
 msgid "Keeps the text of users’ mail in a search index on this server (in the app’s storage), so searches find words in messages, not only in subjects and addresses. Users can turn it off and narrow it for each account. Turning it off here deletes the index."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:45
+#: src/frontend/src/components/OAuthSettingsDialog.vue:47
 msgid "How far back (default and longest)"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:53
+#: src/frontend/src/components/OAuthSettingsDialog.vue:55
 msgid "Left out unless users choose otherwise"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:63
+#: src/frontend/src/components/OAuthSettingsDialog.vue:65
 msgid "{count} messages in {folders} folders, {size} on disk."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:65
+#: src/frontend/src/components/OAuthSettingsDialog.vue:67
 #: src/frontend/src/components/SearchIndexSettings.vue:62
 msgid "Search by meaning"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:68
+#: src/frontend/src/components/OAuthSettingsDialog.vue:70
 msgid "Sign-in providers"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:70
+#: src/frontend/src/components/OAuthSettingsDialog.vue:72
 msgid "Let users add Google and Microsoft accounts by signing in, instead of typing app passwords. Register Sockless Mail as a web application with the provider, allow this callback URL, and enter the client id and secret here."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:73
+#: src/frontend/src/components/OAuthSettingsDialog.vue:75
 msgid "Callback URL to register"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:87
+#: src/frontend/src/components/OAuthSettingsDialog.vue:89
 msgid "enabled"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:87
+#: src/frontend/src/components/OAuthSettingsDialog.vue:89
 msgid "not set up"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:90
+#: src/frontend/src/components/OAuthSettingsDialog.vue:92
 msgid "Client id"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:92
+#: src/frontend/src/components/OAuthSettingsDialog.vue:94
 msgid "Leave empty and save to turn this provider off."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:95
+#: src/frontend/src/components/OAuthSettingsDialog.vue:97
 msgid "Client secret"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:98
+#: src/frontend/src/components/OAuthSettingsDialog.vue:100
 #: src/frontend/src/components/SemanticAdminSettings.vue:49
 msgid "Stored encrypted. Leave empty to keep it."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:102
+#: src/frontend/src/components/OAuthSettingsDialog.vue:104
 msgid "Tenant"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:104
+#: src/frontend/src/components/OAuthSettingsDialog.vue:106
 msgid "“common” for work and personal accounts, “organizations”, “consumers”, or your tenant id."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:107
+#: src/frontend/src/components/OAuthSettingsDialog.vue:109
 msgid "Callback URL"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:109
+#: src/frontend/src/components/OAuthSettingsDialog.vue:111
 msgid "Exactly as registered with the provider."
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:116
+#: src/frontend/src/components/OAuthSettingsDialog.vue:118
 msgid "Save {provider}"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:165
-#: src/frontend/src/components/OAuthSettingsDialog.vue:202
-#: src/frontend/src/components/SemanticAdminSettings.vue:122
-msgid "Could not save: {error}"
-msgstr ""
-
-#: src/frontend/src/components/OAuthSettingsDialog.vue:196
+#: src/frontend/src/components/OAuthSettingsDialog.vue:199
 msgid "{provider} sign-in saved"
 msgstr ""
 
-#: src/frontend/src/components/OAuthSettingsDialog.vue:197
+#: src/frontend/src/components/OAuthSettingsDialog.vue:200
 msgid "{provider} sign-in turned off"
 msgstr ""
 
@@ -3295,11 +3384,6 @@ msgstr ""
 #: src/frontend/src/components/RichEditor.vue:176
 #: src/frontend/src/components/RulesDialog.vue:547
 msgid "Apply"
-msgstr ""
-
-#: src/frontend/src/components/RichEditor.vue:107
-#: src/frontend/src/components/SearchBox.vue:115
-msgid "Remove"
 msgstr ""
 
 #: src/frontend/src/components/RichEditor.vue:113
@@ -4809,12 +4893,12 @@ msgid_plural "{count} attachments could not be saved"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/store/mailChat.js:87
+#: src/frontend/src/store/mailChat.js:116
 #: src/frontend/src/store/search.js:259
 msgid "The Assistant gave no search."
 msgstr ""
 
-#: src/frontend/src/store/mailChat.js:113
+#: src/frontend/src/store/mailChat.js:147
 msgid "The Assistant could not answer."
 msgstr ""
 
@@ -5301,7 +5385,7 @@ msgstr ""
 msgid "\"{use}\" is not a kind of folder."
 msgstr ""
 
-#: src/SocklessMail.Api/Api/AdminEndpoints.cs:89
+#: src/SocklessMail.Api/Api/AdminEndpoints.cs:105
 msgid "Enter the endpoint's address and model."
 msgstr ""
 
@@ -5785,28 +5869,108 @@ msgstr ""
 msgid "Nextcloud did not create a public link for this file. Public links may be turned off, or need a password; share it from the Files app instead."
 msgstr ""
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:25
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:26
 msgid "The server rejected the username or password."
 msgstr ""
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:42
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:43
 msgid "The server does not offer a supported way to log in."
 msgstr ""
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:50
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:51
 msgid "Connecting to {server} failed unexpectedly."
 msgstr ""
 
-#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:58
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:59
 msgid "The secure connection to {server} failed. The port or security setting may be wrong."
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:66
+msgid "the server sent none"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:72
+msgid "it was issued for {name}, a different host name"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:73
+msgid "it was issued for a different host name"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:79
+msgid "it has been revoked"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:85
+msgid "it expired on {date}"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:86
+msgid "it is not valid yet, or a certificate of its chain has expired"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:93
+msgid "it comes from an authority that is not trusted ({issuer}), or is self-signed"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:94
+msgid "it comes from an authority that is not trusted, or is self-signed"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:101
+msgid "no trusted authority was found for its issuer {issuer} (an intermediate certificate may be missing on the server)"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:102
+msgid "no trusted authority was found for its issuer (an intermediate certificate may be missing on the server)"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:107
+msgid "whether it was revoked could not be checked (strict revocation checks are on)"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:114
+msgid "its chain is not valid ({status})"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:119
+msgid "it is not trusted"
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:122
+msgid "The certificate of {server} was rejected: {problems}."
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/ConnectionErrors.cs:124
+msgid "An administrator can trust its authority under Administration → Mail servers."
 msgstr ""
 
 #: src/SocklessMail.Api/Mail/ImapConnections.cs:59
 msgid "The connection to {server} was lost. Try again."
 msgstr ""
 
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:134
+msgid "At most {max} certificates can be trusted."
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:145
+msgid "\"{host}\" is not a host name."
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:163
+msgid "The text is too long for certificates."
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/MailServerSettings.cs:179
+msgid "No certificate found. Paste one in PEM form, starting with \"-----BEGIN CERTIFICATE-----\"."
+msgstr ""
+
 #: src/SocklessMail.Api/Mail/PolicySocketConnector.cs:29
 msgid "The server name \"{host}\" could not be resolved."
+msgstr ""
+
+#: src/SocklessMail.Api/Mail/PolicySocketConnector.cs:37
+msgid "\"{host}\" points to a private or reserved network address. An administrator can allow mail servers on local networks under Administration → Mail servers."
 msgstr ""
 
 #: src/SocklessMail.Api/Mailbox/MailboxService.Actions.cs:21
