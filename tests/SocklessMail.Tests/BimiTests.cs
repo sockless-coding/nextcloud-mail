@@ -83,7 +83,7 @@ public sealed class BimiRecordsTests
 
 public sealed class BimiSendersTests
 {
-    private static readonly BimiSenders Any = new(Options());
+    private static readonly BimiSenders Any = new(new SocklessMail.Api.Mail.MailServerSettings(Options()));
 
     private static SocklessMailOptions Options(params string[] trusted) =>
         new() { StorageDirectory = ".", BimiAuthServIds = trusted.ToHashSet(StringComparer.OrdinalIgnoreCase) };
@@ -212,8 +212,8 @@ public sealed class BimiSendersTests
         var message = Message("news@brand.example",
             "Authentication-Results: forged.example; dmarc=pass header.from=brand.example",
             "Authentication-Results: mx.local.test; dmarc=pass header.from=brand.example");
-        Assert.NotNull(Find(new BimiSenders(Options("mx.local.test")), message));
-        Assert.Null(Find(new BimiSenders(Options("mx.other.test")), message));
+        Assert.NotNull(Find(new BimiSenders(new SocklessMail.Api.Mail.MailServerSettings(Options("mx.local.test"))), message));
+        Assert.Null(Find(new BimiSenders(new SocklessMail.Api.Mail.MailServerSettings(Options("mx.other.test"))), message));
     }
 
     [Fact]

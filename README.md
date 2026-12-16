@@ -272,13 +272,35 @@ AppAPI provides what the app needs to run (`APP_ID`, `APP_SECRET`, `APP_PERSISTE
 `NEXTCLOUD_URL` and, under HaRP, `HP_SHARED_KEY` and the FRP address). Your own settings are
 passed with `--env` at registration. AppAPI drops values for names that are not declared in
 `<environment-variables>`. Values are fixed at registration, so changing one means registering
-again.
+again. That is why everything except the encryption key can also be set in the app, under
+Administration → Mail servers (at the bottom of the account rail, for Nextcloud admins), where changes
+apply at once. A variable that is set still wins over the setting there.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `SOCKLESS_MAIL_ENCRYPTION_KEY` | unset | Wraps the key ring that encrypts stored mail credentials. At least 32 characters. Strongly recommended; see [Stored credentials](docs/security.md#stored-credentials). |
-| `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` | `false` | `true` allows mail servers on private, loopback and carrier-grade NAT addresses, e.g. an internal mail server. It never applies to what messages name (remote images, sender logos, domain age lookups). |
-| `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS` | unset | Comma-separated authserv-ids (the host name that starts an `Authentication-Results` header) whose DMARC verdicts count for sender logos. Unset means the topmost header counts. See [Sender logos](docs/security.md#sender-logos-bimi). |
+| `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` | `false` | `true` allows mail servers on private, loopback and carrier-grade NAT addresses, e.g. an internal mail server. It never applies to what messages name (remote images, sender logos, domain age lookups). Also a switch under Administration → Mail servers; `true` here turns it on for good. |
+| `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS` | unset | Comma-separated authserv-ids (the host name that starts an `Authentication-Results` header) whose DMARC verdicts count for sender logos. Unset means the topmost header counts. See [Sender logos](docs/security.md#sender-logos-bimi). Also under Administration → Mail servers; set here, it replaces what is entered there. |
+
+### Mail servers with their own certificate authority
+
+An internal mail server whose certificate comes from your organization's own CA (or is
+self-signed) is rejected as "not trusted" until the app trusts that CA. Either:
+
+- add the CA's certificate (PEM or DER file) under **Administration → Mail servers → Trusted
+  certificate authorities**. It is kept in the app's database, applies at once and only to mail
+  servers, and the host name must still match; or
+- import it into Nextcloud with `occ security:certificates:import ca.crt`. AppAPI copies
+  Nextcloud's trusted certificates into the container when the app is deployed or updated, so
+  this takes effect on the next deploy. Certificates added inside a running container by hand
+  are lost when it is recreated.
+
+If the certificate's revocation list cannot be fetched (internal CAs often publish it at an
+`ldap://` address, which the app cannot read), the connection is still accepted; a certificate
+that is actually revoked is not. **Reject certificates whose revocation cannot be checked**
+makes that strict. When a certificate is rejected, the error names the reason (unknown
+authority, missing intermediate certificate, expired, revoked, wrong host name) and the
+certificate's subject and issuer.
 
 ### Data
 
@@ -372,8 +394,8 @@ In short (details in [docs/security.md](docs/security.md)):
 - Message HTML is sanitized on the server, shown in a sandboxed iframe without scripts, and
   covered by Nextcloud's Content Security Policy. Remote images load only on request, or for
   senders the user listed, through the app's image proxy.
-- Users cannot use the app to reach hosts on internal networks, unless
-  `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS` is set, and then only as mail servers: what a message names
+- Users cannot use the app to reach hosts on internal networks, unless an admin allows mail
+  servers on local networks, and then only as mail servers: what a message names
   (remote images, sender logos, domain age lookups) is fetched from public addresses only.
 
 ## Known limitations

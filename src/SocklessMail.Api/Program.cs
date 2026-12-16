@@ -61,7 +61,9 @@ builder.Services.AddCredentialDataProtection(options, appApi);
 builder.Services.AddMailDatabase(options);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CredentialProtector>();
-builder.Services.AddSingleton(new ServerAddressPolicy(options.AllowLocalServers));
+builder.Services.AddSingleton<MailServerSettings>();
+builder.Services.AddSingleton<MailServerSettingsStore>();
+builder.Services.AddSingleton(services => new ServerAddressPolicy(() => services.GetRequiredService<MailServerSettings>().Current.AllowLocalServers));
 builder.Services.AddSingleton<PolicySocketConnector>();
 builder.Services.AddSingleton(new ImapOverrides());
 builder.Services.AddSingleton<MailServerConnector>();
@@ -263,6 +265,7 @@ app.MapAssistantWebhook();
 app.MapFallback("{*path}", () => Results.NotFound(new { error = "not_found" })).AllowAnonymous();
 
 await app.MigrateMailDatabaseAsync();
+await app.Services.GetRequiredService<MailServerSettingsStore>().LoadAsync(CancellationToken.None);
 
 app.Logger.LogInformation("Sockless Mail {Version} starting ({Mode})", appApi.AppVersion, appApi.IsHarp ? "HaRP" : "direct");
 await app.RunAsync();

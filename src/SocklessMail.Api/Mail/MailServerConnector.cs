@@ -32,9 +32,10 @@ public sealed record ImapOverrides
 /// <summary>
 /// Opens connected, authenticated MailKit clients. The TCP connection comes from
 /// <see cref="PolicySocketConnector"/> (address policy enforced); MailKit then runs the protocol
-/// on that socket, and TLS still validates the certificate against the host name.
+/// on that socket, and TLS still validates the certificate against the host name
+/// (<see cref="CertificateCheck"/>, with the admin's <see cref="MailServerSettings"/>).
 /// </summary>
-public sealed class MailServerConnector(PolicySocketConnector sockets, ImapOverrides? features = null)
+public sealed class MailServerConnector(PolicySocketConnector sockets, ImapOverrides? features = null, MailServerSettings? settings = null)
 {
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
@@ -79,11 +80,14 @@ public sealed class MailServerConnector(PolicySocketConnector sockets, ImapOverr
         timeout.CancelAfter(Timeout);
         client.Timeout = (int)Timeout.TotalMilliseconds;
 
-        System.Net.Security.SslPolicyErrors? certificateErrors = null;
-        client.ServerCertificateValidationCallback = (_, _, _, errors) =>
+        CertificateCheck? certificateCheck = null;
+        var values = settings?.Current;
+        client.ServerCertificateValidationCallback = (_, certificate, chain, errors) =>
         {
-            certificateErrors = errors;
-            return errors == System.Net.Security.SslPolicyErrors.None;
+            certificateCheck = values is null
+                ? new CertificateCheck(errors == System.Net.Security.SslPolicyErrors.None, errors, Flags(chain), null, null, null, null)
+                : CertificateCheck.Evaluate(certificate, chain, errors, values);
+            return certificateCheck.Accepted;
         };
 
         try
@@ -102,7 +106,7 @@ public sealed class MailServerConnector(PolicySocketConnector sockets, ImapOverr
         catch (Exception e) when (e is not MailConnectionException && !ct.IsCancellationRequested)
         {
             client.Dispose();
-            throw ConnectionErrors.Classify(e, endpoint, certificateErrors,
+            throw ConnectionErrors.Classify(e, endpoint, certificateCheck,
                 timedOut: timeout.IsCancellationRequested || e is TimeoutException);
         }
         catch
@@ -119,6 +123,9 @@ public sealed class MailServerConnector(PolicySocketConnector sockets, ImapOverr
             AccessTokenCredential token => client.AuthenticateAsync(new SaslMechanismOAuth2(username, token.AccessToken), ct),
             _ => throw new NotSupportedException($"Credential type {credential.GetType().Name} is not supported yet."),
         };
+
+    private static System.Security.Cryptography.X509Certificates.X509ChainStatusFlags Flags(System.Security.Cryptography.X509Certificates.X509Chain? chain) =>
+        chain?.ChainStatus.Aggregate(default(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags), (all, s) => all | s.Status) ?? default;
 
     private static SecureSocketOptions ToSocketOptions(MailSecurity security) => security switch
     {

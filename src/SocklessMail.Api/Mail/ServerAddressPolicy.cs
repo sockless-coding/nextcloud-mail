@@ -7,16 +7,20 @@ namespace SocklessMail.Api.Mail;
 /// Which IP addresses a user-supplied mail server may resolve to. Any Nextcloud user can make
 /// this app open connections, so without a policy it would be a probe into the network it runs
 /// in (HaRP, Nextcloud, cloud metadata endpoints). Private and loopback ranges need the admin
-/// setting SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS; link-local, multicast and unspecified addresses
+/// setting (<see cref="MailServerSettings"/>, or SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS); link-local, multicast and unspecified addresses
 /// are never allowed. IPv6 addresses that carry an IPv4 address (mapped, IPv4-compatible, NAT64,
 /// 6to4) are judged by that address, since a gateway on the way turns them into it; Teredo, whose
 /// IPv4 address cannot be told reliably, is never allowed.
 /// </summary>
-public sealed class ServerAddressPolicy(bool allowLocal)
+public sealed class ServerAddressPolicy(Func<bool> allowLocal)
 {
+    public ServerAddressPolicy(bool allowLocal) : this(() => allowLocal)
+    {
+    }
+
     /// <summary>
     /// For what a message names (remote images, BIMI logos, RDAP): never private addresses,
-    /// whatever SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS says, which is meant for the user's own mail servers.
+    /// whatever the admin allows, which is meant for the user's own mail servers.
     /// </summary>
     public static readonly ServerAddressPolicy PublicOnly = new(allowLocal: false);
 
@@ -40,7 +44,7 @@ public sealed class ServerAddressPolicy(bool allowLocal)
             return false;
         }
 
-        return allowLocal || !IsLocal(address);
+        return !IsLocal(address) || allowLocal();
     }
 
     /// <summary>The IPv4 address an IPv6 address stands for, if it is one of the forms that carry one.</summary>

@@ -7,6 +7,29 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-16
+
+### Added
+- Administration → Mail servers: admins can allow mail servers on local networks, trust their
+  own certificate authorities (paste PEM or choose a PEM/DER file) and set the trusted
+  Authentication-Results servers in the app, applied at once, instead of registering the
+  container again with environment variables. `SOCKLESS_MAIL_ALLOW_LOCAL_SERVERS=true` and
+  `SOCKLESS_MAIL_BIMI_AUTHSERV_IDS` still work and win where set. Trusted authorities apply to
+  mail servers only, and the host name must still match.
+- "Reject certificates whose revocation cannot be checked" (off by default).
+
+### Changed
+- A certificate whose revocation status cannot be checked (revocation list or OCSP responder
+  unreachable, e.g. the `ldap://` addresses internal CAs often use) is no longer rejected unless
+  revocation is strict; a revoked certificate still is. This made certificates from internal CAs
+  fail as "not trusted" even with the CA installed in the container.
+
+### Fixed
+- Rejected certificates were all "not trusted (self-signed, expired or from an unknown
+  authority)". The error now says which: unknown authority, missing intermediate certificate,
+  expired, revoked, revocation unknown or wrong host name, with the certificate's subject and
+  issuer, and points admins to the setting that helps.
+
 ## [0.66.1] - 2026-12-09
 
 ### Fixed
