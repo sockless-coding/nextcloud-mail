@@ -62,7 +62,7 @@ const count = computed(() => dueNowCount(props.accountId, now.value))
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	min-height: 34px;
+	min-height: var(--sm-folder-row, 34px);
 	margin: 0;
 	padding: 0 8px;
 	border: 0;

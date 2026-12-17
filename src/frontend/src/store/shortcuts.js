@@ -18,6 +18,7 @@ export const SHORTCUTS = [
 	{ keys: ['Shift+R', 'Ctrl+Shift+R'], get label() { return t('sockless_mail', 'Reply all') }, run: () => reply('replyAll') },
 	{ keys: ['F', 'Ctrl+Shift+F'], get label() { return t('sockless_mail', 'Forward') }, run: () => reply('forward') },
 	{ keys: ['Delete'], get label() { return t('sockless_mail', 'Delete') }, run: () => withTargets(removeRows) },
+	{ keys: ['Shift+Delete'], get label() { return t('sockless_mail', 'Delete permanently, without the Trash') }, run: () => withTargets((rows) => removeRows(rows, { permanent: true })) },
 	{ keys: ['Ctrl+Q'], get label() { return t('sockless_mail', 'Mark as read') }, run: () => withTargets((rows) => setSeenRows(rows, true)) },
 	{ keys: ['Ctrl+U'], get label() { return t('sockless_mail', 'Mark as unread') }, run: () => withTargets((rows) => setSeenRows(rows, false)) },
 	{ keys: ['Insert'], get label() { return t('sockless_mail', 'Flag or remove the flag') }, run: () => withTargets((rows) => setFlaggedRows(rows, rows.some((r) => !r.message.flagged))) },

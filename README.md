@@ -69,6 +69,8 @@ Nextcloud and are signed in by their Nextcloud session. Mail is handled with Mai
 
 **Organizing**
 - Move, delete through Trash, flag, read/unread. Folders can be created, renamed and deleted.
+- Deleting into the Trash can be undone for a few seconds. Shift+Delete (or Shift+click on
+  Delete, or "Delete permanently" in the message menu) skips the Trash after asking.
 - **Coloured tags** across all accounts: stored as IMAP keywords where the server keeps them, and
   as Outlook categories for Microsoft accounts. Each tag has a folder (all accounts or one), and
   the list can be filtered by tag.
@@ -427,7 +429,8 @@ In short (details in [docs/security.md](docs/security.md)):
 
 **Mail**
 - There are no signatures yet.
-- There is no undo after a move or delete. Trash is the safety net.
+- There is no undo after a move. Undo after a delete lasts a few seconds; then Trash is the
+  safety net.
 - The header cache covers what the user has paged through, not whole folders. Search across
   accounts only knows the subjects and addresses of cached messages and shows at most 50
   results. To find message text or older mail, search one folder.
@@ -485,7 +488,8 @@ In short (details in [docs/security.md](docs/security.md)):
   Outlook keeps a flag's due date as a day. Not tested against a real Microsoft 365 mailbox yet.
 
 **Interface**
-- Layout settings (reading pane position, density, folder pane, pane sizes) are kept in the
+- Layout settings (reading pane position, density, folder pane and its density, pinned tags,
+  pane sizes) are kept in the
   browser, so they do not follow the user to another browser.
 - Sender logos (BIMI) do not check Verified Mark Certificates (VMC/CMC). Any domain that enforces
   DMARC can show a logo, including look-alike domains (which the suspicious-sender check
@@ -617,7 +621,7 @@ node accounts.mjs    # one script per area; see the list below
 |---|---|
 | `accounts.mjs` | add, test, validate, reorder and delete accounts |
 | `mail.mjs` | paging, sanitized view, remote images, attachments, new and removed mail |
-| `actions.mjs` | read/unread, flag, delete (with and without Trash), move, create/rename folders |
+| `actions.mjs` | read/unread, flag, delete (with and without Trash, Undo, Shift+Delete), move, create/rename folders |
 | `menu.mjs` | the message row menu |
 | `compose.mjs` | new message with attachment, invalid recipients, reply, forward, copies in Sent |
 | `drafts.mjs` | rich text, drafts saved while writing, Close, Continue editing, plain text |
@@ -628,6 +632,7 @@ node accounts.mjs    # one script per area; see the list below
 | `appearance.mjs` | account colour and badge, order by dragging (rail, Settings), accounts left out of All accounts |
 | `windows.mjs` | messages read in their own window, a message being written moved to a window, writing in windows by default |
 | `layout.mjs` | multi-select, reading pane and density, folder pane |
+| `folder-pane.mjs` | compact folder list, tags kept visible at the bottom |
 | `viewstate.mjs` | remembered folders and last view |
 | `filters.mjs` | previews and quick filters, in a folder and in the unified inbox |
 | `search.mjs` | folder search, search across accounts, opening a result |

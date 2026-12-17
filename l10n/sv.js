@@ -25,7 +25,6 @@ OC.L10N.register(
         "Use the commands at the top for all of them.": "Använd kommandona högst upp för alla.",
         "Clear selection": "Rensa markeringen",
         "Delete permanently?": "Ta bort permanent?",
-        "This account has no Trash folder. The messages will be deleted permanently and cannot be restored.": "Det här kontot har ingen papperskorg. Meddelandena tas bort permanent och kan inte återställas.",
         "Delete folder": "Ta bort mapp",
         "Delete account": "Ta bort konto",
         "Remove {name} from Sockless Mail? Mail on the server is not affected.": "Ta bort {name} från Sockless Mail? E-posten på servern påverkas inte.",
@@ -38,6 +37,15 @@ OC.L10N.register(
         ],
         "Delete {name}? This cannot be undone.": "Ta bort {name}? Det går inte att ångra.",
         "Close": "Stäng",
+        "This account has no Trash folder. The messages will be deleted permanently and cannot be restored.": "Det här kontot har ingen papperskorg. Meddelandena tas bort permanent och kan inte återställas.",
+        "_The message will be deleted from the Trash permanently and cannot be restored._::_The {count} messages will be deleted from the Trash permanently and cannot be restored._": [
+            "Meddelandet tas bort permanent från papperskorgen och kan inte återställas.",
+            "De {count} meddelandena tas bort permanent från papperskorgen och kan inte återställas."
+        ],
+        "_The message will be deleted permanently, without going to the Trash, and cannot be restored._::_The {count} messages will be deleted permanently, without going to the Trash, and cannot be restored._": [
+            "Meddelandet tas bort permanent, utan att hamna i papperskorgen, och kan inte återställas.",
+            "De {count} meddelandena tas bort permanent, utan att hamna i papperskorgen, och kan inte återställas."
+        ],
         "Delete permanently": "Ta bort permanent",
         "Add a mail account first, then send the files from the Files app again.": "Lägg till ett e-postkonto först och skicka sedan filerna från appen Filer igen.",
         "Customize {name}": "Anpassa {name}",
@@ -220,6 +228,7 @@ OC.L10N.register(
         "Hide folders": "Dölj mappar",
         "Show folders": "Visa mappar",
         "New message": "Nytt meddelande",
+        "Delete (Shift: delete permanently)": "Ta bort (Skift: ta bort permanent)",
         "Move to": "Flytta till",
         "Mark as read": "Markera som läst",
         "Mark as unread": "Markera som oläst",
@@ -228,6 +237,9 @@ OC.L10N.register(
         "Density": "Täthet",
         "Sender logos": "Avsändarlogotyper",
         "Warn about suspicious senders": "Varna för misstänkta avsändare",
+        "Delete button on hover": "Ta bort-knapp vid hovring",
+        "Folder list": "Mapplista",
+        "Keep tags visible": "Håll taggarna synliga",
         "Remember open folders": "Kom ihåg öppna mappar",
         "Tags": "Taggar",
         "Trusted domains": "Betrodda domäner",
@@ -448,6 +460,7 @@ OC.L10N.register(
         "Move up": "Flytta upp",
         "Move down": "Flytta ned",
         "Loading folders…": "Läser in mappar …",
+        "Resize the tags": "Ändra storlek på taggområdet",
         "Remote images in mail from these senders load without asking, through the image proxy. A domain covers its subdomains. Mail that fails sender verification or looks suspicious is never shown with images automatically.": "Externa bilder i e-post från de här avsändarna läses in utan att fråga, via bildproxyn. En domän omfattar även dess underdomäner. E-post som inte klarar avsändarverifieringen eller ser misstänkt ut visas aldrig med bilder automatiskt.",
         "Email address or domain": "E-postadress eller domän",
         "news@example.com or example.com": "nyheter@example.com eller example.com",
@@ -1227,6 +1240,10 @@ OC.L10N.register(
         "You have sent many messages in a short time. Wait a few minutes and try again.": "Du har skickat många meddelanden på kort tid. Vänta några minuter och försök igen.",
         "Unlock your key to sign this message.": "Lås upp din nyckel för att signera det här meddelandet.",
         "Scheduled for {time}": "Schemalagt till {time}",
+        "_Moved to Trash_::_{count} messages moved to Trash_": [
+            "Flyttat till papperskorgen",
+            "{count} meddelanden flyttade till papperskorgen"
+        ],
         "Choose": "Välj",
         "Files": "Filer",
         "Save to {folder}": "Spara i {folder}",
@@ -1322,6 +1339,7 @@ OC.L10N.register(
         "Something about {domain} looks suspicious.": "Något med {domain} ser misstänkt ut.",
         "This message may be a phishing attempt": "Det här meddelandet kan vara ett nätfiskeförsök",
         "Be careful with this sender": "Var försiktig med den här avsändaren",
+        "Delete permanently, without the Trash": "Ta bort permanent, utan papperskorgen",
         "Flag or remove the flag": "Flagga eller ta bort flaggan",
         "Clear the selection, or close the message": "Rensa markeringen eller stäng meddelandet",
         "Show keyboard shortcuts": "Visa kortkommandon",

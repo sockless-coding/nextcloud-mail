@@ -51,7 +51,7 @@ const unread = computed(() => tagUnread(props.tag.id, props.accountId))
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	min-height: 34px;
+	min-height: var(--sm-folder-row, 34px);
 	margin: 0;
 	padding: 0 8px 0 24px;
 	border: 0;

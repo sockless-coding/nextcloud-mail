@@ -139,6 +139,7 @@
 						@click="onClick(row, $event)"
 						@dblclick="onDoubleClick(row, $event)"
 						@keydown="onKey(row, index, $event)"
+						@pointerenter="hoverStart"
 						@pointerdown="startPress(row, $event)"
 						@pointerup="cancelPress"
 						@pointercancel="cancelPress"
@@ -198,13 +199,7 @@
 							{{ row.message.preview }}
 						</span>
 						<!-- Every row knows its folder, so actions work on results from elsewhere too. -->
-						<span class="message-row__actions" @click.stop>
-							<button class="message-row__action"
-								:aria-label="t('sockless_mail', 'Delete')"
-								:title="t('sockless_mail', 'Delete')"
-								@click="remove(row, rowIds(row))">
-								<NcIconSvgWrapper :path="mdiDeleteOutline" :size="18" />
-							</button>
+						<span class="message-row__actions" @click.capture="guardActions(row, $event)" @click.stop>
 							<button class="message-row__action"
 								:aria-label="row.message.seen ? t('sockless_mail', 'Mark as unread') : t('sockless_mail', 'Mark as read')"
 								:title="row.message.seen ? t('sockless_mail', 'Mark as unread') : t('sockless_mail', 'Mark as read')"
@@ -223,6 +218,14 @@
 								aria-haspopup="menu"
 								@click="openMenuAt(row, $event.currentTarget)">
 								<NcIconSvgWrapper :path="mdiDotsHorizontal" :size="18" />
+							</button>
+							<!-- Last, furthest from where the pointer comes in; Shift deletes permanently. -->
+							<button v-if="layout.hoverDelete"
+								class="message-row__action message-row__action--delete"
+								:aria-label="t('sockless_mail', 'Delete')"
+								:title="t('sockless_mail', 'Delete (Shift: delete permanently)')"
+								@click="remove(row, rowIds(row), { permanent: $event.shiftKey })">
+								<NcIconSvgWrapper :path="mdiDeleteOutline" :size="18" />
 							</button>
 						</span>
 					</li>
@@ -261,6 +264,7 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { bimiUrl } from '../bimi.js'
 import { accountColor, accountsState } from '../store/accounts.js'
 import { remove, setSeenRows, toggleFlaggedRow } from '../store/actions.js'
+import { isHeld } from '../store/deleteHold.js'
 import { forgetMembers, groupRows, loadMembers, rowIds } from '../store/conversationRows.js'
 import { layout, readingPane } from '../store/layout.js'
 import { loadMore, mailboxState, openMessage } from '../store/mailbox.js'
@@ -312,7 +316,7 @@ const view = computed(() => {
 })
 
 /** Every row carries its folder ({ accountId, folderId }), which is where its actions go. */
-const messageRows = computed(() => {
+const listedRows = computed(() => {
 	const hitKey = (h) => `${h.accountId}/${h.folderId}/${h.message.id}`
 	if (search.active) {
 		return search.hits.map((h) => ({
@@ -329,6 +333,9 @@ const messageRows = computed(() => {
 	const { accountId, folderId } = mailboxState.selected
 	return state.list.map((message) => ({ accountId, folderId, message, key: `${accountId}/${folderId}/${message.id}`, location: null }))
 })
+
+/** Without the messages of a delete that waits for its Undo (store/deleteHold.js), which a refresh may bring back. */
+const messageRows = computed(() => listedRows.value.filter((r) => !isHeld(r.accountId, r.folderId, r.message.id)))
 
 /**
  * For accounts that show conversations, one row per conversation (store/conversationRows.js).
@@ -457,6 +464,28 @@ function rowTask(row) {
 /** Opens the message where it is listed; the selected folder stays as it is. */
 function open(row) {
 	openMessage(row, row.message.id)
+}
+
+/**
+ * The hover actions appear under the pointer as it comes onto a row: a click aimed at the row
+ * that lands on them just then selects the row instead. Keyboard activation (detail 0) is not
+ * held back.
+ */
+const HOVER_GRACE_MS = 400
+let hoveredAt = 0
+
+function hoverStart(event) {
+	if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+		hoveredAt = performance.now()
+	}
+}
+
+function guardActions(row, event) {
+	if (event.detail > 0 && performance.now() - hoveredAt < HOVER_GRACE_MS) {
+		event.stopPropagation()
+		event.preventDefault()
+		onClick(row, event)
+	}
 }
 
 /** Double-click opens the message in a window of its own, as in desktop mail programs. */
@@ -1228,6 +1257,16 @@ onBeforeUnmount(() => observer?.disconnect())
 	background: none;
 	color: var(--color-text-maxcontrast);
 	cursor: pointer;
+}
+
+.message-row__action--delete {
+	margin-inline-start: 4px;
+}
+
+.message-row__actions .message-row__action--delete:hover,
+.message-row__actions .message-row__action--delete:focus-visible {
+	--sm-button-color: var(--color-error-text);
+	color: var(--color-error-text);
 }
 
 .message-row__action:hover,

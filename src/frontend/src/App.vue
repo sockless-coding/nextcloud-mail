@@ -170,7 +170,7 @@
 
 		<NcDialog v-if="dialogs.confirmPermanent"
 			:name="t('sockless_mail', 'Delete permanently?')"
-			:message="t('sockless_mail', 'This account has no Trash folder. The messages will be deleted permanently and cannot be restored.')"
+			:message="permanentMessage"
 			:buttons="permanentButtons"
 			:open="true"
 			@update:open="(isOpen) => !isOpen && (dialogs.confirmPermanent = null)" />
@@ -407,6 +407,18 @@ const folderDeleteButtons = computed(() => dialogs.folderToDelete.folder.childre
 			},
 		},
 	])
+
+const permanentMessage = computed(() => {
+	const { groups, reason } = dialogs.confirmPermanent
+	const count = groups.reduce((sum, g) => sum + g.ids.length, 0)
+	if (reason === 'noTrash') {
+		return t('sockless_mail', 'This account has no Trash folder. The messages will be deleted permanently and cannot be restored.')
+	}
+	if (reason === 'trash') {
+		return n('sockless_mail', 'The message will be deleted from the Trash permanently and cannot be restored.', 'The {count} messages will be deleted from the Trash permanently and cannot be restored.', count, { count })
+	}
+	return n('sockless_mail', 'The message will be deleted permanently, without going to the Trash, and cannot be restored.', 'The {count} messages will be deleted permanently, without going to the Trash, and cannot be restored.', count, { count })
+})
 
 const permanentButtons = computed(() => [
 	{ label: t('sockless_mail', 'Cancel') },
