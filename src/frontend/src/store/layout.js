@@ -1,7 +1,7 @@
 import { computed, reactive, watch } from 'vue'
 
 /**
- * View preferences (reading pane, density, folder pane, pane sizes, rich or plain text, composer size and close button, sender logos, desktop notifications, the unread count on the icon) and the
+ * View preferences (reading pane, density, folder pane and its density, pinned tags, the hover Delete button, pane sizes, rich or plain text, composer size and close button, sender logos, desktop notifications, the unread count on the icon) and the
  * window width they depend on. Kept in the browser's localStorage, per Nextcloud user: several users can share a
  * browser, and the head element names the logged-in one. Storage may be unavailable (private
  * windows, blocked site data); the defaults apply then.
@@ -14,6 +14,14 @@ const DEFAULTS = {
 	/** comfortable | compact */
 	density: 'comfortable',
 	folderPane: true,
+	/** Folder pane rows: comfortable | compact */
+	folderDensity: 'comfortable',
+	/** Keep the tag folders at the bottom of the folder pane while the folders scroll. */
+	pinTags: true,
+	/** The pinned tags' height in px, set by dragging; null: as tall as they are, up to 40% of the pane. */
+	tagsHeight: null,
+	/** A Delete button among the message list's hover actions. */
+	hoverDelete: true,
 	/** Folder pane width in px. */
 	folderWidth: 248,
 	/** Message list width in px (reading pane right). */

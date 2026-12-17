@@ -18,9 +18,9 @@ const item = (subject) => items.filter({ hasText: subject }).first()
 const unread = (folder) => folderUnread(page, folder)
 const isBold = (subject) => isUnread(item(subject))
 
-/** Polls an async condition (UI updates follow requests), up to 10 seconds. */
-async function until(condition) {
-	for (let i = 0; i < 40; i++) {
+/** Polls an async condition (UI updates follow requests), up to 10 seconds by default. */
+async function until(condition, seconds = 10) {
+	for (let i = 0; i < seconds * 4; i++) {
 		if (await condition()) {
 			return true
 		}
@@ -73,10 +73,44 @@ if (!(await folderNames(page)).includes('Trash')) {
 	await submitFolderName('Trash')
 	step('created folder "Trash"')
 }
+// Into the Trash: held back a few seconds with Undo.
 await rowAction(item(deleteMe), 'Delete')
 check(await until(async () => await item(deleteMe).count() === 0), 'deleted message leaves the list')
+await page.getByRole('button', { name: 'Undo', exact: true }).last().click()
+check(await until(async () => await item(deleteMe).count() === 1), 'Undo puts it back')
+await page.waitForTimeout(8000)
+await openFolder('Inbox')
+check(await until(async () => await item(deleteMe).count() === 1), 'and it stays after the hold (nothing was sent)')
+await item(deleteMe).click()
+await page.locator('.message-view h2', { hasText: deleteMe }).waitFor()
+await page.keyboard.press('Delete')
+check(await until(async () => await item(deleteMe).count() === 0), 'Delete key: the message leaves the list')
 await openFolder('Trash')
-check(await until(async () => await item(deleteMe).count() === 1), 'and is in Trash')
+check(await until(async () => await item(deleteMe).count() === 1, 20), 'and is in Trash once the hold is over')
+
+// In Trash, and with Shift+Delete anywhere: asked first, then deleted permanently.
+await item(deleteMe).click()
+await page.locator('.message-view h2', { hasText: deleteMe }).waitFor()
+await page.keyboard.press('Delete')
+let permanent = page.getByRole('dialog', { name: 'Delete permanently?' })
+await permanent.waitFor()
+check((await permanent.innerText()).includes('from the Trash'), 'Delete in Trash asks first')
+await permanent.getByRole('button', { name: 'Cancel' }).click()
+await permanent.waitFor({ state: 'detached' })
+check(await item(deleteMe).count() === 1, 'Cancel keeps it')
+await openFolder('Inbox')
+await item(readMe).click()
+await page.locator('.message-view h2', { hasText: readMe }).waitFor()
+await page.keyboard.press('Shift+Delete')
+permanent = page.getByRole('dialog', { name: 'Delete permanently?' })
+await permanent.waitFor()
+check((await permanent.innerText()).includes('without going to the Trash'), 'Shift+Delete asks first')
+await permanent.getByRole('button', { name: 'Delete permanently' }).click()
+check(await until(async () => await item(readMe).count() === 0), 'and deletes the message')
+await openFolder('Trash')
+await page.waitForTimeout(1000)
+check(await item(readMe).count() === 0, 'without it going to the Trash')
+await openFolder('Inbox')
 
 // Move into a new folder through the dialog, then rename that folder.
 const folder = `E2E ${suffix}`

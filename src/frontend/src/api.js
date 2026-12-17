@@ -44,6 +44,24 @@ export async function apiSend(method, path, body) {
 }
 
 /**
+ * Sends a request that outlives the page (keepalive), for work left when the tab closes. Nothing
+ * comes back. The request token is the one Nextcloud puts on the head element (as axios uses).
+ *
+ * @param {string} method HTTP method
+ * @param {string} path API path
+ * @param {object} body JSON body
+ */
+export function apiSendOnExit(method, path, body) {
+	fetch(apiBase + path, {
+		method,
+		keepalive: true,
+		credentials: 'same-origin',
+		headers: { ...headers, 'Content-Type': 'application/json', requesttoken: document.head?.dataset.requesttoken ?? '' },
+		body: JSON.stringify(body),
+	}).catch(() => {})
+}
+
+/**
  * @param {string} url full URL of an API resource, e.g. from partUrl()
  * @return {Promise<Blob>} its content
  */

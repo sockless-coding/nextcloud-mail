@@ -24,7 +24,10 @@
 				<span class="command__label">{{ mode.label }}</span>
 			</button>
 			<span class="command-bar__separator" />
-			<button class="command command--danger" :disabled="!targets.length" @click="removeRows(targets)">
+			<button class="command command--danger"
+				:disabled="!targets.length"
+				:title="t('sockless_mail', 'Delete (Shift: delete permanently)')"
+				@click="removeRows(targets, { permanent: $event.shiftKey })">
 				<NcIconSvgWrapper :path="mdiDeleteOutline" :size="20" />
 				<span class="command__label">{{ t('sockless_mail', 'Delete') }}</span>
 			</button>
@@ -89,6 +92,24 @@
 			<NcActionCheckbox :model-value="layout.suspiciousSenders"
 				@update:model-value="layout.suspiciousSenders = $event">
 				{{ t('sockless_mail', 'Warn about suspicious senders') }}
+			</NcActionCheckbox>
+			<NcActionCheckbox :model-value="layout.hoverDelete"
+				@update:model-value="layout.hoverDelete = $event">
+				{{ t('sockless_mail', 'Delete button on hover') }}
+			</NcActionCheckbox>
+			<NcActionSeparator />
+			<NcActionCaption :name="t('sockless_mail', 'Folder list')" />
+			<NcActionRadio v-for="option in DENSITIES"
+				:key="option.value"
+				name="sockless-folder-density"
+				:value="option.value"
+				:model-value="layout.folderDensity"
+				@update:model-value="layout.folderDensity = option.value">
+				{{ option.label }}
+			</NcActionRadio>
+			<NcActionCheckbox :model-value="layout.pinTags"
+				@update:model-value="layout.pinTags = $event">
+				{{ t('sockless_mail', 'Keep tags visible') }}
 			</NcActionCheckbox>
 			<NcActionSeparator />
 			<NcActionCaption :name="t('sockless_mail', 'Remember open folders')" />

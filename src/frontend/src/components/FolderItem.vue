@@ -90,7 +90,7 @@ function select() {
 .folder-row {
 	display: flex;
 	align-items: center;
-	min-height: 34px;
+	min-height: var(--sm-folder-row, 34px);
 	padding-inline-start: calc(var(--depth) * 16px + 20px);
 	border-radius: var(--border-radius-element, 8px);
 	position: relative;
@@ -112,7 +112,7 @@ function select() {
 	display: grid;
 	place-items: center;
 	width: 20px;
-	height: 28px;
+	height: min(28px, var(--sm-folder-row, 34px));
 	min-height: 0;
 	margin: 0;
 	padding: 0;
@@ -128,7 +128,7 @@ function select() {
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	min-height: 34px;
+	min-height: var(--sm-folder-row, 34px);
 	margin: 0;
 	padding: 0 8px 0 4px;
 	border: 0;

@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { apiBase, apiGet, apiSend } from '../api.js'
+import { apiBase, apiGet, apiSend, apiSendOnExit } from '../api.js'
 import { conversationCopies, dropFromConversation } from './conversation.js'
 import { dropMembers, memberCopies } from './conversationRows.js'
 import { dropHits, mergeFolderChanges, searchState } from './search.js'
@@ -570,7 +570,27 @@ export async function moveMessages(where, messageIds, targetFolderId) {
  * @param {boolean} permanent skip the Trash
  */
 export async function deleteMessages(where, messageIds, permanent = false) {
-	const undo = removeFromList(where, messageIds)
+	return await sendDelete(where, messageIds, permanent, removeFromList(where, messageIds))
+}
+
+/**
+ * Takes messages out of every list ahead of a delete sent later (store/deleteHold.js).
+ *
+ * @return {Function} puts them back
+ */
+export function hideMessages(where, messageIds) {
+	return removeFromList(where, messageIds)
+}
+
+/**
+ * Sends a delete for messages already taken out of the lists; undo puts them back when it fails.
+ *
+ * @param {{accountId: string, folderId: string}} where the messages' folder
+ * @param {string[]} messageIds messages of that folder
+ * @param {boolean} permanent skip the Trash
+ * @param {Function} undo from hideMessages
+ */
+export async function sendDelete(where, messageIds, permanent, undo) {
 	let result
 	try {
 		result = await send('POST', `${folderBase(where)}/messages/delete`, { messageIds, permanent })
@@ -580,6 +600,11 @@ export async function deleteMessages(where, messageIds, permanent = false) {
 	}
 	afterTransfer(where.accountId, result.trashFolderId)
 	return result
+}
+
+/** The delete request of sendDelete, for a page that is closing: sent, not awaited. */
+export function sendDeleteOnExit(where, messageIds) {
+	apiSendOnExit('POST', `${folderBase(where)}/messages/delete`, { messageIds, permanent: false })
 }
 
 /**

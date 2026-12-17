@@ -7,6 +7,27 @@ app (`socklessmail`) share version numbers, so this file covers both.
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-17
+
+### Added
+- Undo after deleting into the Trash: the messages leave the list at once, and the delete is
+  sent after a few seconds unless Undo is clicked. A delete still waiting when the tab closes
+  is sent then.
+- Shift+Delete deletes permanently, without the Trash, after asking. Shift+click on Delete in
+  the hover bar or command bar does the same, and the message menu has "Delete permanently".
+  Deleting in the Trash now asks first too.
+- View settings → Folder list: Compact (smaller rows, no address under the account name).
+- View settings → Keep tags visible (on by default): the tag folders stay at the bottom of the
+  folder pane while the folders above them scroll. They take what they need, up to 40% of the
+  pane, and scroll inside it; dragging the line above them sets their height (up to 70%, with
+  the arrow keys too), and a double-click on it goes back to automatic.
+- View settings → Delete button on hover, to leave Delete out of the message list's hover bar.
+
+### Changed
+- The hover bar's Delete button is now last (Read, Flag, More, Delete), away from where the
+  pointer comes onto a row, and clicks on the bar in its first 400 ms select the message
+  instead, so a click aimed at a row no longer deletes it.
+
 ## [0.67.0] - 2026-12-16
 
 ### Added

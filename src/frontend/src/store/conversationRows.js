@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { apiSend } from '../api.js'
 import { accountsState } from './accounts.js'
+import { isHeld } from './deleteHold.js'
 
 /**
  * One row per conversation in the message lists of accounts that show conversations. Lists still
@@ -70,7 +71,7 @@ function summarize({ row, key, listed }, wholeFolder) {
 	const members = wholeFolder ? conversationRows.members[key] : null
 	const byId = new Map(listed.map((m) => [m.id, m]))
 	// The listed copies are the ones actions change at once; members fill in the rest.
-	const messages = [...listed, ...(members?.messages ?? []).filter((m) => !byId.has(m.id))]
+	const messages = [...listed, ...(members?.messages ?? []).filter((m) => !byId.has(m.id) && !isHeld(row.accountId, row.folderId, m.id))]
 	if (messages.length < 2) {
 		return row
 	}

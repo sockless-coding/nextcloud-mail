@@ -3,6 +3,7 @@ import { t } from '@nextcloud/l10n'
 import { reactive } from 'vue'
 import { accountsState } from './accounts.js'
 import { rowIds } from './conversationRows.js'
+import { flush, holdDelete } from './deleteHold.js'
 import { createFolder, deleteFolder, deleteMessages, loadFolders, loadRawMessage, mailboxState, moveMessages, renameFolder, setFlags, setTags } from './mailbox.js'
 import { ruleFromMessage } from './rules.js'
 
@@ -14,7 +15,10 @@ import { ruleFromMessage } from './rules.js'
 export const dialogs = reactive({
 	/** Messages waiting for a target folder: { where, messageIds }. */
 	move: null,
-	/** Messages waiting for confirmation to delete permanently (account without Trash): { where, messageIds }. */
+	/**
+	 * Messages waiting for confirmation to delete permanently: { groups: [{ where, ids }], reason },
+	 * reason "shift" (Shift+Delete), "trash" (deleting in Trash) or "noTrash" (account without one).
+	 */
 	confirmPermanent: null,
 	/** Folder name prompt: { title, label, value, submit(name) -> Promise } */
 	folderName: null,
@@ -134,8 +138,12 @@ export function askTags(rows) {
 	}
 }
 
-export async function removeRows(rows) {
-	await Promise.all(byFolder(rows).map(({ where, ids }) => remove(where, ids)))
+/**
+ * Deletes the rows: into the Trash, held back a few seconds with Undo (store/deleteHold.js); in
+ * the Trash, without one, or with permanent (Shift+Delete), permanently after asking.
+ */
+export async function removeRows(rows, { permanent = false } = {}) {
+	await removeGroups(byFolder(rows), permanent)
 }
 
 /** Moving needs one source folder: the target is chosen among that account's folders. */
@@ -164,21 +172,60 @@ export async function moveTo({ where, messageIds }, targetFolderId) {
 	}
 }
 
-export async function remove(where, messageIds) {
-	try {
-		await deleteMessages(where, messageIds)
-	} catch (e) {
-		if (e.code === 'no_trash') {
-			dialogs.confirmPermanent = { where, messageIds }
-		} else {
-			fail(t('sockless_mail', 'Deleting'), e)
-		}
+/** removeRows for messages of one folder. */
+export async function remove(where, messageIds, { permanent = false } = {}) {
+	await removeGroups([{ where, ids: messageIds }], permanent)
+}
+
+async function removeGroups(groups, permanent) {
+	if (!groups.length) {
+		return
+	}
+	if (permanent) {
+		dialogs.confirmPermanent = { groups, reason: 'shift' }
+		return
+	}
+	const kinds = await Promise.all(groups.map((g) => trashOf(g.where)))
+	const hold = groups.filter((_, i) => kinds[i] === 'elsewhere' || kinds[i] === 'unknown')
+	const ask = groups.filter((_, i) => kinds[i] === 'here' || kinds[i] === 'none')
+	if (hold.length) {
+		holdDelete(hold, ({ where, ids }, e) => {
+			if (e.code === 'no_trash') {
+				dialogs.confirmPermanent = { groups: [{ where, ids }], reason: 'noTrash' }
+			} else {
+				fail(t('sockless_mail', 'Deleting'), e)
+			}
+		})
+	}
+	if (ask.length) {
+		dialogs.confirmPermanent = { groups: ask, reason: kinds.includes('none') ? 'noTrash' : 'trash' }
 	}
 }
 
-export async function removePermanently({ where, messageIds }) {
+/**
+ * Where the account's Trash is from the folder's point of view: here (the folder is the Trash),
+ * elsewhere, none, or unknown (the folders could not be listed; the server decides then).
+ */
+async function trashOf({ accountId, folderId }) {
+	if (!mailboxState.folders[accountId]?.list.length) {
+		try {
+			await loadFolders(accountId, true)
+		} catch {
+			return 'unknown'
+		}
+	}
+	const list = mailboxState.folders[accountId]?.list ?? []
+	if (!list.length) {
+		return 'unknown'
+	}
+	const trash = list.find((f) => f.specialUse === 'trash' && f.selectable !== false)
+	return !trash ? 'none' : trash.id === folderId ? 'here' : 'elsewhere'
+}
+
+export async function removePermanently({ groups }) {
+	flush()
 	try {
-		await deleteMessages(where, messageIds, true)
+		await Promise.all(groups.map(({ where, ids }) => deleteMessages(where, ids, true)))
 	} catch (e) {
 		fail(t('sockless_mail', 'Deleting'), e)
 	}

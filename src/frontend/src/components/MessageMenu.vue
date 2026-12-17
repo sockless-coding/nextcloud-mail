@@ -61,6 +61,12 @@
 				</template>
 				{{ rows.length > 1 ? n('sockless_mail', 'Delete {count} message', 'Delete {count} messages', rows.length, { count: rows.length }) : t('sockless_mail', 'Delete') }}
 			</NcActionButton>
+			<NcActionButton close-after-click @click="removeRows(rows, { permanent: true })">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiDeleteForeverOutline" />
+				</template>
+				{{ t('sockless_mail', 'Delete permanently') }}
+			</NcActionButton>
 			<template v-if="single">
 				<NcActionSeparator />
 				<NcActionButton v-if="tasksState.available"
@@ -98,7 +104,7 @@
 </template>
 
 <script setup>
-import { mdiAccountPlusOutline, mdiClipboardCheckOutline, mdiDeleteOutline, mdiDownload, mdiEmailOpenOutline, mdiEmailOutline, mdiFilterPlusOutline, mdiFlagOutline, mdiFlagRemoveOutline, mdiFolderMoveOutline, mdiOpenInNew, mdiReply, mdiReplyAll, mdiShare, mdiTagOutline } from '@mdi/js'
+import { mdiAccountPlusOutline, mdiClipboardCheckOutline, mdiDeleteForeverOutline, mdiDeleteOutline, mdiDownload, mdiEmailOpenOutline, mdiEmailOutline, mdiFilterPlusOutline, mdiFlagOutline, mdiFlagRemoveOutline, mdiFolderMoveOutline, mdiOpenInNew, mdiReply, mdiReplyAll, mdiShare, mdiTagOutline } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs/toast'
 import { n, t } from '@nextcloud/l10n'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'

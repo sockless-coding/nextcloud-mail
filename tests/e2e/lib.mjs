@@ -127,6 +127,8 @@ export async function isUnread(row) {
 /** Clicks one of a message row's hover actions ("Delete", "Mark as read", "Flag", "More actions"). */
 export async function rowAction(row, action) {
 	await row.hover()
+	// Clicks on the bar in its first 400 ms select the row instead (MessageList.vue).
+	await row.page().waitForTimeout(450)
 	await row.locator('.message-row__actions').getByRole('button', { name: action, exact: true }).click()
 }
 

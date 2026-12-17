@@ -70,6 +70,7 @@ msgid "Resize the folder pane"
 msgstr ""
 
 #: src/frontend/src/App.vue:58
+#: src/frontend/src/components/FolderPane.vue:147
 msgid "Drag to resize, double-click to reset"
 msgstr ""
 
@@ -87,7 +88,7 @@ msgid "Resize the message list"
 msgstr ""
 
 #: src/frontend/src/App.vue:81
-#: src/frontend/src/components/CommandBar.vue:65
+#: src/frontend/src/components/CommandBar.vue:68
 msgid "Reading pane"
 msgstr ""
 
@@ -114,10 +115,6 @@ msgstr ""
 msgid "Delete permanently?"
 msgstr ""
 
-#: src/frontend/src/App.vue:173
-msgid "This account has no Trash folder. The messages will be deleted permanently and cannot be restored."
-msgstr ""
-
 #: src/frontend/src/App.vue:179
 #: src/frontend/src/App.vue:403
 #: src/frontend/src/components/FolderItem.vue:38
@@ -125,7 +122,7 @@ msgid "Delete folder"
 msgstr ""
 
 #: src/frontend/src/App.vue:186
-#: src/frontend/src/components/FolderPane.vue:103
+#: src/frontend/src/components/FolderPane.vue:101
 msgid "Delete account"
 msgstr ""
 
@@ -135,7 +132,7 @@ msgstr ""
 
 #: src/frontend/src/App.vue:380
 #: src/frontend/src/App.vue:401
-#: src/frontend/src/App.vue:412
+#: src/frontend/src/App.vue:424
 #: src/frontend/src/components/AccountAppearanceDialog.vue:164
 #: src/frontend/src/components/AccountDialog.vue:230
 #: src/frontend/src/components/AddContactDialog.vue:133
@@ -156,11 +153,10 @@ msgid "Cancel"
 msgstr ""
 
 #: src/frontend/src/App.vue:382
-#: src/frontend/src/components/CommandBar.vue:29
+#: src/frontend/src/components/CommandBar.vue:32
 #: src/frontend/src/components/KeyRow.vue:49
 #: src/frontend/src/components/MessageCard.vue:125
-#: src/frontend/src/components/MessageList.vue:203
-#: src/frontend/src/components/MessageList.vue:204
+#: src/frontend/src/components/MessageList.vue:225
 #: src/frontend/src/components/MessageMenu.vue:62
 #: src/frontend/src/components/RulesDialog.vue:116
 #: src/frontend/src/components/TagsDialog.vue:90
@@ -197,11 +193,28 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/frontend/src/App.vue:414
+#: src/frontend/src/App.vue:415
+msgid "This account has no Trash folder. The messages will be deleted permanently and cannot be restored."
+msgstr ""
+
+#: src/frontend/src/App.vue:418
+msgid "The message will be deleted from the Trash permanently and cannot be restored."
+msgid_plural "The {count} messages will be deleted from the Trash permanently and cannot be restored."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontend/src/App.vue:420
+msgid "The message will be deleted permanently, without going to the Trash, and cannot be restored."
+msgid_plural "The {count} messages will be deleted permanently, without going to the Trash, and cannot be restored."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/frontend/src/App.vue:426
+#: src/frontend/src/components/MessageMenu.vue:68
 msgid "Delete permanently"
 msgstr ""
 
-#: src/frontend/src/App.vue:505
+#: src/frontend/src/App.vue:517
 msgid "Add a mail account first, then send the files from the Files app again."
 msgstr ""
 
@@ -264,8 +277,8 @@ msgid "Save"
 msgstr ""
 
 #: src/frontend/src/components/AccountDialog.vue:4
-#: src/frontend/src/components/FolderPane.vue:61
-#: src/frontend/src/components/FolderPane.vue:112
+#: src/frontend/src/components/FolderPane.vue:59
+#: src/frontend/src/components/FolderPane.vue:110
 msgid "Edit account"
 msgstr ""
 
@@ -367,7 +380,7 @@ msgstr ""
 #: src/frontend/src/components/AccountRail.vue:6
 #: src/frontend/src/components/AccountRail.vue:8
 #: src/frontend/src/components/AdvancedSearch.vue:84
-#: src/frontend/src/components/FolderPane.vue:8
+#: src/frontend/src/components/FolderPane.vue:11
 #: src/frontend/src/components/SearchBox.vue:211
 msgid "All accounts"
 msgstr ""
@@ -533,7 +546,7 @@ msgid "Read and unread"
 msgstr ""
 
 #: src/frontend/src/components/AdvancedSearch.vue:99
-#: src/frontend/src/components/MessageList.vue:284
+#: src/frontend/src/components/MessageList.vue:288
 #: src/frontend/src/components/SearchBox.vue:224
 #: src/frontend/src/store/unified.js:24
 msgid "Unread"
@@ -550,18 +563,18 @@ msgstr ""
 
 #: src/frontend/src/components/AdvancedSearch.vue:106
 #: src/frontend/src/components/MessageCard.vue:177
-#: src/frontend/src/components/MessageList.vue:184
-#: src/frontend/src/components/MessageList.vue:285
+#: src/frontend/src/components/MessageList.vue:185
+#: src/frontend/src/components/MessageList.vue:289
 #: src/frontend/src/components/SearchBox.vue:225
 #: src/frontend/src/store/unified.js:25
 msgid "Flagged"
 msgstr ""
 
 #: src/frontend/src/components/AdvancedSearch.vue:110
-#: src/frontend/src/components/CommandBar.vue:53
+#: src/frontend/src/components/CommandBar.vue:56
 #: src/frontend/src/components/MessageList.vue:30
 #: src/frontend/src/components/RulesDialog.vue:227
-#: src/frontend/src/store/shortcuts.js:24
+#: src/frontend/src/store/shortcuts.js:25
 msgid "Tag"
 msgstr ""
 
@@ -589,7 +602,7 @@ msgstr ""
 #: src/frontend/src/components/MessageList.vue:4
 #: src/frontend/src/components/SearchBox.vue:215
 #: src/frontend/src/components/SettingsDialog.vue:170
-#: src/frontend/src/store/shortcuts.js:25
+#: src/frontend/src/store/shortcuts.js:26
 msgid "Search"
 msgstr ""
 
@@ -619,7 +632,7 @@ msgstr ""
 
 #: src/frontend/src/components/AdvancedSearch.vue:170
 #: src/frontend/src/components/ConversationView.vue:203
-#: src/frontend/src/components/MessageList.vue:434
+#: src/frontend/src/components/MessageList.vue:441
 #: src/frontend/src/folderUses.js:17
 msgid "Inbox"
 msgstr ""
@@ -637,7 +650,7 @@ msgid "Drafts"
 msgstr ""
 
 #: src/frontend/src/components/AdvancedSearch.vue:173
-#: src/frontend/src/components/CommandBar.vue:33
+#: src/frontend/src/components/CommandBar.vue:36
 #: src/frontend/src/components/ConversationView.vue:205
 #: src/frontend/src/folderUses.js:22
 msgid "Archive"
@@ -699,7 +712,7 @@ msgstr ""
 
 #: src/frontend/src/components/AskCard.vue:44
 #: src/frontend/src/components/MailChat.vue:54
-#: src/frontend/src/components/MessageList.vue:717
+#: src/frontend/src/components/MessageList.vue:746
 #: src/frontend/src/components/MessageSourceDialog.vue:10
 #: src/frontend/src/components/MessageView.vue:18
 #: src/frontend/src/components/RulesDialog.vue:40
@@ -1013,62 +1026,79 @@ msgstr ""
 msgid "New message"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:37
+#: src/frontend/src/components/CommandBar.vue:29
+#: src/frontend/src/components/MessageList.vue:226
+msgid "Delete (Shift: delete permanently)"
+msgstr ""
+
+#: src/frontend/src/components/CommandBar.vue:40
 msgid "Move to"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:42
+#: src/frontend/src/components/CommandBar.vue:45
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:209
-#: src/frontend/src/components/MessageList.vue:210
+#: src/frontend/src/components/MessageList.vue:204
+#: src/frontend/src/components/MessageList.vue:205
 #: src/frontend/src/components/MessageMenu.vue:38
 #: src/frontend/src/store/rules.js:140
-#: src/frontend/src/store/shortcuts.js:21
+#: src/frontend/src/store/shortcuts.js:22
 msgid "Mark as read"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:42
+#: src/frontend/src/components/CommandBar.vue:45
 #: src/frontend/src/components/MessageCard.vue:107
-#: src/frontend/src/components/MessageList.vue:209
-#: src/frontend/src/components/MessageList.vue:210
+#: src/frontend/src/components/MessageList.vue:204
+#: src/frontend/src/components/MessageList.vue:205
 #: src/frontend/src/components/MessageMenu.vue:38
-#: src/frontend/src/store/shortcuts.js:22
+#: src/frontend/src/store/shortcuts.js:23
 msgid "Mark as unread"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:49
+#: src/frontend/src/components/CommandBar.vue:52
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:215
-#: src/frontend/src/components/MessageList.vue:216
+#: src/frontend/src/components/MessageList.vue:210
+#: src/frontend/src/components/MessageList.vue:211
 #: src/frontend/src/components/MessageMenu.vue:44
 #: src/frontend/src/store/rules.js:141
 msgid "Flag"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:60
-#: src/frontend/src/components/CommandBar.vue:61
+#: src/frontend/src/components/CommandBar.vue:63
+#: src/frontend/src/components/CommandBar.vue:64
 msgid "View settings"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:76
+#: src/frontend/src/components/CommandBar.vue:79
 msgid "Density"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:87
+#: src/frontend/src/components/CommandBar.vue:90
 msgid "Sender logos"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:91
+#: src/frontend/src/components/CommandBar.vue:94
 msgid "Warn about suspicious senders"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:94
+#: src/frontend/src/components/CommandBar.vue:98
+msgid "Delete button on hover"
+msgstr ""
+
+#: src/frontend/src/components/CommandBar.vue:101
+msgid "Folder list"
+msgstr ""
+
+#: src/frontend/src/components/CommandBar.vue:112
+msgid "Keep tags visible"
+msgstr ""
+
+#: src/frontend/src/components/CommandBar.vue:115
 msgid "Remember open folders"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:108
-#: src/frontend/src/components/FolderPane.vue:42
-#: src/frontend/src/components/FolderPane.vue:133
+#: src/frontend/src/components/CommandBar.vue:129
+#: src/frontend/src/components/FolderPane.vue:132
+#: src/frontend/src/components/FolderPane.vue:156
 #: src/frontend/src/components/MessageCard.vue:81
 #: src/frontend/src/components/MessageCard.vue:82
 #: src/frontend/src/components/TagPickerDialog.vue:5
@@ -1076,83 +1106,83 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:114
+#: src/frontend/src/components/CommandBar.vue:135
 #: src/frontend/src/components/TrustedSendersDialog.vue:2
 msgid "Trusted domains"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:120
+#: src/frontend/src/components/CommandBar.vue:141
 #: src/frontend/src/components/ImageSendersDialog.vue:2
 msgid "Image senders"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:126
+#: src/frontend/src/components/CommandBar.vue:147
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:3
 msgid "Send later presets"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:132
+#: src/frontend/src/components/CommandBar.vue:153
 #: src/frontend/src/components/ShortcutsDialog.vue:2
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:162
+#: src/frontend/src/components/CommandBar.vue:183
 #: src/frontend/src/components/Composer.vue:370
 #: src/frontend/src/components/MessageCard.vue:399
-#: src/frontend/src/components/MessageMenu.vue:128
+#: src/frontend/src/components/MessageMenu.vue:134
 #: src/frontend/src/components/ReplyGuardDialog.vue:65
 #: src/frontend/src/store/shortcuts.js:17
 msgid "Reply"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:163
+#: src/frontend/src/components/CommandBar.vue:184
 #: src/frontend/src/components/MessageCard.vue:400
-#: src/frontend/src/components/MessageMenu.vue:129
+#: src/frontend/src/components/MessageMenu.vue:135
 #: src/frontend/src/store/shortcuts.js:18
 msgid "Reply all"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:164
+#: src/frontend/src/components/CommandBar.vue:185
 #: src/frontend/src/components/Composer.vue:372
 #: src/frontend/src/components/MessageCard.vue:401
-#: src/frontend/src/components/MessageMenu.vue:130
+#: src/frontend/src/components/MessageMenu.vue:136
 #: src/frontend/src/store/shortcuts.js:19
 msgid "Forward"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:168
+#: src/frontend/src/components/CommandBar.vue:189
 msgid "Right"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:169
+#: src/frontend/src/components/CommandBar.vue:190
 msgid "Bottom"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:170
+#: src/frontend/src/components/CommandBar.vue:191
 msgid "Off"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:174
+#: src/frontend/src/components/CommandBar.vue:195
 msgid "Comfortable"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:175
+#: src/frontend/src/components/CommandBar.vue:196
 msgid "Compact"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:179
+#: src/frontend/src/components/CommandBar.vue:200
 msgid "On all devices"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:180
+#: src/frontend/src/components/CommandBar.vue:201
 msgid "In this browser only"
 msgstr ""
 
-#: src/frontend/src/components/CommandBar.vue:206
+#: src/frontend/src/components/CommandBar.vue:227
 #: src/frontend/src/components/MessageCard.vue:513
-#: src/frontend/src/components/MessageMenu.vue:149
+#: src/frontend/src/components/MessageMenu.vue:155
 #: src/frontend/src/components/ReplyGuardDialog.vue:48
-#: src/frontend/src/store/shortcuts.js:47
+#: src/frontend/src/store/shortcuts.js:48
 msgid "Could not prepare the message: {error}"
 msgstr ""
 
@@ -1212,7 +1242,7 @@ msgid "Write your message"
 msgstr ""
 
 #: src/frontend/src/components/Composer.vue:108
-#: src/frontend/src/components/MessageList.vue:286
+#: src/frontend/src/components/MessageList.vue:290
 #: src/frontend/src/components/ScheduledView.vue:94
 #: src/frontend/src/store/rules.js:114
 msgid "Attachments"
@@ -1514,8 +1544,8 @@ msgid "Conversation"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:5
-#: src/frontend/src/components/MessageList.vue:381
 #: src/frontend/src/components/MessageList.vue:388
+#: src/frontend/src/components/MessageList.vue:395
 #: src/frontend/src/components/ScheduledList.vue:6
 #: src/frontend/src/components/TagsDialog.vue:112
 msgid "{count} message"
@@ -1558,18 +1588,18 @@ msgid "− {name} left out"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:79
-#: src/frontend/src/components/MessageList.vue:186
+#: src/frontend/src/components/MessageList.vue:187
 #: src/frontend/src/components/ScheduledList.vue:44
 msgid "Has attachments"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:83
-#: src/frontend/src/components/MessageList.vue:191
+#: src/frontend/src/components/MessageList.vue:192
 msgid "Encrypted"
 msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:83
-#: src/frontend/src/components/MessageList.vue:191
+#: src/frontend/src/components/MessageList.vue:192
 msgid "Signed"
 msgstr ""
 
@@ -1589,7 +1619,7 @@ msgstr ""
 
 #: src/frontend/src/components/ConversationView.vue:221
 #: src/frontend/src/components/MessageCard.vue:467
-#: src/frontend/src/components/MessageList.vue:698
+#: src/frontend/src/components/MessageList.vue:727
 #: src/frontend/src/store/notifications.js:78
 msgid "Unknown sender"
 msgstr ""
@@ -1880,7 +1910,7 @@ msgstr ""
 
 #: src/frontend/src/components/FolderItem.vue:32
 #: src/frontend/src/components/TagsDialog.vue:72
-#: src/frontend/src/store/actions.js:204
+#: src/frontend/src/store/actions.js:251
 msgid "Rename"
 msgstr ""
 
@@ -1888,48 +1918,48 @@ msgstr ""
 msgid "Folder name"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:2
+#: src/frontend/src/components/FolderPane.vue:4
 msgid "Folders"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:10
+#: src/frontend/src/components/FolderPane.vue:13
 msgid "{count} account"
 msgid_plural "{count} accounts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/FolderPane.vue:18
+#: src/frontend/src/components/FolderPane.vue:21
 msgid "Smart folders"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:18
+#: src/frontend/src/components/FolderPane.vue:21
 msgid "Unified folders"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:56
+#: src/frontend/src/components/FolderPane.vue:54
 msgid "Account actions"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:67
+#: src/frontend/src/components/FolderPane.vue:65
 #: src/frontend/src/components/SettingsDialog.vue:149
 msgid "Customize…"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:73
+#: src/frontend/src/components/FolderPane.vue:71
 #: src/frontend/src/components/RulesDialog.vue:58
 msgid "Rules"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:79
-#: src/frontend/src/store/actions.js:190
+#: src/frontend/src/components/FolderPane.vue:77
+#: src/frontend/src/store/actions.js:237
 msgid "New folder"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:85
+#: src/frontend/src/components/FolderPane.vue:83
 msgid "Refresh folders"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:91
+#: src/frontend/src/components/FolderPane.vue:89
 #: src/frontend/src/components/RulesDialog.vue:104
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:94
 #: src/frontend/src/components/SettingsDialog.vue:155
@@ -1937,7 +1967,7 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:97
+#: src/frontend/src/components/FolderPane.vue:95
 #: src/frontend/src/components/RulesDialog.vue:110
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:99
 #: src/frontend/src/components/SettingsDialog.vue:161
@@ -1945,8 +1975,12 @@ msgstr ""
 msgid "Move down"
 msgstr ""
 
-#: src/frontend/src/components/FolderPane.vue:108
+#: src/frontend/src/components/FolderPane.vue:106
 msgid "Loading folders…"
+msgstr ""
+
+#: src/frontend/src/components/FolderPane.vue:146
+msgid "Resize the tags"
 msgstr ""
 
 #: src/frontend/src/components/ImageSendersDialog.vue:7
@@ -2633,14 +2667,14 @@ msgid "Show in original colours"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:102
-#: src/frontend/src/components/MessageList.vue:221
-#: src/frontend/src/components/MessageList.vue:222
+#: src/frontend/src/components/MessageList.vue:216
+#: src/frontend/src/components/MessageList.vue:217
 msgid "More actions"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:113
-#: src/frontend/src/components/MessageList.vue:215
-#: src/frontend/src/components/MessageList.vue:216
+#: src/frontend/src/components/MessageList.vue:210
+#: src/frontend/src/components/MessageList.vue:211
 #: src/frontend/src/components/MessageMenu.vue:44
 msgid "Remove flag"
 msgstr ""
@@ -2651,17 +2685,17 @@ msgid "Move…"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:133
-#: src/frontend/src/components/MessageMenu.vue:72
+#: src/frontend/src/components/MessageMenu.vue:78
 msgid "Create task…"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:139
-#: src/frontend/src/components/MessageMenu.vue:79
+#: src/frontend/src/components/MessageMenu.vue:85
 msgid "Create rule…"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:147
-#: src/frontend/src/components/MessageMenu.vue:87
+#: src/frontend/src/components/MessageMenu.vue:93
 msgid "Add sender to contacts"
 msgstr ""
 
@@ -2674,7 +2708,7 @@ msgid "View source"
 msgstr ""
 
 #: src/frontend/src/components/MessageCard.vue:166
-#: src/frontend/src/components/MessageMenu.vue:93
+#: src/frontend/src/components/MessageMenu.vue:99
 msgid "Download message (.eml)"
 msgstr ""
 
@@ -2792,7 +2826,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/frontend/src/components/MessageList.vue:52
-#: src/frontend/src/components/MessageList.vue:283
+#: src/frontend/src/components/MessageList.vue:287
 msgid "All"
 msgstr ""
 
@@ -2866,110 +2900,110 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:163
+#: src/frontend/src/components/MessageList.vue:164
 msgid "Selected"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:174
+#: src/frontend/src/components/MessageList.vue:175
 msgid "{count} message in this conversation"
 msgid_plural "{count} messages in this conversation"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/MessageList.vue:185
+#: src/frontend/src/components/MessageList.vue:186
 msgid "Answered"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:241
+#: src/frontend/src/components/MessageList.vue:244
 msgid "More results"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:241
+#: src/frontend/src/components/MessageList.vue:244
 msgid "Load older messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:373
+#: src/frontend/src/components/MessageList.vue:380
 msgid "First {count} results"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:380
+#: src/frontend/src/components/MessageList.vue:387
 msgid "{count} result"
 msgid_plural "{count} results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/frontend/src/components/MessageList.vue:393
+#: src/frontend/src/components/MessageList.vue:400
 msgid "No messages found"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:397
-#: src/frontend/src/components/MessageList.vue:406
+#: src/frontend/src/components/MessageList.vue:404
+#: src/frontend/src/components/MessageList.vue:413
 msgid "No messages tagged {tag}"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:400
-#: src/frontend/src/components/MessageList.vue:419
+#: src/frontend/src/components/MessageList.vue:407
+#: src/frontend/src/components/MessageList.vue:426
 msgid "No unread messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:401
-#: src/frontend/src/components/MessageList.vue:420
+#: src/frontend/src/components/MessageList.vue:408
+#: src/frontend/src/components/MessageList.vue:427
 msgid "No flagged messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:402
+#: src/frontend/src/components/MessageList.vue:409
 msgid "No messages with attachments"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:409
+#: src/frontend/src/components/MessageList.vue:416
 msgid "No open tasks made from messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:413
+#: src/frontend/src/components/MessageList.vue:420
 msgid "No messages in your inboxes"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:414
+#: src/frontend/src/components/MessageList.vue:421
 msgid "No drafts"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:415
+#: src/frontend/src/components/MessageList.vue:422
 msgid "No sent messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:416
+#: src/frontend/src/components/MessageList.vue:423
 msgid "No archived messages"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:417
+#: src/frontend/src/components/MessageList.vue:424
 msgid "No junk"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:418
+#: src/frontend/src/components/MessageList.vue:425
 msgid "Trash is empty"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:423
+#: src/frontend/src/components/MessageList.vue:430
 msgid "No messages in this folder"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:658
+#: src/frontend/src/components/MessageList.vue:687
 #: src/frontend/src/components/SendLaterPresetsDialog.vue:19
 #: src/frontend/src/store/tasks.js:188
 #: src/frontend/src/store/tasks.js:271
 msgid "Today"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:661
+#: src/frontend/src/components/MessageList.vue:690
 #: src/frontend/src/store/tasks.js:275
 msgid "Yesterday"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:667
+#: src/frontend/src/components/MessageList.vue:696
 msgid "Last week"
 msgstr ""
 
-#: src/frontend/src/components/MessageList.vue:703
+#: src/frontend/src/components/MessageList.vue:732
 msgid "me"
 msgstr ""
 
@@ -4704,68 +4738,68 @@ msgstr ""
 msgid "Quoted message"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:57
+#: src/frontend/src/store/actions.js:61
 msgid "{action} failed: {error}"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:64
-#: src/frontend/src/store/actions.js:110
+#: src/frontend/src/store/actions.js:68
+#: src/frontend/src/store/actions.js:114
 msgid "Marking as unread"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:64
-#: src/frontend/src/store/actions.js:110
+#: src/frontend/src/store/actions.js:68
+#: src/frontend/src/store/actions.js:114
 msgid "Marking as read"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:72
-#: src/frontend/src/store/actions.js:86
-#: src/frontend/src/store/actions.js:118
+#: src/frontend/src/store/actions.js:76
+#: src/frontend/src/store/actions.js:90
+#: src/frontend/src/store/actions.js:122
 msgid "Flagging"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:86
+#: src/frontend/src/store/actions.js:90
 msgid "Removing the flag"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:127
+#: src/frontend/src/store/actions.js:131
 msgid "Tagging"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:127
+#: src/frontend/src/store/actions.js:131
 msgid "Removing the tag"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:163
+#: src/frontend/src/store/actions.js:171
 msgid "Moving"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:174
-#: src/frontend/src/store/actions.js:183
+#: src/frontend/src/store/actions.js:196
+#: src/frontend/src/store/actions.js:230
 msgid "Deleting"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:190
+#: src/frontend/src/store/actions.js:237
 msgid "New subfolder of {name}"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:192
+#: src/frontend/src/store/actions.js:239
 msgid "Create"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:195
+#: src/frontend/src/store/actions.js:242
 msgid "Folder {name} created"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:202
+#: src/frontend/src/store/actions.js:249
 msgid "Rename {name}"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:231
+#: src/frontend/src/store/actions.js:278
 msgid "Folder {name} deleted"
 msgstr ""
 
-#: src/frontend/src/store/actions.js:233
+#: src/frontend/src/store/actions.js:280
 msgid "Deleting the folder"
 msgstr ""
 
@@ -4844,6 +4878,12 @@ msgstr ""
 #: src/frontend/src/store/scheduled.js:156
 msgid "Scheduled for {time}"
 msgstr ""
+
+#: src/frontend/src/store/deleteHold.js:57
+msgid "Moved to Trash"
+msgid_plural "{count} messages moved to Trash"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/frontend/src/store/files.js:29
 msgid "Choose"
@@ -5157,39 +5197,43 @@ msgstr ""
 msgid "Be careful with this sender"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:23
+#: src/frontend/src/store/shortcuts.js:21
+msgid "Delete permanently, without the Trash"
+msgstr ""
+
+#: src/frontend/src/store/shortcuts.js:24
 msgid "Flag or remove the flag"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:26
+#: src/frontend/src/store/shortcuts.js:27
 msgid "Clear the selection, or close the message"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:27
+#: src/frontend/src/store/shortcuts.js:28
 msgid "Show keyboard shortcuts"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:32
+#: src/frontend/src/store/shortcuts.js:33
 msgid "Previous or next message (in the list)"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:33
+#: src/frontend/src/store/shortcuts.js:34
 msgid "Select or deselect the message (in the list)"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:34
+#: src/frontend/src/store/shortcuts.js:35
 msgid "Extend the selection (in the list)"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:35
+#: src/frontend/src/store/shortcuts.js:36
 msgid "Select all loaded messages (in the list)"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:36
+#: src/frontend/src/store/shortcuts.js:37
 msgid "Message actions (in the list)"
 msgstr ""
 
-#: src/frontend/src/store/shortcuts.js:37
+#: src/frontend/src/store/shortcuts.js:38
 msgid "Send (in the composer)"
 msgstr ""
 

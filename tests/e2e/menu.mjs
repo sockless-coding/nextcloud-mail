@@ -32,13 +32,13 @@ await item(first).waitFor({ timeout: 30000 })
 step('hover bar')
 await item(first).hover()
 const hover = await item(first).locator('.message-row__actions button').evaluateAll((b) => b.map((e) => e.getAttribute('aria-label')))
-check(hover.length === 4 && hover.at(-1) === 'More actions' && !hover.includes('Move…'), `hover bar: ${hover.join(', ')}`)
+check(hover.length === 4 && hover.at(-1) === 'Delete' && hover.at(-2) === 'More actions' && !hover.includes('Move…'), `hover bar, Delete last: ${hover.join(', ')}`)
 
 step('right-click')
 await item(first).click({ button: 'right' })
 await page.getByRole('menuitem', { name: 'Reply', exact: true }).waitFor()
 const single = await menuItems()
-check(['Open', 'Reply', 'Reply all', 'Forward', 'Mark as read', 'Flag', 'Move…', 'Delete', 'Add sender to contacts', 'Download message (.eml)'].every((n) => single.includes(n)),
+check(['Open', 'Reply', 'Reply all', 'Forward', 'Mark as read', 'Flag', 'Move…', 'Delete', 'Delete permanently', 'Add sender to contacts', 'Download message (.eml)'].every((n) => single.includes(n)),
 	`one message: ${single.join(', ')}`)
 check((await item(first).getAttribute('class')).includes('message-row--menu'), 'the row the menu is for is marked')
 check(await page.locator('.message-view').count() === 0 || !(await page.locator('.message-view h2', { hasText: first }).count()), 'right-click does not open the message')
@@ -93,5 +93,18 @@ await rowAction(item(second), 'More actions')
 await page.getByRole('menuitem', { name: 'Move…', exact: true }).waitFor()
 check(true, '⋯ opens the menu')
 await page.keyboard.press('Escape')
+
+step('hover grace period')
+await page.mouse.move(0, 0)
+const box = await item(second).boundingBox()
+// Straight onto where Delete appears: the click selects the row instead of deleting it.
+const [x, y] = [box.x + box.width - 30, box.y + 18]
+await page.mouse.move(x, y)
+const under = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('button')?.getAttribute('aria-label'), [x, y])
+check(under === 'Delete', `the pointer is on the Delete button (${under})`)
+await page.mouse.down()
+await page.mouse.up()
+await page.locator('.message-view h2', { hasText: second }).waitFor()
+check(await item(second).count() === 1, 'a click as the hover bar appears opens the message, nothing is deleted')
 
 await finish()
